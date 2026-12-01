@@ -68,7 +68,7 @@ duopoly-grid:
 duopoly-grid-fresh:
     uv run python -m ai_lab_investment.models.preemption_levered fresh
 
-# Recompute the cached duopoly Dario's dilemma (about ten minutes on 8 workers)
+# Recompute the cached duopoly Dario's dilemma (about fifteen minutes on 8 workers)
 dilemma-grid:
     uv run python -m ai_lab_investment.models.belief_mismatch
 

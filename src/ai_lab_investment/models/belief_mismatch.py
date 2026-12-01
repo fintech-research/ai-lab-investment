@@ -112,6 +112,13 @@ BANKRUPTCY_COST = 0.30
 
 DILEMMA_GRID_PATH = Path(__file__).with_name("duopoly_dilemma.json")
 
+#: Training-fraction search of the mistaken leader in the duopoly (issue
+#: #224): open interval and the extra starting fractions of
+#: `ExactPreemptionGame.leader_best_policy`. The equilibrium solves keep the
+#: game's defaults, (0.01, 0.99) and no extra starts.
+BELIEF_PHI_BOUNDS: tuple[float, float] = (0.0, 0.99)
+BELIEF_PHI_STARTS: tuple[float, ...] = (1e-3, 0.1, 0.5)
+
 
 # ----------------------------------------------------------------------
 # Error metrics
@@ -562,11 +569,20 @@ def cached_dilemma_cell(
 def _rival_waits_game(params: ModelParameters, recovery_rule: str):
     """Unlevered entry game in which the rival, once it follows, never
     enters before the switch: what the mistaken firm faces when its rival
-    holds the truth and the truth says to wait (checked in each cell)."""
+    holds the truth and the truth says to wait (checked in each cell).
+
+    The mistaken leader's training fraction is searched down to zero, and
+    from several starting fractions (`BELIEF_PHI_BOUNDS`,
+    `BELIEF_PHI_STARTS`): at pessimistic beliefs the believed value of
+    leading has an interior local maximum and a larger one at the corner
+    phi -> 0 (issue #224)."""
     from .preemption_exact import PreSwitchEntry
     from .preemption_levered import LeveredPreemptionGame
 
     class RivalWaits(LeveredPreemptionGame):
+        LEADER_PHI_BOUNDS = BELIEF_PHI_BOUNDS
+        LEADER_PHI_STARTS = BELIEF_PHI_STARTS
+
         def follower_pre_switch_entry(self, claim, N_L, T_L) -> PreSwitchEntry:
             return PreSwitchEntry(0.0, inf, float("nan"), float("nan"), float("nan"))
 
