@@ -57,6 +57,8 @@ The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `wa
 | | `phiUnder_strictMono_q`, `phiUnder_strictMono_alpha`, `phiUnder_strictMono_r`, `phiUnder_strictAnti_muH`, `phiUnder_strictMono_muL` | Prop 2(ii): `φ̲` increasing in `α` and `r`, decreasing in `μ_H - μ_L` | new |
 | | `oddsPow_strictMonoOn`, `phiUnder_mem`, `oddsPow_phiUnder` | `φ̲ ∈ (0,1)` and `(φ/(1-φ))^α` increasing, equal to `q` at `φ̲` | new |
 | | `net_threshold_rearrange`, `net_threshold_phi` | Prop 2(ii), eq-phi-tilde: net-condition rearrangement; `net_threshold_phi` is `faith_threshold` at the cutoff `q̃`, not an independent argument | current |
+| | `faith_scalar_identity` | Prop 2(ii): clearing the positive denominator of the log derivative gives the scalar sign test at the optimal revenue ratio | current |
+| | `pure_power_hazard_cutoff` | At the optimal weights the revenue-channel inequality is equivalent to the pure-power direction cutoff | current |
 | `CharacteristicRoots.lean` | `markup_mem_Ioo`, `betaMinus_strictAnti_rho`, `markup_strictAnti`, `markup_betaMinus_increasing_lam` | Prop 2(ii) markup channel: `β_L⁻/(β_L⁻-1) ∈ (0,1)` and increasing in `λ` | current |
 | `Credit.lean` | `inference_share_iff_foc` | eq-recovery: the inference business earns the firm's revenue per unit of capacity iff the allocation first-order condition holds (`φ = φ*`) | new |
 | | `inference_boundary_eq_shutdown`, `inference_value_eq_frac` | at `φ*`, `X_I` equals the firm's shutdown boundary and `Λ = (1-φ*)U` | new |
@@ -88,7 +90,7 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 - Proposition 1(i): that `φ*` is the maximiser of `g` (the Inada limits and strict concavity of Step 5). The package proves that `φ*` is the unique interior critical point.
 - Proposition 1(iii) as a whole: ODE uniqueness (that a solution of the homogeneous equation vanishing at the origin is a multiple of `X^{β_L⁺}`), the value and slope matching at `X_H*` that pin `(A_1, G_1, G_2)`, existence or uniqueness of a solution of the two-region system, and the single maximum in capacity. The package proves the particular solutions and that the first-order conditions are smooth pasting and eq-scale-foc.
 - The stochastic stopping-time comparison, tail limit, threshold optimality and rational root isolation in Lemma 1.
-- Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the equity ODE, the leverage-training substitution of part (iii), and the magnitude of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
+- Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the equity ODE, the leverage-training substitution of part (iii), the large-hazard asymptotics, the baseline root isolation, and the magnitude of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
 - The recovery rule eq-recovery beyond the identities at `φ*` (its caps, the bankruptcy cost, every recovery level), the fair coupon, and every credit spread and default probability.
 - Proposition 3(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the version with the option to stop.
 - Proposition 3(ii): that the critical point is a maximum, and the allocation against a rival away from `φ*`.

@@ -984,8 +984,8 @@ class DuopolyModel:
 
         The full derivative of the default boundary decomposes as
         d ln X_D / d lambda = M'/M - A_eff'/A_eff (markup channel minus
-        revenue channel). Since A_eff'/A_eff = [b(r - mu_L) - a] /
-        [(a + lambda b) Delta] is linear in the L-flow a and the
+        revenue channel). With A_eff'/A_eff = [b(r - mu_L) - a] /
+        [(a + lambda b) Delta], for L-flow a and
         H-continuation b, the net condition d X_D / d lambda < 0 solves in
         closed form for the symmetric-shares case:
 
@@ -1000,21 +1000,45 @@ class DuopolyModel:
         phi_tilde > phi_underbar whenever m > 0. Unlike phi_underbar,
         phi_tilde depends on lambda. Requires the regularity condition
         (r - mu_L) > m * lambda * Delta (always satisfied at calibration
-        values); if violated, X_D is increasing in lambda for every phi
-        and the threshold does not exist (returns 1.0).
+        values); if it fails, no allocation has a falling boundary.
+        Return 1.0 as a sentinel for the absent interior cutoff.
         """
         p = self.params
         lam_eff = p.lam if lam is None else lam
-        b_ = p.mu_L - 0.5 * p.sigma**2
-        D = np.sqrt(b_**2 + 2.0 * p.sigma**2 * (p.r + lam_eff))
-        beta_neg = (-b_ - D) / p.sigma**2
-        m = 1.0 / (beta_neg * (beta_neg - 1.0) * D)
+        m = self._markup_semi_elasticity(lam_eff)
         delta_eff = p.r - p.mu_L + lam_eff
         denom = (p.r - p.mu_L) - m * lam_eff * delta_eff
         if denom <= 0:
             return 1.0
         R_tilde = ((p.r - p.mu_H) * (1.0 + m * delta_eff) / denom) ** (1.0 / p.alpha)
         return R_tilde / (1.0 + R_tilde)
+
+    def _markup_semi_elasticity(self, lam: float) -> float:
+        p = self.params
+        b_ = p.mu_L - 0.5 * p.sigma**2
+        D = np.sqrt(b_**2 + 2.0 * p.sigma**2 * (p.r + lam))
+        beta_neg = (-b_ - D) / p.sigma**2
+        return 1.0 / (beta_neg * (beta_neg - 1.0) * D)
+
+    def optimal_boundary_log_derivative(self, lam: float) -> float:
+        """Hazard derivative of log X_D at phi*, fixing scale and financing.
+
+        Applies to the single-boundary reduction with constant common shares.
+        Normalize by the larger revenue weight to avoid large powers.
+        """
+        if lam < 0:
+            msg = "Arrival rate must be nonnegative"
+            raise ValueError(msg)
+        p = self.params
+        high, low = p.r - p.mu_H, p.r - p.mu_L
+        exponent = p.alpha / (1 - p.alpha)
+        if lam <= high:
+            ratio = (lam / high) ** exponent / high
+            revenue = (low * ratio - 1) / (1 + lam * ratio)
+        else:
+            inverse = high * (high / lam) ** exponent
+            revenue = (low - inverse) / (lam + inverse)
+        return self._markup_semi_elasticity(lam) - revenue / (low + lam)
 
     def _negative_root(self, regime: str, lam_tilde: float = 0.0) -> float:
         """Negative root of the characteristic equation.

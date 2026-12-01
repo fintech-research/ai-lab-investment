@@ -317,12 +317,12 @@ shutdown boundary that exists without any debt and that leverage shifts.
 When the firm trains enough, a higher arrival rate lowers that boundary.
 I characterize the net threshold on the training fraction in closed form
 for a single-boundary reduction of the default problem (Proposition 2),
-and the optimal allocation exceeds it for arrival rates above about
-\(0.034\) at baseline. At a fixed belief the boundary is U-shaped in the
-training fraction, so training beyond the optimum raises it. The
-continuation value is lost in default and recovery is at most \(5\%\) of
-the claim at the model's policies, so credit risk there is the risk of
-reaching the boundary (Section~\ref{sec-valuation}).
+and the optimal allocation exceeds it for arrival rates between about
+\(0.034\) and \(1.60\) at baseline. At a fixed belief the boundary is
+U-shaped in the training fraction, so training beyond the optimum raises
+it. The continuation value is lost in default and recovery is at most
+\(5\%\) of the claim at the model's policies, so credit risk there is
+the risk of reaching the boundary (Section~\ref{sec-valuation}).
 
 Third, I quantify \emph{Dario's dilemma}, the loss a firm incurs by
 investing on a belief about the AGI arrival rate \(\lambda\) that
@@ -772,17 +772,17 @@ to \(\lambda \approx 0.13\) and falls beyond, and capacity \(K^*\) is
 hump-shaped with its peak near \(\lambda = 0.19\). With scale chosen at
 the switch, the trigger rises with \(\lambda\) wherever it exists and
 ceases to exist at \(\lambda \approx 0.0729\), so a single firm
-expecting the switch sooner invests later or not at all before it. For a
-firm that has invested, higher \(\lambda\) raises value when the
-allocation trains enough for the switch to be good news,
-\(\phi > \underline{\phi}\) (Equation~\ref{eq-phi-underbar}), and lowers
-it otherwise; where installed value rises in \(\lambda\) it is concave
-in \(\lambda\) (Corollary 1, Internet Appendix A). The timing and scale
-responses are numerical findings at the baseline values of the other
-parameters (Table~\ref{tbl-beliefs} in Internet Appendix B); the
-prediction that a firm holding a shorter AGI timeline allocates more
-compute to training is the one that holds in every version of the
-single-firm problem.}
+expecting the switch sooner invests later or not at all before it. For
+an installed firm at fixed policy, higher \(\lambda\) raises
+going-concern value when the allocation trains enough for the switch to
+be good news, \(\phi > \underline{\phi}\)
+(Equation~\ref{eq-phi-underbar}), and lowers it otherwise; where
+installed value rises in \(\lambda\) it is concave in \(\lambda\)
+(Corollary 1, Internet Appendix A). The timing and scale responses are
+numerical findings at the baseline values of the other parameters
+(Table~\ref{tbl-beliefs} in Internet Appendix B); the prediction that a
+firm holding a shorter AGI timeline allocates more compute to training
+is the one that holds in every version of the single-firm problem.}
 
 The value of a firm that has not invested (scale chosen at the switch),
 re-solved at each \(\lambda\), is not monotone in the arrival rate: it
@@ -1030,8 +1030,9 @@ form: it holds if and only if \(\phi_i\) exceeds the exact threshold}
 }\end{equation} \emph{where \(\Delta = r - \mu_L + \lambda\) and
 \(m = \mathrm{d}\ln M / \mathrm{d}\lambda = 1/[\beta_L^-(\beta_L^- - 1)\mathcal{R}] > 0\)
 is the markup-channel semi-elasticity, with
-\(\mathcal{R} = \sqrt{(\mu_L - \sigma^2/2)^2 + 2\sigma^2(r+\lambda)}\)
-(Internet Appendix A states the mild regularity condition). The exact
+\(\mathcal{R} = \sqrt{(\mu_L - \sigma^2/2)^2 + 2\sigma^2(r+\lambda)}\).
+An interior threshold exists when \(r-\mu_L>m\lambda\Delta\); otherwise
+no allocation lowers the boundary as \(\lambda\) rises. The exact
 threshold nests \(\underline{\phi}\) as the \(m \to 0\) limit, satisfies
 \(\tilde{\phi} > \underline{\phi}\) and, unlike \(\underline{\phi}\),
 depends on \(\lambda\). Finally, \(\underline{\phi}\) is increasing in
@@ -1061,21 +1062,21 @@ ii). Raising \(\phi_i\) at a fixed belief lowers \(X_D\) if and only if
 \(\phi_i\) is below the maximizer of \(A_{\text{eff},i}\). Comparing
 firms that re-optimize under different beliefs combines the two: because
 \(\phi^*\) maximizes \(A_{\text{eff}}\), the induced reallocation has no
-first-order effect on \(X_D\), and along the locus of optimal policies
-\(X_D(\phi^*(\lambda), \lambda)\) is decreasing in \(\lambda\) for
-\(\lambda \gtrsim 0.034\) at baseline. In that range a firm with a
-higher \(\lambda\) trains more and sits further from its boundary, but
-the belief, not the training fraction, moves the boundary. Because the
-single firm's training fraction does not depend on leverage, comovement
-between leverage and training in the data could be due to joint
-determination and need not be causal.
+first-order effect on \(X_D\), and at fixed capacity and financing along
+the optimal allocation \(X_D(\phi^*(\lambda), \lambda)\) is decreasing
+in \(\lambda\) between the baseline crossings at approximately \(0.034\)
+and \(1.60\). In that range a firm with a higher \(\lambda\) trains more
+and sits further from its boundary, but the belief, not the training
+fraction, moves the boundary. Because the single firm's training
+fraction does not depend on leverage, comovement between leverage and
+training in the data could be due to joint determination and need not be
+causal.
 
 At baseline, \(\Omega \approx 0.22\), \(\underline{\phi} \approx 0.18\),
 and \(\tilde{\phi} \approx 0.32\) against \(\phi^* \approx 0.70\), so
-faith-based survival holds at the single firm's optimum. Both \(\phi^*\)
-and \(\tilde{\phi}\) move with \(\lambda\), and the ranking reverses for
-\(\lambda \lesssim 0.034\), where the optimal allocation is too
-inference-heavy for the \(A_{\text{eff}}\) channel to dominate.
+faith-based survival holds at the single firm's optimum. Outside the two
+crossings the markup channel dominates even at the optimal allocation
+(Internet Appendix A).
 
 \subsubsection{Equity and debt values}\label{equity-and-debt-values}
 
@@ -1792,12 +1793,12 @@ Section~\ref{sec-calibration}.
   closed-form boundary of Proposition 2 falls in \(\lambda\) at a fixed
   allocation if and only if \(\phi > \tilde{\phi}\) (analytical), and
   along the model's allocation \(\phi^*(\lambda)\) it falls in
-  \(\lambda\) for \(\lambda \gtrsim 0.034\) at baseline. At a given
-  belief, the spread falls as the training fraction rises over
-  \(\phi \in [0.30, 0.75]\) under both debt conventions
-  (Figure~\ref{fig-credit-risk}, numerical). Recovery plays no part: at
-  the model's policies it is at most \(5\%\) of the claim and rises with
-  \(\phi\).
+  \(\lambda\) between the baseline crossings at approximately \(0.034\)
+  and \(1.60\). At a given belief, the spread falls as the training
+  fraction rises over \(\phi \in [0.30, 0.75]\) under both debt
+  conventions (Figure~\ref{fig-credit-risk}, numerical). Recovery plays
+  no part: at the model's policies it is at most \(5\%\) of the claim
+  and rises with \(\phi\).
 \item
   Labs with higher \(\phi^{\mathrm{o}}\) should have higher equity
   betas, under the auxiliary assumption, imported from
@@ -1937,10 +1938,11 @@ operating whether or not it has debt, and leverage shifts it. The
 \emph{faith-based survival} channel holds at the baseline optimum but
 not throughout the parameter space: when the firm trains enough, a
 higher arrival rate lowers the boundary (Proposition 2), while at a
-fixed belief the boundary is U-shaped in the training fraction, and the
-channel reverses for beliefs below \(\lambda \approx 0.034\). Creditors
-recover little, at most \(5\%\) of the claim at the model's policies, so
-credit risk there is the risk of reaching the boundary.
+fixed belief the boundary is U-shaped in the training fraction, and at
+the optimal allocation the channel reverses below about \(0.034\) and
+above about \(1.60\) at baseline. Creditors recover little, at most
+\(5\%\) of the claim at the model's policies, so credit risk there is
+the risk of reaching the boundary.
 
 The third is the cost of a pessimistic error against that of an
 optimistic one. In Numerical Finding 1, for a single firm with
@@ -2247,16 +2249,18 @@ capacity, the quotient-rule derivative
 condition, the threshold Equation~\ref{eq-phi-underbar} and its
 comparative statics in \(\alpha\), \(r\) and \(\mu_H - \mu_L\), and, for
 \(\tilde{\phi}\), the monotonicity of the markup channel in \(\lambda\)
-and the net-condition rearrangement. For the recovery rule
-Equation~\ref{eq-recovery}, it covers the following facts at \(\phi^*\):
-the inference business earns the firm's revenue per unit of capacity if
-and only if the allocation first-order condition holds, so that \(X_I\)
-equals the firm's shutdown boundary and \(\Lambda = (1 - \phi^*)U\); and
-without the liquidator's option to shut down, the inference business has
-positive net value at \(X_D\) if and only if the coupon exceeds
-\((1 - M)/M\) times the operating cost, with
-\(M = \beta_L^-/(\beta_L^- - 1)\). For Corollary 1, it covers
-Equation~\ref{eq-installed-lambda}, part (i) in full (strictly
+and the net-condition rearrangement. Lean also checks the
+positive-denominator identity for the scalar sign test at the optimal
+allocation and the power inequality giving the pure-power trigger's
+turning point. For the recovery rule Equation~\ref{eq-recovery}, it
+covers the following facts at \(\phi^*\): the inference business earns
+the firm's revenue per unit of capacity if and only if the allocation
+first-order condition holds, so that \(X_I\) equals the firm's shutdown
+boundary and \(\Lambda = (1 - \phi^*)U\); and without the liquidator's
+option to shut down, the inference business has positive net value at
+\(X_D\) if and only if the coupon exceeds \((1 - M)/M\) times the
+operating cost, with \(M = \beta_L^-/(\beta_L^- - 1)\). For Corollary 1,
+it covers Equation~\ref{eq-installed-lambda}, part (i) in full (strictly
 increasing and strictly concave on \(\lambda \geq 0\) if and only if
 \(\phi > \underline{\phi}\), with the converse cases), the identity of
 part (ii) and its sign, and, for part (iii),
@@ -2301,10 +2305,11 @@ approximation rather than a theorem (the remark on the pure-power form
 after the Proof of Proposition 1 below, and
 Section~\ref{sec-conventions}), or, in Proposition 2, the
 single-boundary reduction and the sign and size of its bias, the
-leverage-training substitution of part (iii), and the magnitudes of
-\(m\) and \(\tilde{\phi}\). The caps of the recovery rule, the fair
-coupon, and every spread, default probability and recovery level are not
-formalized. In Proposition 3, the existence of a root of
+leverage-training substitution of part (iii), the large-hazard limit and
+baseline root isolation, and the magnitudes of \(m\) and
+\(\tilde{\phi}\). The caps of the recovery rule, the fair coupon, and
+every spread, default probability and recovery level are not formalized.
+In Proposition 3, the existence of a root of
 Equation~\ref{eq-follower-foc} and the follower's problem with the
 option to stop, that the critical point of part (ii) is a maximum, and
 the entry equilibrium of parts (iii) to (v) and Remark 4 are not
@@ -2888,21 +2893,42 @@ numerically measured \(\beta\)-channel is about one-third of the
 form. The sign flip of \(\partial X_D/\partial \lambda\) at
 \(\tilde{\phi}\) is verified by finite differences.
 
-\emph{Sign at the optimal allocation.} Because \(\tilde{\phi}\) depends
-on \(\lambda\) while \(\phi^*(\lambda)\) is increasing in \(\lambda\)
-(Proposition 1), the comparison
-\(\phi^*(\lambda) \gtrless \tilde{\phi}(\lambda)\) determines the sign
-of \(\partial X_D/\partial \lambda\) at the optimum. At the baseline
-calibration the two cross at \(\bar{\lambda} \approx 0.034\): for
-\(\lambda > \bar{\lambda}\) (including the baseline \(\lambda = 0.10\)
-and the full range used in Proposition 3(v)), \(\phi^* > \tilde{\phi}\)
-and the default boundary falls as \(\lambda\) rises; for
-\(\lambda < \bar{\lambda}\), the optimal allocation is too
-inference-heavy and \(X_D\) is locally \emph{increasing} in \(\lambda\)
-at the optimum, a refinement that the closed form makes visible and that
-finite-difference checks confirm (e.g., at \(\lambda = 0.02\),
-\(\phi^* \approx 0.14 < \tilde{\phi} \approx 0.27\) and
-\(\partial X_D/\partial\lambda > 0\)).
+\emph{Sign at the optimal allocation.} Fix capacity, financing and
+common shares. Write \(L=r-\mu_L\), \(H=r-\mu_H\), and \(B=1/m\). At
+\(\phi^*(\lambda)\) the allocation first-order condition gives
+\(z=\Pi_H/\Pi_L=(\lambda/H)^{\alpha/(1-\alpha)}/H\). The envelope
+condition makes the derivative along this allocation equal to the
+fixed-allocation partial derivative. Multiplying the log derivative
+above by \(B(1+\lambda z)\Delta>0\) gives the scalar sign test \[
+S(\lambda)=\Delta+B-z(LB-\lambda\Delta).
+\] For all sufficiently large \(\lambda\), the single-boundary default
+or shutdown threshold rises along \(\phi^*\). Indeed,
+\(\beta_L^-\sim-\sqrt{2\lambda}/\sigma\) and
+\(\mathcal R\sim\sigma\sqrt{2\lambda}\) give
+\(m\sim\sigma/(2\sqrt{2}\lambda^{3/2})\). The opposing revenue
+semi-elasticity \((L-1/z)/[(\lambda+1/z)\Delta]\) is asymptotic to
+\(L/\lambda^2\). Moreover \(m\lambda\Delta\) grows as
+\(\sigma\sqrt{\lambda}/(2\sqrt{2})\), so the denominator condition for
+an interior \(\tilde\phi\) eventually fails.
+
+At baseline there are exactly two positive crossings, at
+\(\lambda_1\approx0.0340788\) and \(\lambda_2\approx1.5996999\). To
+certify the count, put \(t=-\beta_L^-\), so
+\(\lambda(t)=\sigma^2t(t+1)/2-\mu_Lt-r\) and \(B=t(t+1)\lambda'(t)\).
+Since \(\alpha=2/5\), cubing the comparison
+\(\Delta+B\gtrless z(LB-\lambda\Delta)\) preserves its direction and
+gives the sign of the polynomial
+\(H^5(\Delta+B)^3-\lambda^2(LB-\lambda\Delta)^3\). The replication code
+isolates its positive real roots over the rationals and retains those
+with \(\lambda(t)>0\), where \(\lambda(t)\) is strictly increasing.
+Their hazard intervals have width below \(10^{-14}\). The polynomial has
+signs \(+,-,+\) across the three intervals (equivalently evaluate \(S\)
+at \(0.02\), \(0.10\) and \(2\)). Thus the boundary falls precisely
+between the crossings. The pure-power investment trigger
+Equation~\ref{eq-trigger-phi} has a different turning point: its
+numerator is independent of \(\lambda\), so its derivative has the sign
+of \(1-Lz\). It rises up to \(\lambda=H(H/L)^{(1-\alpha)/\alpha}\) and
+falls thereafter.
 
 \emph{(iii) Leverage-training substitution.} Write the default boundary
 as \(X_D = \Psi(\ell) / A_{\text{eff},i}(\phi_i)\), where
@@ -3030,10 +3056,11 @@ of Equation~\ref{eq-a-eff} saturates as \(\lambda\) grows.
 \emph{What the corollary does not cover.} The installed firm of the
 model of record also holds the option to stop: the shutdown option
 without debt, the default option with it, with the coupled
-regime-switching boundary of Section~\ref{sec-duopoly}. Its value in
-\(\lambda\) has no closed form, and I check its shape numerically, on
-\(33\) arrival rates spanning \([0.02, 0.80]\) at the baseline values of
-the other parameters.
+regime-switching boundary of Section~\ref{sec-duopoly}. The following
+comparisons hold the installed policy and demand fixed as beliefs vary.
+Its value in \(\lambda\) has no closed form, and I check its shape
+numerically, on \(33\) arrival rates spanning \([0.02, 0.80]\) at the
+baseline values of the other parameters.
 
 \begin{itemize}
 \tightlist
@@ -3044,13 +3071,13 @@ the other parameters.
   from \(1.25\) to \(20\) times the highest shutdown boundary over that
   range, and at the single firm's precommitted-scale policy
   \((X^*, K^*, \phi^*)\), where the option adds less than \(1\%\) to the
-  going-concern value. It fails near the boundary, where the option to
-  stop is convex in \(\lambda\): at \(1.01\) times the boundary and
-  \(\phi = 0.70\), value is increasing but not concave. Just above
-  \(\underline{\phi}\) the option also overturns the sign close to the
-  boundary: at \(\phi = 0.19\) value falls in \(\lambda\) at \(1.5\)
-  times the boundary, although the going-concern value rises, and it is
-  increasing and concave at three times the boundary.
+  going-concern value. Concavity fails near the boundary: at \(1.01\)
+  times the highest boundary and \(\phi = 0.70\), value is increasing
+  but not concave. Just above \(\underline{\phi}\) the option also
+  overturns the sign close to the boundary: at \(\phi = 0.19\) value
+  falls in \(\lambda\) at \(1.5\) times the boundary, although the
+  going-concern value rises, and it is increasing and concave at three
+  times the boundary.
 \item
   \emph{Levered equity.} The equity of the installed firm depends on the
   coupon only through the total fixed cost \(q = \delta K + C_D\): the
@@ -3893,7 +3920,9 @@ Proposition 2(i) & Default boundary increasing in leverage and coupon &
 Closed-form & Assumption 1 \\
 Proposition 2(ii) & Faith-based survival; closed-form thresholds
 \(\underline{\phi}\) (\(A_{\text{eff}}\)-channel) and \(\tilde{\phi}\)
-(exact, both channels) & Closed-form & Assumption 1; symmetric shares \\
+(both channels); two baseline crossings at \(\phi^*\) & Closed-form
+thresholds; rational root isolation at baseline & Assumption 1;
+symmetric shares \\
 Proposition 2(iii)--(iv) & Leverage-training substitution; rival
 capacity effect & Analytical (mechanical) & Assumption 1 \\
 Corollary 1 & Installed going-concern value increasing and concave in
@@ -4356,9 +4385,9 @@ Trigger 49\% and capacity 57\% below the precommitted-scale policy;
 value loss 2.6\% against that policy and 6.9\% against waiting;
 \(\phi^*\) exact \\
 Approximation & Pure power: belief-invariant capacity, trigger falling
-in \(\lambda\) & Properties of the approximation; in the exact problem
-\(K^*\) varies with \(\lambda\) and \(X^*\) rises with \(\lambda\) up to
-\(0.13\) \\
+above the revenue-channel cutoff & Properties of the approximation; in
+the exact problem \(K^*\) varies with \(\lambda\) and \(X^*\) rises with
+\(\lambda\) up to \(0.13\) \\
 Approximation & Pure power, Dario's dilemma & Loss \(26\%\) against
 \(32\%\) at \(\lambda_{\text{invest}} = 0.02\) and \(23\%\) against
 \(13\%\) at \(0.50\), single firm with precommitted scale; ratio of the
