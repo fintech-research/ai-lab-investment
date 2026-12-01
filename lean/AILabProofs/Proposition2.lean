@@ -328,4 +328,29 @@ theorem boundary_continuous_coupon (A β δK r : ℝ) :
     Continuous (fun CD : ℝ => β / (β - 1) * ((CD + δK) / r) / A) := by
   fun_prop
 
+/-- Clearing the positive log-derivative denominator gives the scalar sign
+test, with z the ratio of continuation to inference revenue and B = 1/m. -/
+theorem faith_scalar_identity {B L z lam Δ : ℝ} (hB : 0 < B) (hd : 0 < Δ)
+    (hz : 0 < 1 + lam * z) :
+    (1 / B - (L * z - 1) / ((1 + lam * z) * Δ)) *
+      (B * (1 + lam * z) * Δ) = Δ + B - z * (L * B - lam * Δ) := by
+  have clearDen (w : ℝ) (hw : 0 < w) :
+      (1 / B - (L * z - 1) / (w * Δ)) * (B * w * Δ) = w * Δ - B * (L * z - 1) := by
+    field_simp [ne_of_gt hB, ne_of_gt hw, ne_of_gt hd]
+  rw [clearDen _ hz]
+  ring
+
+/-- At optimal allocation, the revenue channel is positive above this hazard.
+Here p = α/(1-α); the pure-power trigger has the opposite derivative sign. -/
+theorem pure_power_hazard_cutoff {H L lam p : ℝ} (hH : 0 < H) (hL : 0 < L)
+    (hlam : 0 ≤ lam) (hp : 0 < p) :
+    H / L < (lam / H) ^ p ↔ H * (H / L) ^ p⁻¹ < lam := by
+  have hratio : 0 ≤ H / L := (div_pos hH hL).le
+  calc
+    H / L < (lam / H) ^ p ↔ ((H / L) ^ p⁻¹) ^ p < (lam / H) ^ p := by
+      rw [Real.rpow_inv_rpow hratio hp.ne']
+    _ ↔ (H / L) ^ p⁻¹ < lam / H :=
+      Real.rpow_lt_rpow_iff (Real.rpow_nonneg hratio _) (div_nonneg hlam hH.le) hp
+    _ ↔ H * (H / L) ^ p⁻¹ < lam := by rw [lt_div_iff₀ hH, mul_comm]
+
 end AILab

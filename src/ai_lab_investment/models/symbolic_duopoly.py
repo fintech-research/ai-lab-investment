@@ -1588,3 +1588,55 @@ def generate_latex():
         "dA_eff_dphi": sp.latex(a_eff_result["dA_dphi"]),
         "dA_eff_dlam": sp.latex(a_eff_result["dA_dlam"]),
     }
+
+
+def baseline_waiting_cutoff_interval():
+    """Isolate all positive margin roots and return the unique hazard bracket.
+
+    With u = (lambda / H)^(1/3), the margin raised to the eleventh
+    power has positive denominator. Isolate the numerator of M^11 - 1
+    over the rationals before transforming the endpoints back to hazards.
+    """
+    u = sp.Symbol("u")
+    r, mu_h, mu_l = sp.Rational(12, 100), sp.Rational(6, 100), sp.Rational(1, 100)
+    sigma, theta = sp.Rational(1, 4), sp.Rational(15, 11)
+    h = r - mu_h
+    lam = h * u**3
+    b = r - mu_l * theta - sigma**2 * theta * (theta - 1) / 2
+    polynomial = sp.Poly(
+        lam**11 * (r - mu_l + lam) ** 15 - (lam + b) ** 11 * h**15 * (1 + u**5) ** 9,
+        u,
+    )
+    roots = polynomial.intervals(inf=0, eps=sp.Rational(1, 10**15))
+    if len(roots) != 1 or roots[0][1] != 1:
+        message = "Expected one simple positive baseline waiting cutoff"
+        raise ValueError(message)
+    (lower, upper), _ = roots[0]
+    return h * lower**3, h * upper**3
+
+
+def baseline_faith_crossing_intervals():
+    """Isolate every positive hazard with a stationary optimized boundary.
+
+    With t = -beta_minus, lambda and the reciprocal markup semi-elasticity
+    B are polynomials. Cubing preserves order for both signs of the cutoff
+    denominator. Only the increasing, positive-hazard branch is economic.
+    """
+    t = sp.Symbol("t")
+    r, h, low = sp.Rational(12, 100), sp.Rational(6, 100), sp.Rational(11, 100)
+    variance, drift = sp.Rational(1, 16), sp.Rational(1, 100)
+    lam = variance * t * (t + 1) / 2 - drift * t - r
+    delta = low + lam
+    b = t * (t + 1) * lam.diff(t)
+    polynomial = sp.Poly(
+        h**5 * (delta + b) ** 3 - lam**2 * (low * b - lam * delta) ** 3, t
+    )
+    intervals = []
+    for (left, right), _ in polynomial.intervals(inf=0, eps=sp.Rational(1, 10**16)):
+        lower, upper = lam.subs(t, left), lam.subs(t, right)
+        if lower > 0:
+            intervals.append((lower, upper))
+        elif upper >= 0:
+            message = "Isolating interval straddles zero hazard"
+            raise ValueError(message)
+    return intervals

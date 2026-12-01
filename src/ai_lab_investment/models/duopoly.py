@@ -528,6 +528,40 @@ class DuopolyModel:
             return 0.5
         return num / denom
 
+    def static_allocation_best_response(
+        self, K_i: float, phi_j: float, K_j: float
+    ) -> float:
+        """Maximize the installed Tullock revenue coefficient at fixed capacities."""
+        p = self.params
+        if self.contest != "tullock" or p.xi != 0 or not 0 < p.alpha <= 0.5:
+            msg = "Requires Tullock, exogenous hazard and 0 < alpha <= 1/2"
+            raise ValueError(msg)
+        self._check_phi(phi_j)
+        if not (K_i > 0 and K_j >= 0 and np.isfinite(K_i) and np.isfinite(K_j)):
+            msg = "Require finite capacities with K_i > 0 and K_j >= 0"
+            raise ValueError(msg)
+        if p.lam == 0:
+            return 0.0
+
+        def marginal(u: float, v: float) -> float:
+            if u == 0:
+                if v == 0 or p.alpha < 0.5:
+                    return np.inf
+                return v**-0.5
+            share = u**p.alpha / (u**p.alpha + v**p.alpha)
+            return p.alpha * u ** (p.alpha - 1) * share * (2 - share)
+
+        def foc(phi: float) -> float:
+            training = marginal(K_i * phi, K_j * phi_j)
+            inference = marginal(K_i * (1 - phi), K_j * (1 - phi_j))
+            return p.lam * p.A_H * training - inference
+
+        if foc(0.0) <= 0:
+            return 0.0
+        if foc(1.0) >= 0:
+            return 1.0
+        return float(optimize.brentq(foc, 0.0, 1.0, xtol=1e-14))
+
     def _effective_revenue_coeff_fixed_pie(
         self,
         phi_i: float,
@@ -984,8 +1018,8 @@ class DuopolyModel:
 
         The full derivative of the default boundary decomposes as
         d ln X_D / d lambda = M'/M - A_eff'/A_eff (markup channel minus
-        revenue channel). Since A_eff'/A_eff = [b(r - mu_L) - a] /
-        [(a + lambda b) Delta] is linear in the L-flow a and the
+        revenue channel). With A_eff'/A_eff = [b(r - mu_L) - a] /
+        [(a + lambda b) Delta], for L-flow a and
         H-continuation b, the net condition d X_D / d lambda < 0 solves in
         closed form for the symmetric-shares case:
 
@@ -1000,21 +1034,45 @@ class DuopolyModel:
         phi_tilde > phi_underbar whenever m > 0. Unlike phi_underbar,
         phi_tilde depends on lambda. Requires the regularity condition
         (r - mu_L) > m * lambda * Delta (always satisfied at calibration
-        values); if violated, X_D is increasing in lambda for every phi
-        and the threshold does not exist (returns 1.0).
+        values); if it fails, no allocation has a falling boundary.
+        Return 1.0 as a sentinel for the absent interior cutoff.
         """
         p = self.params
         lam_eff = p.lam if lam is None else lam
-        b_ = p.mu_L - 0.5 * p.sigma**2
-        D = np.sqrt(b_**2 + 2.0 * p.sigma**2 * (p.r + lam_eff))
-        beta_neg = (-b_ - D) / p.sigma**2
-        m = 1.0 / (beta_neg * (beta_neg - 1.0) * D)
+        m = self._markup_semi_elasticity(lam_eff)
         delta_eff = p.r - p.mu_L + lam_eff
         denom = (p.r - p.mu_L) - m * lam_eff * delta_eff
         if denom <= 0:
             return 1.0
         R_tilde = ((p.r - p.mu_H) * (1.0 + m * delta_eff) / denom) ** (1.0 / p.alpha)
         return R_tilde / (1.0 + R_tilde)
+
+    def _markup_semi_elasticity(self, lam: float) -> float:
+        p = self.params
+        b_ = p.mu_L - 0.5 * p.sigma**2
+        D = np.sqrt(b_**2 + 2.0 * p.sigma**2 * (p.r + lam))
+        beta_neg = (-b_ - D) / p.sigma**2
+        return 1.0 / (beta_neg * (beta_neg - 1.0) * D)
+
+    def optimal_boundary_log_derivative(self, lam: float) -> float:
+        """Hazard derivative of log X_D at phi*, fixing scale and financing.
+
+        Applies to the single-boundary reduction with constant common shares.
+        Normalize by the larger revenue weight to avoid large powers.
+        """
+        if lam < 0:
+            msg = "Arrival rate must be nonnegative"
+            raise ValueError(msg)
+        p = self.params
+        high, low = p.r - p.mu_H, p.r - p.mu_L
+        exponent = p.alpha / (1 - p.alpha)
+        if lam <= high:
+            ratio = (lam / high) ** exponent / high
+            revenue = (low * ratio - 1) / (1 + lam * ratio)
+        else:
+            inverse = high * (high / lam) ** exponent
+            revenue = (low - inverse) / (lam + inverse)
+        return self._markup_semi_elasticity(lam) - revenue / (low + lam)
 
     def _negative_root(self, regime: str, lam_tilde: float = 0.0) -> float:
         """Negative root of the characteristic equation.

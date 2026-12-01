@@ -1957,3 +1957,51 @@ class TestPurePowerDilemmaCurvature:
     def test_policy_value_rejects_x0_above_trigger(self, va):
         with pytest.raises(ValueError, match="below the policy trigger"):
             va.pure_power_dilemma_policy_value(0.10, 0.10, 1.0)
+
+
+@pytest.mark.parametrize("nu", [-0.02, 0.0, 0.02])
+@pytest.mark.parametrize("lam", [0.0, 0.1])
+def test_pre_switch_first_passage(nu, lam):
+    from scipy.integrate import quad
+
+    p = ModelParameters(mu_L=nu + 0.25**2 / 2, lam=lam)
+    analysis = ValuationAnalysis(p)
+    z = np.log(6.46)
+
+    def discounted_density(t):
+        exponent = -lam * t - (z + nu * t) ** 2 / (2 * p.sigma**2 * t)
+        return z * np.exp(exponent) / (p.sigma * np.sqrt(2 * np.pi * t**3))
+
+    expected, _ = quad(discounted_density, 0, 5, epsabs=1e-14)
+    prob = analysis.pre_switch_probability(6.46, 1)
+    assert prob == pytest.approx(expected, abs=1e-14)
+    if lam == 0:
+        ordinary = analysis._first_passage_probability(6.46, 1, "L", 5)
+        assert prob == pytest.approx(ordinary, abs=1e-14)
+    w = np.sqrt(nu**2 + 2 * lam * p.sigma**2)
+    limit = np.exp(-(nu + w) * z / p.sigma**2)
+    assert analysis.pre_switch_probability(6.46, 1, np.inf) == pytest.approx(limit)
+    assert analysis.pre_switch_probability(6.46, 1, 1e20) == pytest.approx(limit)
+
+
+@pytest.mark.parametrize(
+    ("role", "leverage", "expected"),
+    [
+        ("single", 0, [0.101370, 0.242665, 0.225121, 1.200537]),
+        ("single", 0.4, [0.305726, 0.464379, 0.680991, 2.923660]),
+        ("leader", 0, [0.553135, 1.043753, 1.098345, 6.058421]),
+        ("leader", 0.4, [0.962580, 1.762118, 1.973979, 8.585291]),
+    ],
+)
+def test_dilemma_pre_switch_levels(va, role, leverage, expected):
+    evaluate = (
+        va.dario_dilemma_leveraged if role == "single" else va.dario_dilemma_duopoly
+    )
+    for belief, mistaken in zip((0.02, 0.18, 0.50), expected[1:], strict=True):
+        cell = evaluate(0.10, belief, leverage=leverage)
+        assert 100 * cell["pre_switch_prob_optimal"] == pytest.approx(
+            expected[0], abs=2e-5
+        )
+        assert 100 * cell["pre_switch_prob_mismatch"] == pytest.approx(
+            mistaken, abs=2e-5
+        )

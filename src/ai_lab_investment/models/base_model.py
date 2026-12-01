@@ -48,6 +48,20 @@ from .parameters import ModelParameters
 INFEASIBLE_OBJECTIVE = 1e20
 
 
+def interior_capacity(p: ModelParameters, beta: float) -> float:
+    """Closed-form capacity after checking the two interiority bounds."""
+    revenue = p.alpha * beta
+    premium = beta - 1.0
+    root = (p.delta / (p.r * p.c)) * (
+        (revenue - premium) / (p.gamma * premium - revenue)
+    )
+    capacity = root ** (1.0 / (p.gamma - 1.0))
+    if not 0.0 < capacity < np.inf:
+        msg = "Interior capacity is outside floating-point range"
+        raise ArithmeticError(msg)
+    return capacity
+
+
 def multistart_minimize(
     objective,
     starts,
@@ -129,7 +143,7 @@ class SingleFirmModel:
     def __init__(self, params: ModelParameters):
         self.params = params
         self._cache: dict = {}
-        #: Multistart convergence diagnostics, keyed by sub-problem.
+        #: Solver diagnostics keyed by sub-problem.
         self.solver_diagnostics: dict[str, dict] = {}
 
     def installed_value(self, X: float, K: float, regime: str) -> float:
@@ -222,16 +236,7 @@ class SingleFirmModel:
             )
             raise RuntimeError(msg)
 
-        result = optimize.minimize_scalar(
-            self._objective_K,
-            bounds=(-15, 15),
-            method="bounded",
-            args=("H",),
-        )
-        if result.fun >= 1e19:
-            msg = "Regime H optimization failed: no valid interior solution found"
-            raise RuntimeError(msg)
-        K_star = np.exp(result.x)
+        K_star = interior_capacity(p, p.beta_H)
         X_star = self._trigger_for_K(K_star, "H")
 
         # B_H from smooth-pasting
@@ -315,16 +320,7 @@ class SingleFirmModel:
                     "for the exact free boundary.",
                     C,
                 )
-            result = optimize.minimize_scalar(
-                self._objective_K,
-                bounds=(-15, 15),
-                method="bounded",
-                args=("L",),
-            )
-            if result.fun >= 1e19:
-                msg = "Regime L optimization failed: no valid interior solution found"
-                raise RuntimeError(msg)
-            K_star = np.exp(result.x)
+            K_star = interior_capacity(p, p.beta_L)
             X_star = self._trigger_for_K(K_star, "L")
 
             # D_L from smooth-pasting
@@ -730,34 +726,13 @@ class SingleFirmModel:
         self._require_interior_capacity()
 
         beta = p.beta_H
-        starts = [
-            np.array([log_K_init, phi_init])
-            for log_K_init in (-6, -2, 0, 2)
-            for phi_init in (0.15, 0.30, 0.50, 0.70)
-        ]
-        best_params, best_val, diagnostics = multistart_minimize(
-            self._objective_K_phi, starts
-        )
-        self.solver_diagnostics["trigger_capacity_phi"] = diagnostics
-
-        if best_params is None or best_val >= 1e19:
-            msg = "Joint (K, phi) optimization failed"
-            raise RuntimeError(msg)
-        if diagnostics["n_converged"] == 0:
-            msg = (
-                "Joint (K, phi) optimization did not converge from any of the "
-                f"{diagnostics['n_starts']} starting points"
-            )
-            raise RuntimeError(msg)
-
-        K_star = np.exp(best_params[0])
-        # The optimizer searches phi on (0.01, 0.99). The closed form
-        # phi* = rho/(1+rho), rho = [lam/(r - mu_H)]^{1/(1-alpha)}, lies
-        # inside that interval for lam < (r - mu_H) 99^{1-alpha} (about
-        # 0.95 at baseline), which covers every range used in the paper;
-        # `closed_form_phi_star` gives the unclipped value.
-        phi_star = np.clip(best_params[1], 0.01, 0.99)
-
+        _, K_star, _ = self._solve_regime_H()
+        # Preserve the allocation interval of the nested approximation.
+        phi_star = np.clip(self.closed_form_phi_star(), 0.01, 0.99)
+        self.solver_diagnostics["trigger_capacity_phi"] = {
+            "method": "closed_form",
+            "allocation_at_bound": phi_star == 0.01 or phi_star == 0.99,
+        }
         a_eff = self._effective_revenue_coeff_single(phi_star, K_star)
         markup = beta / (beta - 1.0)
         total_cost = p.delta * K_star / p.r + p.c * K_star**p.gamma

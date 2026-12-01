@@ -284,6 +284,13 @@ class TestLateEntryDiscount:
         assert below.regime() == "immediate"
         assert below.joint_lcp()["kind"] == "all"
 
+    def test_positive_fixed_cost_restores_late_trigger_above_upper_bound(self, params):
+        model = _solve(params, StockSpec(fixed_cost=0.002), r=0.15)
+        assert 0 < model.late_trigger < np.inf
+        assert model._power_gap(model.late_capacity, model.beta_H) == pytest.approx(
+            0.0, abs=1e-12
+        )
+
     def test_ill_posed_below_the_a2_lower_bound(self, params):
         with pytest.raises(RuntimeError, match="lower bound of"):
             _solve(params, THETA_50, r=0.09)

@@ -68,6 +68,7 @@ supplies the (X*, K*) of Proposition 1; `precommitted_optimum` solves it
 without reference to an evaluation demand.
 """
 
+import logging
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any
@@ -462,6 +463,11 @@ class PiecewiseOptionModel:
             method="bounded",
             options={"xatol": 1e-13},
         )
+        if not res.success:
+            msg = "Precommitted capacity optimization failed"
+            raise RuntimeError(msg)
+        if min(res.x - grid[0], grid[-1] - res.x) <= 1e-5:
+            logging.warning("Precommitted capacity reached its grid bound")
         K = float(np.exp(res.x))
         X_star = self.static_trigger(K, phi)
         # The premium is flat at its maximum, so the trigger is polished
@@ -485,8 +491,7 @@ class PiecewiseOptionModel:
     def optimal_policy(self, X_0: float) -> PiecewiseSolution | None:
         """Re-optimize (K, phi) for the exact problem at demand X_0.
 
-        Maximizes the exact option value at X_0 with the same multi-start
-        Nelder-Mead pattern as `SingleFirmModel.pure_power_trigger_capacity_phi`.
+        Maximizes the exact option value at X_0 by multi-start Nelder-Mead.
         Kept for the bias reports of Internet Appendix B, which state the
         policy at an evaluation demand. `precommitted_optimum` is the
         demand-free solution and agrees with this one whenever X_0 lies
@@ -522,6 +527,8 @@ class PiecewiseOptionModel:
                     best = (float(result.x[0]), float(result.x[1]))
         if best is None or best_val >= 1e19:
             return None
+        if min(15.0 - abs(best[0]), best[1] - 0.01, 0.99 - best[1]) <= 1e-5:
+            logging.warning("Pre-switch policy reached a capacity or allocation bound")
         K = float(np.exp(best[0]))
         phi = float(np.clip(best[1], 0.01, 0.99))
         return self.solve(K, phi)
@@ -682,6 +689,8 @@ class PiecewiseOptionModel:
         hi = coarse[min(i + 1, len(coarse) - 1)]
         res = optimize.minimize_scalar(neg_value, bounds=(lo, hi), method="bounded")
         K = float(np.exp(res.x))
+        if min(res.x - coarse[0], coarse[-1] - res.x) <= 1e-5:
+            logging.warning("Envelope capacity reached a search bound")
         boundary, grid, F = self.envelope_free_boundary(K, phi, n_grid)
         return K, boundary, float(np.interp(np.log(X_0), np.log(grid), F))
 
@@ -902,7 +911,6 @@ def solve_single_firm(params: ModelParameters) -> SingleFirmSolution:
     # "immediate": the trigger lies below every demand level searched, so
     # the firm invests at once (trigger reported as zero, capacity as nan).
     invests = policy.status != "never"
-    exponent = params.gamma / (params.gamma - params.alpha)
     return SingleFirmSolution(
         lam=params.lam,
         phi_star=pw.base.closed_form_phi_star(),
@@ -911,7 +919,7 @@ def solve_single_firm(params: ModelParameters) -> SingleFirmSolution:
         invests_before_switch=invests,
         X_star=float(policy.X_star) if invests else float("inf"),
         K_star=float(policy.K_star) if invests else float("nan"),
-        waiting_margin=float(unrestricted.asymptotic_ratio(exponent)),
+        waiting_margin=unrestricted.waiting_margin,
         precommitted=precommitted,
         pure_power=pw.base.pure_power_trigger_capacity_phi(),
         _unrestricted=unrestricted,
@@ -978,11 +986,9 @@ def belief_trigger_ranges(
         params = ModelParameters()
     from .capability_stock import CapabilityStockModel
 
-    exponent = params.gamma / (params.gamma - params.alpha)
-
     def margin(lam: float) -> float:
         model = CapabilityStockModel(params.with_param(lam=lam))
-        return model.asymptotic_ratio(exponent) - 1.0
+        return model.waiting_margin - 1.0
 
     lo, hi = lam_range
     lam_bar = float("nan")

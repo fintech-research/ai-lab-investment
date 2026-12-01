@@ -374,6 +374,32 @@ class ValuationAnalysis:
 
         return float(np.clip(prob, 0.0, 1.0))
 
+    def pre_switch_probability(
+        self, X_current: float, X_D: float, horizon: float = 5.0
+    ) -> float:
+        """Probability of hitting a fixed L boundary by horizon before the switch."""
+        from scipy.special import log_ndtr
+
+        if X_D <= 0:
+            return 0.0
+        if X_current <= X_D:
+            return 1.0
+        if horizon <= 0 or np.isposinf(X_current):
+            return 0.0
+
+        p = self.params
+        variance = p.sigma**2
+        nu = p.mu_L - variance / 2
+        w = np.sqrt(nu**2 + 2 * p.lam * variance)
+        z = np.log(X_current) - np.log(X_D)
+        log_limit = -(w + nu) * z / variance
+        if np.isposinf(horizon):
+            return float(np.exp(log_limit))
+        scale = p.sigma * np.sqrt(horizon)
+        first = (w - nu) * z / variance + log_ndtr((-z - w * horizon) / scale)
+        second = log_limit + log_ndtr((-z + w * horizon) / scale)
+        return float(min(1.0, np.exp(np.logaddexp(first, second))))
+
     def default_probability(
         self,
         X_current: float,
@@ -505,7 +531,9 @@ class ValuationAnalysis:
         years under the drift of the regime in which the firm enters (mu_L
         for the single firm and the leader, mu_H for the follower), with
         the regime switch omitted: an upper bound on the pre-switch
-        probability for the first two.
+        fixed-boundary probability for the first two. The field
+        ``pre_switch_probability`` requires the hit to precede the switch
+        and is None for the post-switch follower.
 
         Returns:
             Rows with keys ``role``, ``debt``, ``leverage``, ``X`` (entry
@@ -536,6 +564,11 @@ class ValuationAnalysis:
                 "recovery_rate": recovery_rate,
                 "spread": spread,
                 "coupon_rate": rate,
+                "pre_switch_probability": (
+                    self.pre_switch_probability(X, X_D, horizon)
+                    if regime == "L"
+                    else None
+                ),
                 "default_probability": self._first_passage_probability(
                     X, X_D, regime, horizon
                 ),
@@ -788,7 +821,25 @@ class ValuationAnalysis:
         to stop.
         """
         model = self._single_firm_mismatch(lambda_true, version, X_0)
-        return model.levered(lambda_invest, leverage, debt)
+        return self._with_pre_switch_probabilities(
+            model.levered(lambda_invest, leverage, debt), lambda_true
+        )
+
+    def _with_pre_switch_probabilities(
+        self, cell: dict[str, Any], lambda_true: float
+    ) -> dict[str, Any]:
+        """Use each policy's entry distance and the true switch intensity."""
+        analysis = ValuationAnalysis(self.params.with_param(lam=lambda_true))
+        return {
+            **cell,
+            **{
+                f"pre_switch_prob_{policy}": analysis.pre_switch_probability(
+                    cell[f"distance_{policy}"], 1.0
+                )
+                for policy in ("optimal", "mismatch")
+                if f"distance_{policy}" in cell
+            },
+        }
 
     def dario_dilemma_surface(
         self,
@@ -846,11 +897,15 @@ class ValuationAnalysis:
             if abs(lambda_true - 0.10) > 1e-12:
                 msg = "The cached duopoly dilemma has lambda_true = 0.10"
                 raise KeyError(msg)
-            return cached_dilemma_cell(lambda_invest, role, leverage, debt)
+            return self._with_pre_switch_probabilities(
+                cached_dilemma_cell(lambda_invest, role, leverage, debt), lambda_true
+            )
         model = DuopolyMismatch(
             self.params, lambda_true, recovery_rule=self.recovery_rule
         )
-        return model.cell(lambda_invest, role, leverage, debt)
+        return self._with_pre_switch_probabilities(
+            model.cell(lambda_invest, role, leverage, debt), lambda_true
+        )
 
     # ------------------------------------------------------------------
     # Dario's dilemma under the pure-power approximation (earlier draft)

@@ -1,3 +1,4 @@
+import AILabProofs.CharacteristicRoots
 import AILabProofs.Proposition1
 
 set_option linter.style.header false
@@ -238,5 +239,93 @@ theorem capObj_lt_capObj_KHstar {K : ℝ} (ha : 0 < a) (hK : 0 < K) (hc : 0 < c)
   exact mul_lt_mul_of_pos_left
     (Real.exp_lt_exp.mpr (logCapObj_lt_KHstar hK hc hδ hr hγ hA2u hA2l hne))
     (Real.rpow_pos_of_pos ha β)
+
+/-- Elasticity at the static optimum, with t = c k^(γ-1). -/
+noncomputable def exerciseElasticity (α γ d t : ℝ) : ℝ :=
+  (d + γ * t) / ((1 - α) * d + (γ - α) * t)
+
+theorem exerciseElasticity_formula {d t k revenue : ℝ} (hα : α ≠ 0) (hk : k ≠ 0)
+    (hfoc : α * revenue = k * (d + γ * t)) :
+    revenue / (revenue - k * (d + t)) = exerciseElasticity α γ d t := by
+  have h : revenue = k * (d + γ * t) / α := (eq_div_iff hα).2 (by linarith)
+  rw [h, exerciseElasticity]
+  rw [show k * (d + γ * t) / α - k * (d + t) =
+    k * ((1 - α) * d + (γ - α) * t) / α by field_simp; ring]
+  rw [div_div_div_cancel_right₀ hα, mul_div_mul_left _ _ hk]
+
+theorem exerciseElasticity_strictAntiOn {d : ℝ} (hd : 0 < d) (hc : 0 < c)
+    (ha : 0 < α) (ha' : α < 1) (hg : 1 < γ) :
+    StrictAntiOn (fun k : ℝ => exerciseElasticity α γ d (c * k ^ (γ-1))) (Ioi 0) := by
+  intro x hx y hy hxy
+  have ht := mul_lt_mul_of_pos_left (Real.rpow_lt_rpow (le_of_lt hx) hxy
+    (show 0 < γ - 1 by linarith)) hc
+  have hden (z : ℝ) (hz : 0 < z) :
+      0 < (1-α)*d + (γ-α)*(c*z^(γ-1)) := by
+    have : 0 < γ-α := by linarith
+    have : 0 < 1-α := by linarith
+    positivity
+  apply (div_lt_div_iff₀ (hden y hy) (hden x hx)).2
+  nlinarith only [mul_pos (mul_pos (mul_pos ha hd) (sub_pos.mpr hg)) (sub_pos.mpr ht)]
+
+theorem exerciseElasticity_eq_beta_iff {k : ℝ} (hk : 0 < k) (hc : 0 < c)
+    (hδ : 0 < δ) (hr : 0 < r) (ha : α < 1) (hg : 1 < γ)
+    (hu : β - 1 < α * β) (hl : α * β < γ * (β - 1)) :
+    exerciseElasticity α γ (δ/r) (c*k^(γ-1)) = β ↔ k = KHstar c δ r γ β α := by
+  have hd : 0 < (1-α)*(δ/r) + (γ-α)*(c*k^(γ-1)) := by
+    have : 0 < 1-α := by linarith
+    have : 0 < γ-α := by linarith
+    positivity
+  rw [exerciseElasticity, div_eq_iff hd.ne']
+  have hp := KHstar_rpow hc hδ hr hg hu hl
+  have hKs := KHstar_pos hc hδ hr hu hl
+  have hD : c * (α*β - (β-1)*γ) ≠ 0 := mul_ne_zero hc.ne' (by intro h; linarith)
+  rw [capRoot, eq_div_iff hD] at hp
+  constructor
+  · intro h
+    apply (Real.rpow_left_inj hk.le hKs.le (sub_pos.mpr hg).ne').mp
+    apply mul_right_cancel₀ hD
+    rw [hp]
+    linarith only [h] -- polynomial normalization
+  · rintro rfl
+    linarith only [hp]
+
+open Filter Topology in
+theorem exerciseElasticity_zero {d : ℝ} (hd : 0 < d) (ha : α < 1) (hg : 1 < γ) :
+    Tendsto (fun k : ℝ => exerciseElasticity α γ d (c*k^(γ-1))) (𝓝 0)
+      (𝓝 (1/(1-α))) := by
+  have hz : (0:ℝ)^(γ-1) = 0 := Real.zero_rpow (sub_pos.mpr hg).ne'
+  have h : ContinuousAt (fun k : ℝ => exerciseElasticity α γ d (c*k^(γ-1))) 0 := by
+    unfold exerciseElasticity
+    fun_prop (disch := simp [hz, hd.ne', (sub_pos.mpr ha).ne', (sub_pos.mpr hg).le])
+  convert h.tendsto using 2
+  simp [exerciseElasticity, hz]
+  field_simp
+
+open Filter Topology in
+theorem exerciseElasticity_atTop {d : ℝ} (hc : 0 < c) (ha : α < 1) (hg : 1 < γ) :
+    Tendsto (fun k : ℝ => exerciseElasticity α γ d (c*k^(γ-1))) atTop
+      (𝓝 (γ/(γ-α))) := by
+  have h := tendsto_rpow_neg_atTop (sub_pos.mpr hg)
+  have hcont : ContinuousAt (fun u : ℝ => (d*u + γ*c)/((1-α)*d*u + (γ-α)*c)) 0 := by
+    fun_prop (disch := simp [hc.ne', (show γ-α ≠ 0 by linarith)])
+  have hl := hcont.tendsto.comp h
+  simp only [mul_zero, zero_add, mul_div_mul_right _ _ hc.ne'] at hl
+  apply hl.congr'
+  filter_upwards [Ioi_mem_atTop (0:ℝ)] with k hk
+  simp only [Function.comp_apply, Real.rpow_neg hk.le, exerciseElasticity]
+  have hp := (Real.rpow_pos_of_pos hk (γ-1)).ne'
+  rw [show d * (k^(γ-1))⁻¹ + γ*c = (d + γ*(c*k^(γ-1)))/k^(γ-1) by field_simp,
+    show (1-α)*d*(k^(γ-1))⁻¹ + (γ-α)*c =
+      ((1-α)*d + (γ-α)*(c*k^(γ-1)))/k^(γ-1) by field_simp]
+  exact div_div_div_cancel_right₀ hp _ _
+
+/-- The characteristic polynomial is nonpositive between zero and a positive root. -/
+theorem charPoly_nonpos_below_root {σ μ e : ℝ} (hr : 0 < r) (he : 0 < e)
+    (hle : e ≤ β) (hroot : charPoly σ μ r β = 0) : charPoly σ μ r e ≤ 0 := by
+  have hb := he.trans_le hle
+  apply nonpos_of_mul_nonpos_right _ hb
+  unfold charPoly at *
+  nlinarith only [mul_nonneg (sub_nonneg.mpr hle)
+    (show 0 ≤ σ^2 / 2 * β * e + r by positivity), congrArg (e * ·) hroot]
 
 end AILab
