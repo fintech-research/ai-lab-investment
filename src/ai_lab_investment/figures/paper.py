@@ -306,7 +306,7 @@ def create_lambda_option_value() -> plt.Figure:
         color="0.5",
         linestyle="--",
         linewidth=1.0,
-        label=r"faith threshold $\phi$ (Prop. 2)",
+        label=r"faith threshold $\underset{-}{\phi}$ (Prop. 2)",
     )
     ax2.axvline(lam_turn, color="0.5", linestyle=":", linewidth=1.0)
     ax2.set_xlabel(r"Arrival rate $\lambda$ (yr$^{-1}$)")
@@ -407,7 +407,7 @@ def create_default_boundaries() -> plt.Figure:
         ax.set_xlim(-0.02, 0.67)
         ax.set_xticks(lev)
         ax.set_xticklabels([f"{x:.2f}" for x in lev])
-        ax.set_xlabel(r"Leverage $\ell$ (D/I)")
+        ax.set_xlabel(r"Leverage $\ell = P/I(K)$")
         ax.set_title(title, loc="left", fontweight="bold", fontsize="medium")
     axes[0].set_ylim(4e-4, 0.15)
     axes[0].set_ylabel(r"Demand level $X$ (log scale)")
@@ -471,10 +471,10 @@ def create_credit_risk() -> plt.Figure:
     )
     ax_s.legend(loc="upper left", fontsize="x-small", framealpha=0.95)
 
-    ax_s.set_xlabel(r"Leverage $\ell$ (D/I)")
+    ax_s.set_xlabel(r"Leverage $\ell = P/I(K)$")
     ax_s.set_ylabel("Spread at entry over $r$ (bps)")
     ax_s.set_ylim(bottom=0)
-    ax_p.set_xlabel(r"Leverage $\ell$ (D/I)")
+    ax_p.set_xlabel(r"Leverage $\ell = P/I(K)$")
     ax_p.set_ylabel("5-yr default prob., no switch (%)")
     ax_p.set_ylim(bottom=0)
     ax_r.set_xlabel(r"Training fraction $\phi$ (scale fixed)")
@@ -498,13 +498,20 @@ def create_competition_effect() -> plt.Figure:
     duopoly's first investment X_L (the equilibrium with assigned roles)
     and the rent-equalization trigger X_P above it are read from the cached
     equilibria of the exact game (`duopoly.load_equilibrium_grid`), which
-    take a few minutes each to solve.
+    take a few minutes each to solve. The grey region starts at the arrival
+    rate at which the waiting margin of Lemma 1 crosses one
+    (`piecewise_option.waiting_margin_cutoff`). Below it the trigger of the
+    firm that chooses its scale at the switch rises without bound as lambda
+    approaches the cutoff, so its curve leaves the top of the panel before
+    the grey region starts.
     """
     from ..models.base_model import SingleFirmModel
     from ..models.duopoly import load_equilibrium_grid
     from ..models.parameters import ModelParameters
+    from ..models.piecewise_option import waiting_margin_cutoff
 
     p = ModelParameters()
+    lam_bar = waiting_margin_cutoff(p)
     lams = np.geomspace(0.03, 0.50, 30)
     unrestricted = np.full_like(lams, np.nan)
     precommitted = np.full_like(lams, np.nan)
@@ -528,10 +535,11 @@ def create_competition_effect() -> plt.Figure:
 
     fig, ax = plt.subplots(1, 1, figsize=(1.5 * HALF_W, 3.2))
     top = 0.05
-    shown = np.where(unrestricted <= top, unrestricted, np.nan)
+    # Not masked at the top of the panel: the segment that leaves the panel
+    # is clipped there, and the trigger diverges at lam_bar.
     ax.plot(
         lams,
-        shown,
+        unrestricted,
         "k-",
         linewidth=1.5,
         label="Single firm, scale chosen at the switch",
@@ -563,7 +571,7 @@ def create_competition_effect() -> plt.Figure:
         markersize=2.5,
         label=r"Duopoly, rent equalization $X_P$ (upper bound)",
     )
-    ax.axvspan(0.0729, lams[-1], color="0.92", zorder=0)
+    ax.axvspan(lam_bar, lams[-1], color="0.92", zorder=0)
     ax.text(
         0.2,
         0.03,
@@ -671,7 +679,7 @@ def create_firm_comparison() -> plt.Figure:
             fontsize="small",
         )
     ax2.set_xlabel("Revenue multiple (2025/2024)")
-    ax2.set_ylabel(r"Leverage $\ell$ (D/I)")
+    ax2.set_ylabel(r"Leverage $\ell = P/I(K)$")
     ax2.set_title("(b)", loc="left", fontweight="bold")
 
     return fig
@@ -796,10 +804,23 @@ def create_investment_dilemma() -> plt.Figure:
 
     pure_power = np.array([pure_power_loss(float(b)) for b in beliefs])
     pairs = matched_pairs(truth)
+    # The 0.18 member is shared by three pairs: concentric hollow markers of
+    # decreasing size keep each one visible.
     marks = (
         ("additive", "o", 10, r"Equal in $\lambda$: $0.02$, $0.18$"),
-        ("proportional_low", "s", 5, r"Equal in $\log\lambda$: $0.02$, $0.50$"),
-        ("horizon", "^", 5, r"Equal in $1/\lambda$: $0.069$, $0.18$"),
+        (
+            "proportional_low",
+            "s",
+            5,
+            r"Equal in $\log\lambda$ (factor 5): $0.02$, $0.50$",
+        ),
+        (
+            "proportional_high",
+            "D",
+            7,
+            r"Equal in $\log\lambda$ (factor 1.8): $0.056$, $0.18$",
+        ),
+        ("horizon", "^", 4.5, r"Equal in $1/\lambda$: $0.069$, $0.18$"),
     )
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL_W, 3.6), sharey=True)
@@ -850,20 +871,23 @@ def create_investment_dilemma() -> plt.Figure:
         return np.array([r[0] for r in rows]), np.array([r[1] for r in rows])
 
     lam_lead, loss_lead = curve("leader")
-    lam_follow, loss_follow = curve("follower")
     ax2.plot(
         lam_lead, loss_lead, "k-", lw=1.5, marker=".", ms=4, label="Mistaken leader"
     )
-    ax2.plot(
-        lam_follow,
-        loss_follow,
-        color="#d62728",
-        ls="--",
-        lw=1.3,
-        marker="x",
-        ms=4,
-        label="Mistaken follower",
-    )
+    # The mistaken follower keeps its role for beliefs near the truth and
+    # loses nothing; outside that range it takes the lead. The curve is
+    # broken at each change of role instead of joining the two outcomes.
+    for k, (lam_seg, loss_seg) in enumerate(follower_segments(cells, truth)):
+        ax2.plot(
+            lam_seg,
+            loss_seg,
+            color="#d62728",
+            ls="--",
+            lw=1.3,
+            marker="x",
+            ms=4,
+            label="Mistaken follower" if k == 0 else None,
+        )
     mark(ax2, lambda b: float(np.interp(b, lam_lead, loss_lead)))
 
     for ax, title in ((ax1, "(a) Single firm"), (ax2, "(b) Duopoly")):
@@ -876,7 +900,8 @@ def create_investment_dilemma() -> plt.Figure:
         ax.set_xlabel(r"Investment belief $\lambda_{\mathrm{invest}}$ (log scale)")
         ax.set_title(title, loc="left", fontweight="bold")
     ax1.set_ylabel("Value loss (%)")
-    ax1.set_ylim(0, 54)
+    # Slightly below zero, so that the zero-loss runs stay visible.
+    ax1.set_ylim(-1.5, 54)
 
     handles, labels = ax1.get_legend_handles_labels()
     ax1.legend(handles[:3], labels[:3], loc="upper center", fontsize="x-small")
@@ -884,15 +909,51 @@ def create_investment_dilemma() -> plt.Figure:
     ax2.legend(
         lead_handles[:2], lead_labels[:2], loc="upper center", fontsize="x-small"
     )
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    # Anchor the pairs legend just below the axes' tick labels and x-labels,
+    # so no empty band separates the two.
+    boxes = [ax.get_tightbbox() for ax in (ax1, ax2)]
+    bottom = min(box.y0 for box in boxes if box is not None)
     fig.legend(
         handles[3:],
         labels[3:],
-        loc="lower center",
-        ncol=3,
+        loc="upper center",
+        bbox_to_anchor=(0.5, fig.transFigure.inverted().transform((0, bottom))[1]),
+        ncol=2,
         fontsize="x-small",
         frameon=False,
         title="Matched pairs of beliefs around the truth, 0.10",
         title_fontsize="x-small",
     )
-    fig.tight_layout(rect=(0, 0.11, 1, 1))
     return fig
+
+
+def follower_segments(
+    cells: list[dict], truth: float
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Mistaken follower's loss, split into runs of beliefs with the same role.
+
+    A cached cell with ``leads`` true is a belief under which the mistaken
+    follower takes the lead (its loss is then a mistaken leader's); the
+    truth, at which the follower keeps its role and loses nothing, is added.
+    Consecutive beliefs with the same role form one segment.
+    """
+    rows = sorted(
+        [
+            (c["lambda_invest"], 100.0 * c["value_loss_pct"], bool(c.get("leads")))
+            for c in cells
+            if c["role"] == "follower"
+        ]
+        + [(truth, 0.0, False)]
+    )
+    segments: list[tuple[np.ndarray, np.ndarray]] = []
+    start = 0
+    for i in range(1, len(rows) + 1):
+        if i == len(rows) or rows[i][2] != rows[start][2]:
+            run = rows[start:i]
+            segments.append((
+                np.array([r[0] for r in run]),
+                np.array([r[1] for r in run]),
+            ))
+            start = i
+    return segments

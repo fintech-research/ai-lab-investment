@@ -28,7 +28,7 @@ where `a = [(1-φ)K]^α s^L` is the L-regime revenue flow and
   `R = ((r-μ_H)/(r-μ_L))^(1/α)`.
 * `XD_increasing_leverage`, `share_decreasing_rival`, `XD_decreasing_in_Aeff` :
   parts (i) and (iv).
-* `net_threshold_rearrange`, `net_threshold_phi` : the net threshold `φ̃` of part (ii)
+* `net_threshold_rearrange`, `net_threshold_gt_faith` : the net threshold `φ̃` of part (ii)
   (with the markup channel in `CharacteristicRoots.lean`).
 * `phiUnder_strictMono_alpha`, `phiUnder_strictMono_r`, `phiUnder_strictAnti_muH`,
   `phiUnder_strictMono_muL` : the comparative statics of `φ̲` in part (ii).
@@ -148,16 +148,6 @@ theorem net_threshold_rearrange {a b rm Δ m lam : ℝ}
   rw [gt_iff_lt, gt_iff_lt, div_lt_div_iff₀ hreg ha]
   constructor <;> intro h <;> nlinarith [h]
 
-/-- **Net threshold `φ̃` in symmetric duopoly.**  Substituting the symmetric ratio
-`b/a = (φ/(1-φ))^α/(r-μ_H)`, the net condition becomes a faith-style threshold on
-`φ`: combine `net_threshold_rearrange` with `faith_threshold` at the larger cutoff
-`q̃ = (1+mΔ)/(rm-mλΔ)·(r-μ_H)`.  Because `q̃ > q`, the net threshold `φ̃` exceeds the
-`A_eff`-channel threshold `φ̲`. -/
-theorem net_threshold_phi {φ α qtilde : ℝ}
-    (hφ0 : 0 < φ) (hφ1 : φ < 1) (hα : 0 < α) (hq : 0 < qtilde) :
-    qtilde < (φ / (1 - φ)) ^ α ↔ qtilde ^ (1 / α) / (1 + qtilde ^ (1 / α)) < φ :=
-  faith_threshold hφ0 hφ1 hα hq
-
 /-! ## The threshold `φ̲` and its comparative statics (Proposition 2(ii))
 
 `φ̲ = Ω/(1+Ω)` with `Ω = q^{1/α}` and `q = (r-μ_H)/(r-μ_L) ∈ (0,1)`.  The paper states
@@ -208,6 +198,18 @@ theorem phiUnder_strictMono_q {α q₁ q₂ : ℝ} (hα : 0 < α) (hq₁ : 0 < q
     Real.rpow_lt_rpow hq₁.le hlt (div_pos one_pos hα)
   rw [phiUnder, phiUnder, div_lt_div_iff₀ (by linarith) (by linarith)]
   nlinarith
+
+/-- At a regular interior cutoff, the positive markup channel strictly raises the
+training threshold in eq-phi-tilde. Here `h = r - μ_H` and `l = r - μ_L`. -/
+theorem net_threshold_gt_faith {α h l m lam Δ : ℝ}
+    (hα : 0 < α) (hh : 0 < h) (hl : 0 < l) (hm : 0 < m)
+    (hlam : 0 ≤ lam) (hΔ : 0 < Δ) (hreg : 0 < l - m * lam * Δ) :
+    phiUnder (h / l) α < phiUnder (h * (1 + m * Δ) / (l - m * lam * Δ)) α := by
+  apply phiUnder_strictMono_q hα (div_pos hh hl)
+  rw [div_lt_div_iff₀ hl hreg]
+  have hgain := mul_pos (mul_pos hh hl) (mul_pos hm hΔ)
+  have hcost := mul_nonneg hh.le (mul_nonneg (mul_nonneg hm.le hlam) hΔ.le)
+  linarith only [hgain, hcost]
 
 /-- **`φ̲` is strictly increasing in `α`** when `q < 1` (i.e. `μ_L < μ_H`). -/
 theorem phiUnder_strictMono_alpha {q α₁ α₂ : ℝ} (hq0 : 0 < q) (hq1 : q < 1)

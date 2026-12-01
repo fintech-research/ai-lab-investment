@@ -1,7 +1,7 @@
 [project]
 name = "ai-lab-investment"
 version = "0.0.1"
-description = "This is a template repository for research projects that use Python and Quarto."
+description = "Real-options model of irreversible compute investment by AI laboratories under regime-switching demand, with a duopoly entry game, endogenous default and a training-inference allocation."
 authors = [
     { name = "Vincent Grégoire", email = "vincent.gregoire@gmail.com" },
 ]

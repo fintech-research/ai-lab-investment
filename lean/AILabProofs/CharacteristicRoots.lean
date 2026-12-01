@@ -186,4 +186,17 @@ theorem markup_betaMinus_increasing_lam {σ μ r lam₁ lam₂ : ℝ}
   have hn2 : betaMinus σ μ (r + lam₂) < 0 := betaMinus_neg hσ (by linarith)
   exact markup_strictAnti (by linarith) (by linarith) hβ2lt
 
+/-- Given the paper's markup derivative, dividing by the markup gives the
+closed-form semi-elasticity in eq-phi-tilde. Here `R = √disc`. -/
+theorem markup_semiElasticity {β R : ℝ} (hβ : β < 0) (hR : 0 < R) :
+    (1 / ((β - 1) ^ 2 * R)) / (β / (β - 1)) = 1 / (β * (β - 1) * R) := by
+  have hb : β - 1 ≠ 0 := by linarith
+  field_simp [hb, hβ.ne, hR.ne']
+
+/-- The negative characteristic root and positive discriminant square root
+give a strictly positive markup semi-elasticity. -/
+theorem markup_semiElasticity_pos {β R : ℝ} (hβ : β < 0) (hR : 0 < R) :
+    0 < 1 / (β * (β - 1) * R) :=
+  one_div_pos.mpr (mul_pos (mul_pos_of_neg_of_neg hβ (by linarith)) hR)
+
 end AILab

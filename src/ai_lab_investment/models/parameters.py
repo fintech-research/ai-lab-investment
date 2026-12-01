@@ -53,9 +53,10 @@ class ModelParameters:
     xi: float = 0.0
     # Scaling law exponent for training compute
     eta: float = 0.07
-    # Revenue elasticity to capacity; must satisfy alpha > 1 - 1/beta_H
-    # for an interior solution. With sigma=0.25, beta_H ~ 1.55,
-    # so alpha > 0.36 is needed. We use 0.40.
+    # Revenue elasticity to capacity, a chosen value: scaling laws motivate
+    # concave revenue but do not measure alpha. (A2) requires
+    # 1 - 1/beta_H < alpha < gamma (1 - 1/beta_H); with sigma=0.25,
+    # beta_H ~ 1.55, that is 0.356 < alpha < 0.534. We use 0.40.
     alpha: float = 0.40
     # Cost convexity (must be > 1)
     gamma: float = 1.5

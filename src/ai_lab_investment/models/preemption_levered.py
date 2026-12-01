@@ -2058,7 +2058,10 @@ def equilibrium_record(
     the scan ``x_range``, in units of X_H*), is an upper bound on the date
     of first investment. The same objects evaluated there carry the prefix
     ``rent_eq_``; ``exists``, ``n_sign_changes`` and the scan
-    (``scan_points``, ``scan_low``, ``scan_high``) describe that solve.
+    (``scan_points``, ``scan_low``, ``scan_high``) describe that solve, and
+    ``scan_end`` is where the scan actually ended (in units of X_H*, below
+    ``scan_high`` where it was truncated; nan when a reused record predates
+    the field).
 
     X_L is located without reference to X_P (`assigned_leader_equilibrium`
     and `EntryScan`), so it is reported wherever it exists, also where
@@ -2112,6 +2115,8 @@ def equilibrium_record(
             or key in ("max_gap_over_follower", "max_lead_over_wait")
         }
         scan = (old["scan_points"], old["scan_low"], old["scan_high"])
+        # Records solved before issue #222 do not carry the realized end.
+        sol["scan_end"] = old.get("scan_end", float("nan"))
     out: dict[str, float | str] = {
         "lam": params.lam,
         "scale": scale,
@@ -2123,6 +2128,7 @@ def equilibrium_record(
         "scan_points": scan[0],
         "scan_low": scan[1],
         "scan_high": scan[2],
+        "scan_end": float(sol["scan_end"]),
         "exists": sol["exists"],
         "n_sign_changes": sol["n_sign_changes"],
         "X_P": sol["X_P"],

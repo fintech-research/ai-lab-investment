@@ -1359,17 +1359,19 @@ rent-equalization trigger is \(7.4\%\) lower.
 \caption{\label{fig-competition-effect}Pre-switch investment triggers of
 the single firm and of the duopoly leader as a function of the arrival
 rate \(\lambda\), in the exact problem. Solid black line: a single firm
-with scale chosen at the switch; in the grey region it has no finite
-trigger and waits for the switch. Dotted line: a single firm whose
-post-switch scale is precommitted (Proposition 1(iii)). The two
-single-firm lines are solved on a 30-point logarithmic grid of
-\(\lambda\) on \([0.03, 0.50]\). Squares: first investment \(X_L\) of
-the duopoly equilibrium in which one firm leads and the other follows.
-Circles: the rent-equalization trigger \(X_P\), an upper bound on the
-demand level at first investment; the blue band lies between the two.
-The duopoly triggers are solved at ten arrival rates (Proposition 3).
-Logarithmic axes; zero leverage, with the option to stop operating;
-baseline parameters.}
+with scale chosen at the switch; this trigger rises without bound as
+\(\lambda\) approaches \(0.073\) from below, where the waiting margin of
+Lemma 1 reaches one, so it leaves the plotted range at
+\(\lambda \approx 0.056\) and has no finite trigger from \(0.073\) on
+(grey region). Dotted line: a single firm whose post-switch scale is
+precommitted (Proposition 1(iii)). The two single-firm lines are solved
+on a 30-point logarithmic grid of \(\lambda\) on \([0.03, 0.50]\).
+Squares: first investment \(X_L\) of the duopoly equilibrium in which
+one firm leads and the other follows. Circles: the rent-equalization
+trigger \(X_P\), an upper bound on the demand level at first investment;
+the blue band lies between the two. The duopoly triggers are solved at
+ten arrival rates (Proposition 3). Logarithmic axes; zero leverage, with
+the option to stop operating; baseline parameters.}
 
 \end{figure}%
 
@@ -1692,15 +1694,22 @@ axis is logarithmic. Panel (a): the single firm, valued exactly at
 \(X_0 = X^*/2\) on a finer grid of \(121\) beliefs between \(0.015\) and
 \(0.50\), with the post-switch scale precommitted (solid) and with scale
 chosen at the switch (dashed); the dotted curve is the pure-power
-approximation. Panel (b): the entry equilibrium of
-Section~\ref{sec-duopoly}, valued at \(X_0 = X_L/2\) at thirteen
-beliefs, for a mistaken firm that is the leader (solid) and one that is
-the follower (dashed) against a correctly informed rival. Open markers
-are the matched pairs of beliefs, on the precommitted-scale curve in
-panel (a) and on the leader's curve in panel (b): circles for equal
-errors in \(\lambda\), squares for equal errors in \(\log\lambda\),
-triangles for equal errors in \(1/\lambda\). Zero leverage; baseline
-calibration.}
+approximation. Below \(\lambda_{\text{invest}} \approx 0.046\)
+(\(0.043\) with scale chosen at the switch) the mistaken firm's trigger
+lies below the reference demand \(X_0\), so it invests at once at
+\(X_0\). Panel (b): the entry equilibrium of Section~\ref{sec-duopoly},
+valued at \(X_0 = X_L/2\) at thirteen beliefs, for a mistaken firm that
+is the leader (solid) and one that is the follower (dashed) against a
+correctly informed rival; the mistaken follower's dashed curve is broken
+where its role changes, taking the lead for beliefs below \(0.075\) and
+above \(0.30\) and staying the follower with zero loss between them.
+Open markers are the four matched pairs of beliefs, on the
+precommitted-scale curve in panel (a) and on the leader's curve in panel
+(b): circles for equal errors in \(\lambda\) (\(0.02, 0.18\)), squares
+for equal errors in \(\log\lambda\) at a factor of five
+(\(0.02, 0.50\)), diamonds for equal errors in \(\log\lambda\) at a
+factor of \(1.8\) (\(0.056, 0.18\)), and triangles for equal errors in
+\(1/\lambda\) (\(0.069, 0.18\)). Zero leverage; baseline calibration.}
 
 \end{figure}%
 
@@ -2263,19 +2272,24 @@ of the boundary in leverage and rival capacity, the quotient-rule
 derivative \(\partial A_{\text{eff}}/\partial \lambda\), the faith-based
 survival condition, the threshold Equation~\ref{eq-phi-underbar} and its
 comparative statics in \(\alpha\), \(r\) and \(\mu_H - \mu_L\), and, for
-\(\tilde{\phi}\), the monotonicity of the markup channel in \(\lambda\)
-and the net-condition rearrangement. Lean also checks the
-positive-denominator identity for the scalar sign test at the optimal
-allocation and the power inequality giving the pure-power trigger's
-turning point. For the recovery rule Equation~\ref{eq-recovery}, it
-covers the following facts at \(\phi^*\): the inference business earns
-the firm's revenue per unit of capacity if and only if the allocation
-first-order condition holds, so that \(X_I\) equals the firm's shutdown
-boundary and \(\Lambda = (1 - \phi^*)U\); and without the liquidator's
-option to shut down, the inference business has positive net value at
-\(X_D\) if and only if the coupon exceeds \((1 - M)/M\) times the
-operating cost, with \(M = \beta_L^-/(\beta_L^- - 1)\). For Corollary 1,
-it covers Equation~\ref{eq-installed-lambda}, part (i) in full (strictly
+\(\tilde{\phi}\), the monotonicity of the markup channel in \(\lambda\),
+the net-condition rearrangement, the strict ordering
+\(\tilde{\phi} > \underline{\phi}\) when \(m > 0\), \(\lambda \geq 0\),
+and \(r - \mu_L > m\lambda\Delta\), and the identity
+\(m = 1/[\beta_L^-(\beta_L^- - 1)\mathcal{R}] > 0\) obtained from the
+paper's expression for \(\mathrm{d}M/\mathrm{d}\lambda\). Lean also
+checks the positive-denominator identity for the scalar sign test at the
+optimal allocation and the power inequality giving the pure-power
+trigger's turning point. For the recovery rule
+Equation~\ref{eq-recovery}, it covers the following facts at \(\phi^*\):
+the inference business earns the firm's revenue per unit of capacity if
+and only if the allocation first-order condition holds, so that \(X_I\)
+equals the firm's shutdown boundary and \(\Lambda = (1 - \phi^*)U\); and
+without the liquidator's option to shut down, the inference business has
+positive net value at \(X_D\) if and only if the coupon exceeds
+\((1 - M)/M\) times the operating cost, with
+\(M = \beta_L^-/(\beta_L^- - 1)\). For Corollary 1, it covers
+Equation~\ref{eq-installed-lambda}, part (i) in full (strictly
 increasing and strictly concave on \(\lambda \geq 0\) if and only if
 \(\phi > \underline{\phi}\), with the converse cases), the identity of
 part (ii) and its sign, and, for part (iii),
@@ -2321,13 +2335,15 @@ after the Proof of Proposition 1 below, and
 Section~\ref{sec-conventions}), or, in Proposition 2, the
 single-boundary reduction and the sign and size of its bias, the
 leverage-training substitution of part (iii), the large-hazard limit and
-baseline root isolation, and the magnitudes of \(m\) and
-\(\tilde{\phi}\). For Equation~\ref{eq-passage-switch} Lean checks the
-exponent identity, the zero-rate reduction and the sign of the limiting
-exponent. The hitting density, independence argument and normal-CDF
-limits are derived or invoked on paper. The caps of the recovery rule,
-the fair coupon, and every spread, default probability and recovery
-level are not formalized. In Proposition 3, the existence of a root of
+baseline root isolation, the derivative
+\(\mathrm{d}M/\mathrm{d}\lambda\) itself, the \(m \to 0\) limit, and the
+calibrated magnitudes of \(m\) and \(\tilde{\phi}\). For
+Equation~\ref{eq-passage-switch} Lean checks the exponent identity, the
+zero-rate reduction and the sign of the limiting exponent. The hitting
+density, independence argument and normal-CDF limits are derived or
+invoked on paper. The caps of the recovery rule, the fair coupon, and
+every spread, default probability and recovery level are not formalized.
+In Proposition 3, the existence of a root of
 Equation~\ref{eq-follower-foc} and the follower's problem with the
 option to stop, the endpoint marginal limits of Lemma 2, and the entry
 equilibrium of parts (iii) to (v) and Remark 4 are not formalized;
@@ -5839,7 +5855,7 @@ option-value factor diverge as \(K \to \infty\)) binds at high
 admissible windows are approximately \(\sigma \in (0.19, 0.39)\),
 \(\alpha \in (0.356, 0.534)\), \(\gamma > 1.124\), and
 \(r \in (0.097, 0.135)\), which is why
-Figure~\ref{fig-competition-effect} plots \(\sigma \in [0.20, 0.30]\)
+Figure~\ref{fig-comparative-statics} plots \(\sigma \in [0.20, 0.32]\)
 and why the sensitivity and verification sweeps are restricted to these
 ranges.
 
@@ -8109,7 +8125,7 @@ the NPV. The vertical dotted line marks the optimal trigger \(X_H^*\)
 where smooth pasting holds. Demand runs over a 300-point grid from
 \(0.001 X_H^*\) to \(3 X_H^*\); no debt. Parameters: baseline
 calibration (\(\sigma = 0.25\), \(\mu_H = 0.06\), \(r = 0.12\),
-\(\alpha = 0.40\), \(\gamma = 1.50\)).}
+\(\alpha = 0.40\), \(\gamma = 1.50\), \(\delta = 0.03\), \(c = 1\)).}
 
 \end{figure}%
 
