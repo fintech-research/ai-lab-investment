@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "skills": {
+    "consolidate-reports": {
+      "source": "fintech-research/research-skills",
+      "commit": "bb250e0057bfd59ecfc912bf6c1c1cdf7d46ab44",
+      "sourceType": "github",
+      "skillPath": "skills/consolidate-reports/SKILL.md",
+      "computedHash": "1e7955bb045111a883777e0da9de9f5ab3c988d3c47f6bb455e8910212143e50"
+    },
+    "paper-review": {
+      "source": "fintech-research/research-skills",
+      "commit": "bb250e0057bfd59ecfc912bf6c1c1cdf7d46ab44",
+      "sourceType": "github",
+      "skillPath": "skills/paper-review/SKILL.md",
+      "computedHash": "101fb9c352bf7c69eb2ae8ebbf7d8f51337caea1a16d40625dad82211513c862"
+    },
+    "plan-issues": {
+      "source": "fintech-research/research-skills",
+      "commit": "bb250e0057bfd59ecfc912bf6c1c1cdf7d46ab44",
+      "sourceType": "github",
+      "skillPath": "skills/plan-issues/SKILL.md",
+      "computedHash": "1665c7dcdb3ade320a9a74d48fbd9d1960acd92abc4572659d1c0e3d58ef1ca7"
+    },
+    "zotero-refs": {
+      "source": "fintech-research/research-skills",
+      "commit": "bb250e0057bfd59ecfc912bf6c1c1cdf7d46ab44",
+      "sourceType": "github",
+      "skillPath": "skills/zotero-refs/SKILL.md",
+      "computedHash": "bd56397108c75621eb336f967b1836c7089cdcc6fa0a71661fa22f682181989f"
+    }
+  }
+}
