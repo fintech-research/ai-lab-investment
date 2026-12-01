@@ -181,7 +181,7 @@ on the use of AI tools are available at
 Grégoire: HEC Montréal (vincent.gregoire@hec.ca).}}
 \author[1]{Vincent Grégoire}
 \affil[1]{HEC Montréal}
-\date{November 30, 2026}
+\date{December 1, 2026}
 
 \begin{document}
 \maketitle
@@ -296,19 +296,20 @@ cheaply by waiting. In the duopoly one firm invests before the switch at
 every arrival rate examined (Proposition 3). The force at work is the
 race that follows the switch, not a race before it: a firm that waits
 enters a post-switch race in which the rent from leading is competed
-away. At the date of first investment following is the better role, so
-the pre-switch game has a second-mover advantage, and the demand level
-at which leading and following are worth the same is an upper bound on
-that date. Against a single firm whose post-switch scale is
-precommitted, first investment comes at a demand level \(64\%\) lower at
-baseline. The optimal training fraction has a closed form that rises
-with the arrival rate of the switch and does not depend on scale
-(Proposition 1). Competitive position moves the leader's allocation only
-modestly at baseline, where its training fraction lies \(3.1\%\) below
-the single firm's; a follower that enters after the switch trains with
-all its capacity. The equilibrium is verified numerically on a grid:
-uniqueness is not shown, the symmetric equilibrium in mixed strategies
-is not solved, and the assignment of roles is a selection.
+away. At first investment following is the better role, so the
+pre-switch game has a second-mover advantage, and the demand level at
+which leading and following are worth the same is an upper bound on the
+demand level at first investment. Against a single firm whose
+post-switch scale is precommitted, first investment comes at a demand
+level \(64\%\) lower at baseline. The optimal training fraction has a
+closed form that rises with the arrival rate of the switch and does not
+depend on scale (Proposition 1). Competitive position moves the leader's
+allocation only modestly at baseline, where its training fraction lies
+\(3.1\%\) below the single firm's; a follower that enters after the
+switch trains with all its capacity. The equilibrium is verified
+numerically on a grid: uniqueness is not shown, the symmetric
+equilibrium in mixed strategies is not solved, and the assignment of
+roles is a selection.
 
 Second, I identify \emph{faith-based survival}, a channel from beliefs
 to solvency that runs through the allocation. Installed capacity carries
@@ -392,9 +393,9 @@ firms; the follower here also enters late, though following is the
 better role. \citet{weeds2002strategic} places a winner-take-all patent
 race in a real-options duopoly and shows that competition can delay
 rather than hasten investment; the entry game here has a related
-feature, a second-mover advantage at the date of first investment. The
-key departure is the dual role of capacity: inference earns revenue
-before the switch and training determines position after it.
+feature, a second-mover advantage at first investment. The key departure
+is the dual role of capacity: inference earns revenue before the switch
+and training determines position after it.
 
 The firm's default decision follows the structural credit-risk tradition
 of \citet{merton1974pricing} and \citet{leland1994corporate}, a
@@ -441,7 +442,7 @@ problems closest in structure
 survival is not at stake. On timing, the strategic real-options models
 above obtain early investment from a race to be first, whereas here
 competition brings investment forward of the switch although following
-is the better role at the date of first investment.
+is the better role at first investment.
 
 Section~\ref{sec-model} presents the model and Propositions 1 to 3,
 Section~\ref{sec-calibration} the stylized calibration, and
@@ -787,10 +788,11 @@ is the one that holds in every version of the single-firm problem.}
 
 The value of a firm that has not invested (scale chosen at the switch),
 re-solved at each \(\lambda\), is not monotone in the arrival rate: it
-falls in \(\lambda\) up to \(\lambda \approx 0.025\), where
+falls in \(\lambda\) up to \(\lambda \approx 0.024\), where
 \(\phi^*(\lambda)\) crosses \(\underline{\phi}\), then rises, convexly
-up to \(\lambda \approx 0.05\) and concavely beyond (Internet Appendix
-B, Figure~\ref{fig-lambda-option-value}). This is the value of an
+up to \(\lambda \approx 0.05\) and concavely beyond, read at
+\(X = 0.002\) (Internet Appendix B,
+Figure~\ref{fig-lambda-option-value}). This is the value of an
 unexercised option; testable prediction 3 in
 Section~\ref{sec-discussion} rests on the value of a firm that has
 already invested (Corollary 1, Internet Appendix A).
@@ -1033,12 +1035,15 @@ form: it holds if and only if \(\phi_i\) exceeds the exact threshold}
 \(m = \mathrm{d}\ln M / \mathrm{d}\lambda = 1/[\beta_L^-(\beta_L^- - 1)\mathcal{R}] > 0\)
 is the markup-channel semi-elasticity, with
 \(\mathcal{R} = \sqrt{(\mu_L - \sigma^2/2)^2 + 2\sigma^2(r+\lambda)}\).
-An interior threshold exists when \(r-\mu_L>m\lambda\Delta\); otherwise
-no allocation lowers the boundary as \(\lambda\) rises. The exact
-threshold nests \(\underline{\phi}\) as the \(m \to 0\) limit, satisfies
-\(\tilde{\phi} > \underline{\phi}\) and, unlike \(\underline{\phi}\),
-depends on \(\lambda\). Finally, \(\underline{\phi}\) is increasing in
-\(\alpha\), decreasing in \(\mu_H - \mu_L\), and increasing in \(r\).}
+An interior threshold exists when \(r-\mu_L>m\lambda\Delta\) (with other
+parameters at baseline, the cutoff is \(\lambda\approx1.805\), and the
+condition holds at every corner of the \(\pm25\%\) parameter box).
+Otherwise no allocation lowers the boundary as \(\lambda\) rises. The
+exact threshold nests \(\underline{\phi}\) as the \(m \to 0\) limit,
+satisfies \(\tilde{\phi} > \underline{\phi}\) and, unlike
+\(\underline{\phi}\), depends on \(\lambda\). Finally,
+\(\underline{\phi}\) is increasing in \(\alpha\), decreasing in
+\(\mu_H - \mu_L\), and increasing in \(r\).}
 
 \emph{(iii) For a given capacity \(K\) and training fraction \(\phi_i\)
 below the unique interior maximizer (Lemma 2 for the installed duopoly
@@ -1177,19 +1182,19 @@ X_L = \arg\max_{X}\; \bigl[L^*(X) - W(X)\bigr]\,X^{-\beta_L^+}.
 demand level at which \(L^*(X) = F(X)\), with \(F\) the follower's value
 against the policy the leader chooses at \(X\). Just above it each firm
 would rather lead than follow, so the first investment cannot come later
-and \(X_P\) is an upper bound on its date. In the standard preemption
-game \(X_P < X_L\): leading is the better role at the leader's own
-trigger, the two firms race, and entry is brought forward to \(X_P\),
-where the rent from leading is dissipated. When instead \(X_L < X_P\),
-following is the better role at \(X_L\), and a firm gains nothing by
-investing ahead of a rival that will lead there. The strategies in which
-one firm leads at \(X_L\) and the other follows then form an equilibrium
-if two conditions hold. The leader must prefer \(X_L\) to every other
-stopping rule, given that its rival never invests first. The follower
-must prefer waiting to investing first at every demand level below
-\(X_L\), which follows from the first condition whenever
-\(X_L \leq X_P\) (Internet Appendix A). Proposition 3(iii) reports that
-both conditions hold on the whole grid.
+and \(X_P\) is an upper bound on the demand level at first investment.
+In the standard preemption game \(X_P < X_L\): leading is the better
+role at the leader's own trigger, the two firms race, and entry is
+brought forward to \(X_P\), where the rent from leading is dissipated.
+When instead \(X_L < X_P\), following is the better role at \(X_L\), and
+a firm gains nothing by investing ahead of a rival that will lead there.
+The strategies in which one firm leads at \(X_L\) and the other follows
+then form an equilibrium if two conditions hold. The leader must prefer
+\(X_L\) to every other stopping rule, given that its rival never invests
+first. The follower must prefer waiting to investing first at every
+demand level below \(X_L\), which follows from the first condition
+whenever \(X_L \leq X_P\) (Internet Appendix A). Proposition 3(iii)
+reports that both conditions hold on the whole grid.
 
 \textbf{Default, entry, and what the equilibrium does not cover.} Each
 installed firm may stop: equity holders abandon the firm at a boundary,
@@ -1262,15 +1267,15 @@ for the switch at every demand level and then enters at
 worth \(1.09\) times the value of mutual waiting, and following is worth
 \(1.10\) times leading. The rent-equalization trigger is
 \(X_P \approx 0.0086\), and \(X_L/X_P\) is \(0.31\) at
-\(\lambda = 0.03\), \(0.39\) at baseline and \(0.97\) at
-\(\lambda = 0.50\). Between \(X_L\) and \(X_P\) following is the better
-role, yet a firm prefers investing to waiting for \(X_P\): a
-second-mover advantage, not a race to be first. This equilibrium and its
-mirror image, in which the roles are exchanged, are the ones
-characterized. Whether other asymmetric equilibria exist is not
-established, and the symmetric equilibrium in mixed strategies, which
-would involve randomized delay between \(X_L\) and \(X_P\), is not
-solved.}
+\(\lambda = 0.03\), \(0.51\) at \(0.05\) and \(0.39\) at \(0.075\) and
+at baseline, and rises from there to \(0.97\) at \(\lambda = 0.50\).
+Between \(X_L\) and \(X_P\) following is the better role, yet a firm
+prefers investing to waiting for \(X_P\): a second-mover advantage, not
+a race to be first. This equilibrium and its mirror image, in which the
+roles are exchanged, are the ones characterized. Whether other
+asymmetric equilibria exist is not established, and the symmetric
+equilibrium in mixed strategies, which would involve randomized delay
+between \(X_L\) and \(X_P\), is not solved.}
 
 \emph{(iv) (Numerical finding) The trigger and the leader's capacity are
 hump-shaped in the arrival rate, with a maximum near \(\lambda = 0.15\)
@@ -1361,8 +1366,8 @@ single-firm lines are solved on a 30-point logarithmic grid of
 \(\lambda\) on \([0.03, 0.50]\). Squares: first investment \(X_L\) of
 the duopoly equilibrium in which one firm leads and the other follows.
 Circles: the rent-equalization trigger \(X_P\), an upper bound on the
-date of first investment; the blue band lies between the two. The
-duopoly triggers are solved at ten arrival rates (Proposition 3).
+demand level at first investment; the blue band lies between the two.
+The duopoly triggers are solved at ten arrival rates (Proposition 3).
 Logarithmic axes; zero leverage, with the option to stop operating;
 baseline parameters.}
 
@@ -1469,13 +1474,14 @@ baseline WACC.
 Inverting the allocation first-order condition,
 \(\lambda = (\hat{\phi}/(1-\hat{\phi}))^{1-\alpha}(r - \mu_H)\), at
 \(\hat{\phi} \pm 0.10\) and \(r = 0.12\) yields implied arrival rates
-that span roughly a factor of two for each archetype, because \(\phi^*\)
-varies slowly with \(\lambda\): \([0.05, 0.09]\) for the Anthropic-like
-archetype, \([0.06, 0.10]\) for the OpenAI-like, \([0.03, 0.05]\) for
-the Google-like, and \([0.09, 0.17]\) for the xAI-like. Because the
-\(\hat{\phi}\) values are assigned, the inversion is a scenario map from
-allocations to the beliefs that would rationalize them, not evidence
-that beliefs explain observed differences across firms.
+that span a factor of \(1.6\) to \(2.0\) for each archetype, because
+\(\phi^*\) varies slowly with \(\lambda\): \([0.05, 0.09]\) for the
+Anthropic-like archetype, \([0.06, 0.10]\) for the OpenAI-like,
+\([0.03, 0.05]\) for the Google-like, and \([0.09, 0.17]\) for the
+xAI-like. Because the \(\hat{\phi}\) values are assigned, the inversion
+is a scenario map from allocations to the beliefs that would rationalize
+them, not evidence that beliefs explain observed differences across
+firms.
 
 Table~\ref{tbl-archetypes} in Internet Appendix C evaluates the
 single-firm model of record at each archetype's implied belief, at
@@ -1628,8 +1634,8 @@ allocation accounts for \(8\), capacity for \(4\) and timing for \(1.5\)
 (Internet Appendix A). Allocation dominates on the pessimistic side
 because of an identity: at \(\phi^*\) the post-switch term is a share
 \(\phi^*\) of \(A_{\text{eff}}\), \(70\%\) at baseline, so a firm that
-trains with \(14\%\) of its capacity gives up most of what an installed
-firm is worth, whereas a firm that trains with \(97\%\) gives up
+trains with \(14\%\) of its capacity forgoes about half of the
+post-switch term, whereas a firm that trains with \(97\%\) gives up
 inference revenue and keeps the post-switch claim. The pessimist does
 not invest late: its own trigger lies far below \(X_0\), and it invests
 at once at a third of the informed firm's capacity, so it errs in the
@@ -1706,22 +1712,21 @@ cost in expected value. The exercise compares point mismatches and
 averages over no prior, so it illustrates rather than identifies
 beliefs.
 
-The single firm is the monopoly case. Inside the entry equilibrium of
-Section~\ref{sec-duopoly}, one firm holds the belief
-\(\lambda_{\text{invest}}\) and its rival holds the truth and
-best-responds (Internet Appendix E, Table~\ref{tbl-duopoly-dilemma}). A
-mistaken leader loses more than the single firm on both sides, and the
-far optimist's loss grows most: \(48\%\) at
-\(\lambda_{\text{invest}} = 0.02\), \(1.8\%\) at \(0.18\) and \(32\%\)
-at \(0.50\), measured at \(X_0 = X_L/2\), so the pessimistic error costs
-twenty-seven times the optimistic one in levels and \(1.5\) times at a
-factor of five. A mistaken follower that remains a follower loses
-nothing, because the follower's post-switch policy does not involve
-\(\lambda\); on the grid that is the case for beliefs between \(0.075\)
-and \(0.30\), and outside that range the mistaken firm takes the lead
-and bears a loss close to the leader's. The leader's tail exposure is
-larger than the single firm's: without debt the five-year probability is
-\(0.84\%\) for the informed leader and \(8.7\%\) at
+Inside the entry equilibrium of Section~\ref{sec-duopoly}, one firm
+holds the belief \(\lambda_{\text{invest}}\) and its rival holds the
+truth and best-responds (Internet Appendix E,
+Table~\ref{tbl-duopoly-dilemma}). A mistaken leader loses more than the
+single firm on both sides, and the far optimist's loss grows most:
+\(48\%\) at \(\lambda_{\text{invest}} = 0.02\), \(1.8\%\) at \(0.18\)
+and \(32\%\) at \(0.50\), measured at \(X_0 = X_L/2\), so the
+pessimistic error costs twenty-seven times the optimistic one in levels
+and \(1.5\) times at a factor of five. A mistaken follower that remains
+a follower loses nothing, because the follower's post-switch policy does
+not involve \(\lambda\); on the grid that is the case for beliefs
+between \(0.075\) and \(0.30\), and outside that range the mistaken firm
+takes the lead and bears a loss close to the leader's. The leader's tail
+exposure is larger than the single firm's: without debt the five-year
+probability is \(0.84\%\) for the informed leader and \(8.7\%\) at
 \(\lambda_{\text{invest}} = 0.50\).
 
 \subsection{Credit Risk at the Model's
@@ -1801,9 +1806,8 @@ Section~\ref{sec-calibration}.
   \(\lambda\) between the baseline crossings at approximately \(0.034\)
   and \(1.60\). At a given belief, the spread falls as the training
   fraction rises over \(\phi \in [0.30, 0.75]\) under both debt
-  conventions (Figure~\ref{fig-credit-risk}, numerical). Recovery plays
-  no part: at the model's policies it is at most \(5\%\) of the claim
-  and rises with \(\phi\).
+  conventions (Figure~\ref{fig-credit-risk}, numerical). Recovery is
+  small at the model's policies (at most \(5\%\) of the claim).
 \item
   Labs with higher \(\phi^{\mathrm{o}}\) should have higher equity
   betas, under the auxiliary assumption, imported from
@@ -1839,10 +1843,10 @@ Section~\ref{sec-calibration}.
   1(i)). In the entry game the leader's \(\phi_L\) also rises with
   \(\lambda\) at every arrival rate on the grid and lies below
   \(\phi^*\), slightly so except at long timelines (Proposition 3(ii),
-  numerical), while the date and the scale of the first investment are
-  hump-shaped in \(\lambda\) (Proposition 3(iv), numerical). Controlling
-  for technology, \(\phi^{\mathrm{o}}\) should order labs by beliefs
-  where capital expenditure need not.
+  numerical), while the demand threshold and the scale of the first
+  investment are hump-shaped in \(\lambda\) (Proposition 3(iv),
+  numerical). Controlling for technology, \(\phi^{\mathrm{o}}\) should
+  order labs by beliefs where capital expenditure need not.
 \end{enumerate}
 
 \subsection{Policy Implications}\label{policy-implications}
@@ -1857,13 +1861,13 @@ with no asset market and no feedback from liquidation onto prices, the
 model cannot take the further step to fire sales or contagion. On
 competition policy, competition brings the first investment forward, but
 without a planner's benchmark the model cannot say whether that is too
-early. On disclosure, the leader's date and scale of entry are
-hump-shaped in \(\lambda\), so capacity announcements are weak evidence
-about timeline beliefs, and \(\phi\) jointly determines the default
-boundary and the composition of firm value, so an investor working
-inside this model would need the training share \(\phi^{\mathrm{o}}\),
-not compute spending alone, to locate a lab relative to its default
-boundary.
+early. On disclosure, the leader's demand threshold and scale of entry
+are hump-shaped in \(\lambda\), so capacity announcements are weak
+evidence about timeline beliefs, and \(\phi\) jointly determines the
+default boundary and the composition of firm value, so an investor
+working inside this model would need the training share
+\(\phi^{\mathrm{o}}\), not compute spending alone, to locate a lab
+relative to its default boundary.
 
 \subsection{Limitations}\label{limitations}
 
@@ -1929,10 +1933,10 @@ scale (Proposition 1). Timing and scale are not monotone in beliefs, and
 at baseline a single firm that chooses its scale when the switch arrives
 does not invest before it. Under competition one firm does, because
 waiting leads to a post-switch race in which the rent from leading is
-competed away (Proposition 3). Following is the better role at the date
-of first investment, so competition brings investment forward of the
-switch without a race to be first, in an equilibrium that I verify
-numerically and do not show to be unique.
+competed away (Proposition 3). Following is the better role at first
+investment, so competition brings investment forward of the switch
+without a race to be first, in an equilibrium that I verify numerically
+and do not show to be unique.
 
 Three trade-offs organize the results. The first is current cash flow
 against future capability: inference revenue in regime \(L\) funds
@@ -2185,12 +2189,12 @@ pure-power approximation (Equation~\ref{eq-trigger-phi}) & Derived
 (choices) \\
 \(X_L^{\text{mono}}\) & Single-firm trigger of the nested pure-power
 game (Internet Appendix B) & Derived (choices) \\
-\(X_L\) & Date of first investment: trigger of the firm that leads when
-its rival follows (Equation~\ref{eq-first-investment}) & Derived
-(choices) \\
-\(X_P\) & Rent-equalization trigger: lowest demand at which
-\(L^*(X) = F(X)\); an upper bound on the date of first investment &
+\(X_L\) & Demand level at first investment: trigger of the firm that
+leads when its rival follows (Equation~\ref{eq-first-investment}) &
 Derived (choices) \\
+\(X_P\) & Rent-equalization trigger: lowest demand at which
+\(L^*(X) = F(X)\); an upper bound on the demand level at first
+investment & Derived (choices) \\
 \(W(X)\) & Value to each firm when neither invests before the switch &
 Derived (choices) \\
 \(X_F^*\), \(K_F\) & Follower's post-switch trigger and capacity &
@@ -2391,17 +2395,17 @@ the convex term dominates and
 lower bound in (A2) gives \(\alpha\beta_H < \gamma(\beta_H - 1)\). A
 positive continuous function vanishing at both ends attains an interior
 maximum, and Equation~\ref{eq-foc-K} is linear in \(K^{\gamma - 1}\)
-with a single root, so that root is the global maximizer. Both limits
-require \(\delta > 0\): at \(\delta = 0\) the denominator is
-\(cK^\gamma\) alone, \(h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)}\)
-is monotonically decreasing on the whole half-line, and no interior
-optimum exists (the closed form returns zero), which is why (A1) imposes
-\(\delta > 0\). The same four steps with \(a = g(\phi)\), the
-coefficient of \(A_{\text{eff}} = g(\phi) K^\alpha\), are the pure-power
-approximation of Section~\ref{sec-single-firm}, which is why its
-capacity is \(K_H^*\) whatever the allocation and the arrival rate, and
-why its trigger Equation~\ref{eq-trigger-phi} is
-\(X_H^* A_H / g(\phi^*)\).
+with a single root, so that root is the global maximizer. Only the limit
+as \(K \to 0\) requires \(\delta > 0\). At \(\delta = 0\) the
+denominator is \(cK^\gamma\) alone,
+\(h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)}\) is monotonically
+decreasing on the whole half-line, and no interior optimum exists (the
+closed form returns zero), which is why (A1) imposes \(\delta > 0\). The
+same four steps with \(a = g(\phi)\), the coefficient of
+\(A_{\text{eff}} = g(\phi) K^\alpha\), are the pure-power approximation
+of Section~\ref{sec-single-firm}, which is why its capacity is \(K_H^*\)
+whatever the allocation and the arrival rate, and why its trigger
+Equation~\ref{eq-trigger-phi} is \(X_H^* A_H / g(\phi^*)\).
 
 \emph{Step 4 continued: Exercise at and above the trigger.} Let
 \(d=\delta/r\) and
@@ -2782,7 +2786,7 @@ that comparison; Internet Appendix B measures it against the exact
 solution. At the baseline calibration and at the approximate policy, the
 precommitted-scale continuation value exceeds the smooth-fit value at
 every demand level while remaining below \(\Gamma X^{\beta_H}\), so the
-approximation understates the pre-investment option value, by 19\% at
+approximation understates the pre-investment option value, by 15\% at
 \(X_0 = X^{\text{pp}}/2\). The ordering is not general: it reverses for
 \(\lambda \leq 0.02\). The comparison shows what the approximation
 preserves and what it does not. Its levels \(X^{\text{pp}}\) and
@@ -2828,18 +2832,13 @@ default boundary below in closed form. The omitted term
 \(D_H X^{\beta_H^-}\) is the (positive) value of the H-regime default
 option, so the perpetuity approximation understates the H-regime
 continuation value and the closed-form boundary weakly \emph{overstates}
-\(X_D\). The magnitude of the bias is computed by solving the coupled
-system exactly: substituting the closed-form \(E_H\) (including
-\(D_H X^{\beta_H^-}\)) into the L-regime ODE yields an additional
-particular term \(C_2 X^{\beta_H^-}\) with
-\(C_2 = -\lambda D_H / Q_L(\beta_H^-)\), and value matching plus smooth
-pasting at \(X_D\) then determine the boundary jointly with the
-homogeneous coefficient. At the baseline calibration the closed-form
-boundary exceeds the coupled-system boundary by approximately 3\%,
-uniformly across leverage levels (Internet Appendix B). At the baseline
-calibration the approximation therefore makes the firm look slightly
-riskier than the coupled system implies; its effect on the slope of the
-boundary in \(\lambda\) is not signed here.
+\(X_D\). Internet Appendix B eliminates the homogeneous coefficient from
+value matching and smooth pasting. The remaining default-option term has
+a finite, negative coefficient \(G\), so the closed-form boundary
+strictly exceeds the coupled boundary for every \(\lambda>0\) when the
+post-switch claim is alive at the boundary. At baseline the relative
+bias is approximately 3\% across leverage levels. This ordering of the
+boundaries leaves their relative slopes in \(\lambda\) undetermined.
 
 Above the default boundary, going-concern equity is
 \begin{equation}\protect\phantomsection\label{eq-equity}{
@@ -3088,7 +3087,7 @@ concave in \(\lambda\) on all of \(\lambda \geq 0\) if and only if
 \(\phi > \underline{\phi}\) of Equation~\ref{eq-phi-underbar}; it is
 strictly decreasing and strictly convex if \(\phi < \underline{\phi}\)
 and constant at \(\phi = \underline{\phi}\). (ii) For news of size
-\(h \in (0, \Delta)\),
+\(0 < h \leq \lambda\),
 \([V(\lambda) - V(\lambda - h)] - [V(\lambda + h) - V(\lambda)] = 2h^2 X G/[\Delta(\Delta - h)(\Delta + h)]\),
 which is positive if and only if \(\phi > \underline{\phi}\): bad news
 lowers value by more than good news of the same size raises it. (iii) At
@@ -3104,7 +3103,7 @@ quotient-rule expression of the proof of Proposition 2(ii) times \(X\);
 differentiating it again gives \(V''\), since \(G\) does not depend on
 \(\lambda\). With \(\Delta > 0\) both signs are those of \(G\) and do
 not change with \(\lambda\), so there is no range of convexity.
-\(G > 0\) is Equation~\ref{eq-faith-condition} at monopoly shares, which
+\(G > 0\) is Equation~\ref{eq-faith-condition} for a single firm, which
 reduces to \((\phi/(1-\phi))^\alpha > (r - \mu_H)/(r - \mu_L)\), that is
 \(\phi > \underline{\phi}\), exactly as in the symmetric case of that
 proof (the shares cancel in both). This proves (i). For (ii),
@@ -3404,11 +3403,11 @@ coincide, at the same \(X_L\)). Its rival, whose waiting value is \(W\),
 would then be the firm that invests before the switch, at the same
 \(X_L\), and the firm assured of leading after the switch would not gain
 by investing ahead of it (on the scan its value of waiting exceeds the
-value of investing first by at least \(0.3\%\) in every cell). The date
-\(X_L\) thus requires only that the firm that invests before the switch
-not be assured of leading after it. Simultaneous investment is not
-priced, and leader policies that would make the follower enter at once
-are excluded.
+value of investing first by at least \(0.3\%\) in every cell). The
+demand threshold \(X_L\) thus requires only that the firm that invests
+before the switch not be assured of leading after it. Simultaneous
+investment is not priced, and leader policies that would make the
+follower enter at once are excluded.
 
 \emph{Part (iii), continued: the rent-equalization trigger \(X_P\)
 (numerical finding).} The leader's best entry value
@@ -3442,22 +3441,22 @@ found more than one at \(\gamma = 1.9\) for \(\lambda \geq 0.10\). The
 trigger reported is the first up-crossing.
 
 Three further facts bear on the role of \(X_P\). First, it is an upper
-bound on the date of first investment and not that date: above it each
-firm would rather lead than follow, so no equilibrium has both firms
-waiting there, while at \(X_L\), below it, a firm that knows its rival
-will follow already prefers to invest. Second, of the two conditions
-under which \citet{huisman2015strategic} show the sequential outcome to
-be the equilibrium of the preemption game, one holds at every cell: the
-follower's entry, before or after the switch, lies above \(X_P\), and at
-baseline the follower never enters before the switch. The other, that
-leading is worth more than investing simultaneously with the rival, is
-not checked in the exact game, in which simultaneous installation is not
-priced. Third, the result depends on the leader's scale being a best
-response: with the leader held at the pure-power policy the gap is
-negative at every demand level at baseline, and with the leader held at
-the single firm's precommitted-scale policy a trigger exists at
-\(0.0077\), where leading is worth \(0.94\) of mutual waiting (Internet
-Appendix B).
+bound on the demand level at first investment and not that threshold:
+above it each firm would rather lead than follow, so no equilibrium has
+both firms waiting there, while at \(X_L\), below it, a firm that knows
+its rival will follow already prefers to invest. Second, of the two
+conditions under which \citet{huisman2015strategic} show the sequential
+outcome to be the equilibrium of the preemption game, one holds at every
+cell: the follower's entry, before or after the switch, lies above
+\(X_P\), and at baseline the follower never enters before the switch.
+The other, that leading is worth more than investing simultaneously with
+the rival, is not checked in the exact game, in which simultaneous
+installation is not priced. Third, the result depends on the leader's
+scale being a best response: with the leader held at the pure-power
+policy the gap is negative at every demand level at baseline, and with
+the leader held at the single firm's precommitted-scale policy a trigger
+exists at \(0.0077\), where leading is worth \(0.94\) of mutual waiting
+(Internet Appendix B).
 
 \emph{The follower's no-deviation condition.} Below \(X_L\) the
 follower's value is that of waiting for the leader's entry or for the
@@ -3745,11 +3744,11 @@ condition
 \((1-\phi)^{\alpha-1}/(r - \mu_L + \lambda) = \lambda A_H \phi^{\alpha-1}/(r - \mu_L + \lambda)\)
 makes the post-switch term a share \(\phi^*\) of \(A_{\text{eff}}\),
 which is \(0.70\) at baseline and is an identity, not an approximation;
-a firm that trains with \(14\%\) of its capacity forgoes most of that
-term. Timing matters mainly for the pessimist, whose own trigger lies
-below \(X_0\) (the precommitted-scale trigger rises with \(\lambda\) up
-to about \(0.13\), Table~\ref{tbl-beliefs}), so that it invests at once.
-Capacity matters mainly for the far optimist: at
+a firm that trains with \(14\%\) of its capacity forgoes about half of
+that term. Timing matters mainly for the pessimist, whose own trigger
+lies below \(X_0\) (the precommitted-scale trigger rises with
+\(\lambda\) up to about \(0.13\), Table~\ref{tbl-beliefs}), so that it
+invests at once. Capacity matters mainly for the far optimist: at
 \(\lambda_{\text{invest}} = 0.50\) the firm installs the informed firm's
 capacity at a demand \(29\%\) lower, which is too much for that demand.
 The capacity component is slightly negative at \(0.02\) because the two
@@ -3775,14 +3774,16 @@ even at \(3X^*/4\); the pair matched in expected time has a ratio of
 \(0.02\) is \(42.7\%\), \(40.6\%\) and \(39.4\%\).
 
 \emph{Other true rates.} At \(\lambda_{\text{true}} = 0.05\) and
-\(0.20\), with the pairs built in the same way and \(X_0\) half the
-corresponding trigger, the precommitted-scale ratios are \(8.9\) and
-\(31\) in levels and \(2.2\) and \(3.0\) at a factor of five. At a
-factor of \(1.8\) they are \(3.1\) and \(0.6\), and in expected time
-\(2.3\) and \(0.2\): for moderate errors in logs or in expected time the
-sign depends on the true rate. Internet Appendix E reports the same
-ratios across the one-at-a-time and joint parameter sweeps
-(Table~\ref{tbl-joint-sweep}).
+\(0.20\), with the additive pair at \(\pm 0.8\lambda_{\text{true}}\)
+(\(0.01\) and \(0.09\), \(0.04\) and \(0.36\)), the proportional pairs
+at the same factors of five and \(1.8\), the horizon pairs at \(8.9\)
+and \(2.2\) years, and \(X_0\) half the corresponding trigger, the
+precommitted-scale ratios are \(8.9\) and \(31\) in levels and \(2.2\)
+and \(3.0\) at a factor of five. At a factor of \(1.8\) they are \(3.1\)
+and \(0.6\), and in expected time \(2.3\) and \(0.2\): for moderate
+errors in logs or in expected time the sign depends on the true rate.
+Internet Appendix E reports the same ratios across the one-at-a-time and
+joint parameter sweeps (Table~\ref{tbl-joint-sweep}).
 
 \emph{Leverage and tail risk.} The levered exercise keeps each firm's
 unlevered operating policy, as the credit exhibits of Internet Appendix
@@ -4021,9 +4022,9 @@ other follows, and neither deviates & Numerical (no-deviation conditions
 on a demand scan and a linear complementarity solve of the leader's
 problem) & Baseline at ten arrival rates; leverage \(0.20\) at baseline;
 leverage \(0.40\) and \(0.65\) under both debt conventions at eight \\
-Proposition 3(iii) & Existence of \(X_P\), an upper bound on the date of
-first investment; \(X_L < X_P\) & Numerical (first up-crossing on a
-demand scan) & Same grid \\
+Proposition 3(iii) & Existence of \(X_P\), an upper bound on the demand
+level at first investment; \(X_L < X_P\) & Numerical (first up-crossing
+on a demand scan) & Same grid \\
 Proposition 3(iii) & Uniqueness among asymmetric equilibria; the
 symmetric mixed equilibrium; the assignment of roles; the continuation
 after a switch with neither firm installed; uniqueness of \(X_P\) & Not
@@ -4147,12 +4148,12 @@ which the rent from leading is fully competed away, solves
 \(L^*(X_P) = F(X_P)\). The trigger \(X_L\) of
 Equation~\ref{eq-first-investment} is the one a firm chooses when its
 rival will follow. Where \(X_L < X_P\), as on the whole grid here,
-\(X_L\) is the date of first investment in the equilibrium in which one
-firm leads and the other follows, and \(X_P\) is an upper bound on that
-date (Proof of Proposition 3). The richer strategy space relative to the
-textbook timing game, in which firms choose only a trigger, does not
-alter this sequential structure; it enlarges the payoff functions
-\(L(\cdot)\) and \(F(\cdot)\) that enter it.
+\(X_L\) is the demand level at first investment in the equilibrium in
+which one firm leads and the other follows, and \(X_P\) is an upper
+bound on that threshold (Proof of Proposition 3). The richer strategy
+space relative to the textbook timing game, in which firms choose only a
+trigger, does not alter this sequential structure; it enlarges the
+payoff functions \(L(\cdot)\) and \(F(\cdot)\) that enter it.
 
 \emph{The two conditions underwriting the preemption construction.}
 Following \citet{huisman2015strategic}, the sequential (leader-follower)
@@ -4420,7 +4421,7 @@ Domain & Single firm, scale chosen at the switch & Waits for the switch
 at baseline; a finite pre-switch trigger only for \(\lambda < 0.073\) \\
 Domain & Proposition 2(ii) & Fixed policy; closed form under symmetric
 shares \\
-Domain & Proposition 2(iii) & Common allocation, or monopoly \\
+Domain & Proposition 2(iii) & Common allocation, or single firm \\
 Assumption & Recovery in default & \((1-b)\) times the inference
 business net of the operating cost of its capacity, valued with its
 owner's option to shut it down, at most the unlevered asset value and
@@ -4442,8 +4443,8 @@ symmetric mixed equilibrium and the assignment of roles are not
 established \\
 Domain & Proposition 3(iii), rent-equalization trigger \(X_P\) &
 Numerical: first up-crossing of \(L^* - F\) on a demand scan; an upper
-bound on the date of first investment, with \(X_L < X_P\) on the whole
-grid \\
+bound on the demand level at first investment, with \(X_L < X_P\) on the
+whole grid \\
 Assumption & A switch with neither firm installed & The post-switch game
 is a race and each firm is worth the follower's value in it; a firm
 assured of leading after the switch would not invest before it, and its
@@ -4453,8 +4454,8 @@ pure-power scale, leading is never as good as following at baseline \\
 Assumption & Rival's exit & Each firm values its claim as if the rival's
 capacity stayed in the contest \\
 Domain & Boundaries in the equilibrium & Coupled regime-switching
-boundary on each claim; the leader's lies 9\% above an installed
-monopolist's \\
+boundary on each claim; the leader's lies 9\% above an installed single
+firm's \\
 Approximation & Pure power, against the exact single-firm problem &
 Trigger 49\% and capacity 57\% below the precommitted-scale policy;
 value loss 2.6\% against that policy and 6.9\% against waiting;
@@ -4558,24 +4559,25 @@ cost of capital (WACC), which embeds the equity risk premium and the
 cost of debt. The growth rates \(\mu_L\) and \(\mu_H\) are the
 physical-measure expected growth rates of demand \emph{minus} an
 appropriate risk premium, so that discounting the expected cash flow at
-rate \(r\) yields the correct present value; the volatility \(\sigma\)
-is unchanged by the drift adjustment. Stated as an operator, every value
-in the paper is \(\mathbb{E}[\int_0^\infty e^{-rt}\,\pi_t\,dt]\) with
-the expectation taken under the dynamics
-\(dX_t/X_t = \mu_{s(t)}\,dt + \sigma\,dW_t\) at the risk-adjusted drifts
-and with the regime switch arriving at rate \(\lambda\); the option and
-default problems are optimal stopping problems for that functional. The
-convention avoids specifying a complete asset pricing model and is
-internally consistent as a reduced-form preference criterion, but it
-does not by itself establish that the premium embedded in \(r\) and the
-premium netted out of the drifts are mutually consistent, so the paper
-makes no claim of correct market pricing. The price of the convention is
-recorded in the main-text footnote: because discounting is at the WACC
-and not at a risk-free rate, this is not a pricing measure, and every
-output of the model is a risk-adjusted object rather than a market price
-or a pricing-measure probability. The rate parameters \(r\), \(\mu_L\),
-and \(\mu_H\) are risk-adjusted throughout the paper; \(\sigma\) is
-common to both measures.
+rate \(r\) defines the model's valuation functional; the volatility
+\(\sigma\) is unchanged by the drift adjustment. Stated as an operator,
+every value in the paper is
+\(\mathbb{E}[\int_0^\infty e^{-rt}\,\pi_t\,dt]\) with the expectation
+taken under the dynamics \(dX_t/X_t = \mu_{s(t)}\,dt + \sigma\,dW_t\) at
+the risk-adjusted drifts and with the regime switch arriving at rate
+\(\lambda\); the option and default problems are optimal stopping
+problems for that functional. The convention avoids specifying a
+complete asset pricing model and is internally consistent as a
+reduced-form preference criterion, but it does not by itself establish
+that the premium embedded in \(r\) and the premium netted out of the
+drifts are mutually consistent, so the paper makes no claim of correct
+market pricing. The price of the convention is recorded in the main-text
+footnote: because discounting is at the WACC and not at a risk-free
+rate, this is not a pricing measure, and every output of the model is a
+risk-adjusted object rather than a market price or a pricing-measure
+probability. The rate parameters \(r\), \(\mu_L\), and \(\mu_H\) are
+risk-adjusted throughout the paper; \(\sigma\) is common to both
+measures.
 
 All numerical results are computed using SciPy 1.17 optimization
 routines in Python 3.13. The exact single-firm problem of Proposition 1
@@ -4594,20 +4596,20 @@ WACCs} below); multiple starting points
 \(\phi_0 \in \{0.15, 0.30, 0.50, 0.70\}\)) are used to guard against
 local optima, yielding 16 deterministic starting points in total.
 Convergence tolerances are \(10^{-8}\) on parameters and \(10^{-10}\) on
-function values. At zero leverage the duopoly leader-monopolist problem
-coincides with the pure-power approximation of the single-firm problem;
-the two solvers agree to a relative tolerance of \(10^{-8}\), which the
-code repository's test suite enforces as an automated check. For the
-preemption trigger of the nested game, I evaluate \(L(X) - F(X)\) on a
-deterministic grid of 500 points over \((X_D, X_L^{\text{mono}})\),
-check that the gap changes sign exactly once (from negative to
-positive), and refine the root with Brent's method on the bracketing
-interval; the check is enforced on every path that produces a reported
-number (the solver raises when it fails), and it certifies a single
-crossing at the grid's resolution rather than proving uniqueness. In the
-nested game no case of multiple up-crossings was found across the
-parameterizations tested, varying each parameter over its
-(A2)-admissible range at the baseline values of the others:
+function values. At zero leverage the problem of a leader as sole
+installed firm coincides with the pure-power approximation of the
+single-firm problem; the two solvers agree to a relative tolerance of
+\(10^{-8}\), which the replication package's test suite enforces as an
+automated check. For the preemption trigger of the nested game, I
+evaluate \(L(X) - F(X)\) on a deterministic grid of 500 points over
+\((X_D, X_L^{\text{mono}})\), check that the gap changes sign exactly
+once (from negative to positive), and refine the root with Brent's
+method on the bracketing interval; the check is enforced on every path
+that produces a reported number (the solver raises when it fails), and
+it certifies a single crossing at the grid's resolution rather than
+proving uniqueness. In the nested game no case of multiple up-crossings
+was found across the parameterizations tested, varying each parameter
+over its (A2)-admissible range at the baseline values of the others:
 \(\sigma \in [0.20, 0.38]\), \(\alpha \in [0.37, 0.53]\),
 \(\gamma \in [1.15, 2.00]\), \(\lambda \in [0.01, 0.50]\),
 \(\ell \in [0, 0.70]\), and \(r \in [0.10, 0.13]\) (outside these ranges
@@ -4732,7 +4734,7 @@ problems that assume no shape for the stopping region; boundaries and
 values agree to the resolution of the grid (relative differences of
 \(10^{-4}\) to \(5 \times 10^{-3}\)). (b) With no rival the follower's
 problem is the single firm's problem, and the code reproduces its
-triggers, capacities and waiting value. (c) For an installed monopolist
+triggers, capacities and waiting value. (c) For an installed single firm
 the boundary equals that of the coupled scalar equation of this appendix
 to ten digits. (d) At the baseline rent-equalization trigger the
 leader's policy is confirmed by a brute-force grid over \((K, \phi)\).
@@ -4749,7 +4751,7 @@ the leader installs at \(X_L\), a complementarity solve of the
 follower's pre-switch problem (in the game without the option to stop,
 as in (a)) finds no entry before the switch and reproduces its value to
 \(10^{-5}\); the option to stop changes that value by less than
-\(0.2\%\). Each check is in the repository's test suite.
+\(0.2\%\). Each check is in the replication package's test suite.
 
 \emph{What is not established.} The no-deviation conditions behind
 \(X_L\) and the existence of \(X_P\) rest on finite scans, and
@@ -4792,11 +4794,11 @@ capacity and training fraction of the firm that invests first;
 \(\phi^*\) is the single firm's training fraction; \(X_F^*\) and \(K_F\)
 are the follower's post-switch trigger and capacity against that leader;
 \(X_L/X_D\) is demand at entry over the leader's shutdown boundary;
-\(X_P\) is the rent-equalization trigger, an upper bound on the date of
-first investment. Each row is one solve of the game: a 25-point demand
-scan for \(X_P\) and, for \(X_L\), a scan with ten points per decade
-from \(0.03\) times the lower of \(X_H^*\) and \(X^*\) to ten times the
-higher; all other parameters at baseline
+\(X_P\) is the rent-equalization trigger, an upper bound on the demand
+level at first investment. Each row is one solve of the game: a 25-point
+demand scan for \(X_P\) and, for \(X_L\), a scan with ten points per
+decade from \(0.03\) times the lower of \(X_H^*\) and \(X^*\) to ten
+times the higher; all other parameters at baseline
 values.}\label{tbl-duopoly-beliefs}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedleft
@@ -5087,14 +5089,14 @@ carries the higher spread, by \(3\) to \(6\) basis points, because its
 coupon is about two and a half times the par coupon and raises the
 boundary. Spreads are up to \(15\) basis points higher than at the
 rent-equalization trigger at the same arrival rate, the difference being
-largest at low arrival rates and under one basis point at
-\(\lambda = 0.50\), where the two triggers nearly coincide, because a
-leader that enters at \(X_L\) is closer to its boundary than one that
-enters at \(X_P\) (\(4.51\) against \(5.28\) times at baseline,
-\(\ell = 0.40\) and par debt). The levels are small because the leader
-enters at about four to four and a half times its boundary; they are
-spreads over the discount rate \(r\) of a risk-adjusted model and not
-market spreads.
+largest at \(\lambda = 0.10\) (\(12\) to \(15\) basis points) and under
+one basis point from \(\lambda = 0.40\) on, where the two triggers
+nearly coincide, because a leader that enters at \(X_L\) is closer to
+its boundary than one that enters at \(X_P\) (\(4.51\) against \(5.28\)
+times at baseline, \(\ell = 0.40\) and par debt). The levels are small
+because the leader enters at about four to four and a half times its
+boundary; they are spreads over the discount rate \(r\) of a
+risk-adjusted model and not market spreads.
 
 \emph{Leverage under the two debt conventions.}
 Table~\ref{tbl-duopoly-leverage} reports the baseline equilibrium at
@@ -5292,11 +5294,11 @@ valuation, rather than with a first-passage factor
 occurring before entry. The levered leader's pre-entry claim carries its
 own default boundary, solved by value matching and smooth pasting on the
 full claim including the dilution term (Proof of Proposition 3(i)); at
-baseline leverage \(\ell = 0.40\) it lies \(7.3\%\) above the monopoly
-boundary (\(0.001401\) against \(0.001306\)) and moves \(X_P\) by less
-than \(1\%\) (\(0.003573\) against \(0.003594\) with the monopoly
-boundary). The pre-entry and post-entry claims are not matched at
-\(X_F^*\): they differ there by the difference between the
+baseline leverage \(\ell = 0.40\) it lies \(7.3\%\) above the
+single-firm boundary (\(0.001401\) against \(0.001306\)) and moves
+\(X_P\) by less than \(1\%\) (\(0.003573\) against \(0.003594\) with the
+single-firm boundary). The pre-entry and post-entry claims are not
+matched at \(X_F^*\): they differ there by the difference between the
 monopoly-phase and duopoly default-option terms, \(5.6 \times 10^{-7}\)
 against \(L(X_F^*) = 0.0468\) at baseline. A second, related
 approximation is that the follower's trigger is obtained from smooth
@@ -5309,13 +5311,13 @@ most about 1.5\% of the default claim at the highest leverage considered
 \(0.3\%\) of the shutdown claim at zero leverage.
 
 \textbf{The nested pure-power game: leader scale.} The nested game holds
-the leader's \((K_L, \phi_L)\) at the monopoly-phase pure-power policy
-of Section~\ref{sec-single-firm}. Because \(X_P\) equalizes rents
-against an \(L(\cdot)\) evaluated at that fixed scale, the preemption
-discount inherits the convention, and this block reports how much inside
-the nested game. The alternative solved here lets the leader choose
-scale and allocation \emph{for entry at the entry point itself}: the
-leader's value of entering at \(X\) is the upper envelope \[
+the leader's \((K_L, \phi_L)\) at the single-firm pure-power policy of
+Section~\ref{sec-single-firm}. Because \(X_P\) equalizes rents against
+an \(L(\cdot)\) evaluated at that fixed scale, the preemption discount
+inherits the convention, and this block reports how much inside the
+nested game. The alternative solved here lets the leader choose scale
+and allocation \emph{for entry at the entry point itself}: the leader's
+value of entering at \(X\) is the upper envelope \[
 L^{\text{re}}(X) = \max_{K, \phi}\, L(X; K, \phi),
 \] with the follower best-responding to the chosen \((K, \phi)\), and
 the trigger solves the fixed point
@@ -5374,30 +5376,36 @@ compared with the fully coupled regime-switching system, which the entry
 game of Proposition 3 and the credit exhibits of Internet Appendix H
 use: the H-regime equity has the closed Leland form
 \(E_H(X) = A_H(\phi K)^\alpha s^H X - (C_D + \delta K)/r + D_H X^{\beta_H^-}\),
-whose default-option term forces an additional particular solution
-\(C_2 X^{\beta_H^-}\) in the L-regime equity ODE; value matching and
-smooth pasting at the boundary then determine \(X_D\) jointly with the
-homogeneous coefficient \(A_-\). Because \(A_-\) enters both boundary
-conditions linearly, the combination
-\(\beta_L^- E(X_D) - X_D E'(X_D) = 0\) eliminates it exactly, reducing
-the coupled system to a single equation, \[
-A_{\text{eff}}\,(\beta_L^- - 1)\,X_D - \beta_L^- N + C_2\,(\beta_L^- - \beta_H^-)\,X_D^{\beta_H^-} = 0, \qquad N = \frac{C_D + \delta K}{r},
+whose default-option term forces an additional particular solution in
+the L-regime equity ODE; value matching and smooth pasting at the
+boundary then determine \(X_D\) jointly with the homogeneous coefficient
+\(A_-\). Away from resonance the additional term is
+\(C_2 X^{\beta_H^-}\), with \(C_2=-\lambda D_H/Q_L(\beta_H^-)\) and
+\(Q_L(b)=(\sigma^2/2)(b-\beta_L^-)(b-\beta_L^+)\). Hence the boundary
+coefficient
+\(G\equiv C_2(\beta_L^- - \beta_H^-)=2\lambda D_H/[\sigma^2(\beta_H^- - \beta_L^+)]\)
+extends continuously through resonance, where
+\(\beta_H^-=\beta_L^-=\beta\) and the particular term is
+\(-G X^\beta\ln X\). Because \(A_-\) enters both boundary conditions
+linearly, the combination \(\beta_L^- E(X_D) - X_D E'(X_D) = 0\)
+eliminates it exactly, reducing the coupled system to a single equation,
+\[
+A_{\text{eff}}\,(\beta_L^- - 1)\,X_D - \beta_L^- N + G\,X_D^{\beta_H^-} = 0, \qquad N = \frac{C_D + \delta K}{r},
 \] whose economically relevant root (the continuation of the
-single-boundary root as \(C_2 \to 0\)) is computed by Brent's method. A
-first-order expansion in the small coefficient \(C_2\) around the
-single-boundary root \(X_D^0\) gives the closed-form relative bias \[
-\frac{X_D^0 - X_D}{X_D^0} \;\approx\; \eta = \frac{C_2\,(\beta_L^- - \beta_H^-)\,(X_D^0)^{\beta_H^- - 1}}{A_{\text{eff}}\,(\beta_L^- - 1)} > 0,
-\] positive because \(C_2 < 0\) at calibration values. The expansion
-therefore gives a closed-form explanation of the direction of the bias,
-namely that the single-boundary formula overstates default risk, with
-the sign of \(C_2\) evaluated at calibration values rather than signed
-in general. At baseline the exact relative bias is 3.1\% and the
-first-order \(\eta\) is 2.9\%, uniform across leverage levels; the
-closed-form boundary exceeds the coupled-system boundary by
-approximately 3\% throughout, in the conservative direction. The scalar
+single-boundary root as \(G \to 0\)) is computed by Brent's method. A
+first-order expansion in \(G\) around the single-boundary root \(X_D^0\)
+gives the closed-form relative bias \[
+\frac{X_D^0 - X_D}{X_D^0} \;\approx\; \eta = \frac{G\,(X_D^0)^{\beta_H^- - 1}}{A_{\text{eff}}\,(\beta_L^- - 1)} > 0,
+\] where \(G<0\) for every \(\lambda>0\) because \(D_H>0\) and
+\(\beta_H^-<0<\beta_L^+\). The exact equation gives
+\(A_{\text{eff}}(1-\beta_L^-)(X_D^0-X_D)=-G X_D^{\beta_H^-}>0\). At the
+installed single-firm policy (\(K=0.01578\), \(\phi=0.70\),
+\(\ell=0.40\)), the exact relative bias rises from 0.19\% at
+\(\lambda=0.01\) to 3.1\% at baseline (\(\lambda=0.10\), first-order
+estimate 2.9\%), 11.5\% at \(0.50\) and 19\% at \(2.0\). The scalar
 equation presumes that the claim held after the switch is alive at the
 L-regime boundary, that is \(X_D^L \geq X_D^H\). That holds for an
-installed monopolist and fails for a small firm facing a large rival,
+installed single firm and fails for a small firm facing a large rival,
 which survives before the switch only on the prospect of the switch: for
 the baseline leader against the baseline follower's capacity the
 post-switch boundary is the higher of the two. The entry game therefore
@@ -5433,13 +5441,12 @@ maximized on a grid of 3,401 log-capacities and refined by a bounded
 scalar search. The grid shows a single maximum at every parameterization
 examined. The resulting policy does not depend on an evaluation demand:
 it is optimal from every demand level below the trigger. The solution is
-implemented in the code repository (module
-\texttt{piecewise\_option.py}) and cross-checked in three ways: against
-an independent Brennan--Schwartz solution of the associated linear
-complementarity problem on a log-demand grid, which reproduces the free
-boundary to a relative error of \(10^{-4}\) and the value function to a
-relative error of \(10^{-9}\) at a fixed capacity; against a
-two-dimensional Nelder--Mead search over \((K, \phi)\) at a fixed
+implemented in the replication package and cross-checked in three ways:
+against an independent Brennan--Schwartz solution of the associated
+linear complementarity problem on a log-demand grid, which reproduces
+the free boundary to a relative error of \(10^{-4}\) and the value
+function to a relative error of \(10^{-9}\) at a fixed capacity; against
+a two-dimensional Nelder--Mead search over \((K, \phi)\) at a fixed
 evaluation demand below the trigger; and against the Green's-function
 solution used for the entry-game diagnostics. These checks verify the
 solution of the stated obstacle problem; it does not by itself establish
@@ -5593,15 +5600,17 @@ above \(\lambda \approx 0.024\), the rate at which \(\phi^*\) crosses
 \(\underline{\phi}\), and rises below it. These are numerical findings
 on the grid shown and on finer grids over \(\lambda \in [0.005, 0.50]\).
 
+\begingroup\setlength{\tabcolsep}{4pt}
+
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1639}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1475}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1148}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1148}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1148}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1148}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1148}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1148}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}@{}}
 \caption{Single-firm policy across arrival rates. Columns three and four
 are the policy of Proposition 1(iii), with the post-switch scale
 precommitted to \(K_H^*\); columns five and six are the policy when
@@ -5665,12 +5674,14 @@ units.}\label{tbl-beliefs}\tabularnewline
 0.50 & 0.972 & 0.00655 & 0.01581 & none & none & 0.00334 & 0.00673 \\
 \end{longtable}
 
+\endgroup
+
 Figure~\ref{fig-lambda-option-value} plots the value of a firm that has
 not invested against the arrival rate, re-solving its problem at each
 \(\lambda\) with scale chosen at the switch. The value falls in
-\(\lambda\) up to \(\lambda \approx 0.025\), close to where
-\(\phi^*(\lambda)\) crosses \(\underline{\phi}\), then rises, convexly
-up to \(\lambda \approx 0.05\) and \emph{concavely} beyond; over the
+\(\lambda\) up to \(\lambda \approx 0.024\), where \(\phi^*(\lambda)\)
+crosses \(\underline{\phi}\), then rises, convexly up to
+\(\lambda \approx 0.05\) and \emph{concavely} beyond; over the
 policy-relevant range \(\lambda \in [0.1, 0.5]\) it is increasing and
 concave. This is the value of an unexercised option, re-optimized at
 each \(\lambda\), and not the installed value of Corollary 1.
@@ -6630,7 +6641,7 @@ invests first at \(X_L \approx 0.0034\), with \(K_L \approx 0.0042\) and
 firm's trigger, and the other waits for the switch and enters at
 \(X_F^* \approx 0.044\) with \(K_F \approx 0.16\), all of it in
 training; the rent-equalization trigger \(X_P \approx 0.0086\) is an
-upper bound on the date of first investment
+upper bound on the demand level at first investment
 (Table~\ref{tbl-duopoly-beliefs}). Proposition 3(i) characterizes the
 follower's post-switch scale, which is what makes the follower \(39\)
 times larger than the leader.
@@ -6704,8 +6715,7 @@ firm's policy in the model of record with respect to each model
 parameter: the trigger \(X^*\) and capacity \(K^*\) of the
 precommitted-scale problem of Proposition 1(iii) and the training
 fraction \(\phi^*\). They are computed numerically at the baseline
-calibration (function \texttt{policy\_elasticities} of module
-\texttt{robustness.py}).
+calibration.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2200}}
@@ -6835,8 +6845,7 @@ addition, for a unique capacity on the exercise envelope. Inside the
 window the problem is well-posed but steep: capacity goes to zero at one
 edge and to infinity at the other, which is where the elasticities of
 \(20\) to \(28\) in Table~\ref{tbl-elasticities} come from. The two
-sweeps below measure what this does to the paper's objects (module
-\texttt{robustness.py}; \texttt{just\ run-sweep}).
+sweeps below measure what this does to the paper's objects.
 
 \textbf{One-at-a-time sweep.} I perturb each of the nine calibrated
 parameters (\(r\), \(\mu_L\), \(\mu_H\), \(\sigma\), \(\lambda\),
@@ -7560,8 +7569,7 @@ single-firm problem with scale chosen at the switch: the firm picks the
 trigger, the capacity and the allocation, and a firm without capacity at
 the switch keeps the option to enter. The stopping problem is solved
 exactly, as one scalar root for \((X^*, K^*)\) with the allocation in
-closed form (module \texttt{capability\_stock.py}, function
-\texttt{capability\_extension} of \texttt{robustness.py}).
+closed form.
 
 The allocation maximizes
 \((1-\phi)^\alpha + \lambda A_H [\kappa + (1-\kappa)\phi]^\alpha\) with
@@ -7731,17 +7739,16 @@ does not, a statement about the grid of Table~\ref{tbl-capability} at
 the baseline calibration and not about the model of record.
 
 \textbf{Duopoly Dario's dilemma.} The single-firm exercise (Numerical
-Finding 1) describes the monopoly case. Here the mismatch is computed
-inside the entry equilibrium of Section~\ref{sec-duopoly}. The benchmark
-is the equilibrium of Proposition 3(iii) at
-\(\lambda_{\text{true}} = 0.10\), in which one firm leads at
-\(X_L = 0.0034\) with \((K_L, \phi_L) = (0.0042, 0.68)\) and the other
-follows. One firm holds the belief \(\lambda_{\text{invest}}\); its
-rival holds the truth and knows the mistaken firm's policy. Values are
-exact under \(\lambda_{\text{true}}\) and measured at
-\(X_0 = X_L/2 = 0.0017\), where neither firm is installed; if the switch
-arrives first, each firm is worth the mutual-waiting value \(W\) of the
-proof of Proposition 3.
+Finding 1) has no rival. Here the mismatch is computed inside the entry
+equilibrium of Section~\ref{sec-duopoly}. The benchmark is the
+equilibrium of Proposition 3(iii) at \(\lambda_{\text{true}} = 0.10\),
+in which one firm leads at \(X_L = 0.0034\) with
+\((K_L, \phi_L) = (0.0042, 0.68)\) and the other follows. One firm holds
+the belief \(\lambda_{\text{invest}}\); its rival holds the truth and
+knows the mistaken firm's policy. Values are exact under
+\(\lambda_{\text{true}}\) and measured at \(X_0 = X_L/2 = 0.0017\),
+where neither firm is installed; if the switch arrives first, each firm
+is worth the mutual-waiting value \(W\) of the proof of Proposition 3.
 
 \emph{Mistaken leader.} The mistaken firm best-responds, under its
 belief, to what its rival does. The rival follows, and once it follows
@@ -8365,7 +8372,7 @@ Figure~\ref{fig-credit-risk} plots the spread and the entry-regime
 probability with the switch omitted on a finer grid. The single firm
 enters at its precommitted-scale policy of Proposition 1(iii),
 \((X^*, K^*, \phi^*) = (0.0093, 0.0158, 0.70)\), and is priced as an
-installed monopolist. The leader enters at the first investment of the
+installed single firm. The leader enters at the first investment of the
 unlevered equilibrium, \((X_L, K_L, \phi_L) = (0.0034, 0.0042, 0.68)\),
 held fixed across leverage while the follower best-responds at each
 leverage. The follower enters after the switch at its trigger \(X_F^*\)

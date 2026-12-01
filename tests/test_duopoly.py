@@ -9,6 +9,7 @@ is tested in `tests/test_duopoly_exact.py`.
 
 import numpy as np
 import pytest
+from scipy import optimize
 
 from ai_lab_investment.models.base_model import SingleFirmModel
 from ai_lab_investment.models.duopoly import DuopolyModel
@@ -899,7 +900,8 @@ class TestCoupledDefaultBoundary:
         X_D = m.default_boundary_coupled(phi_i, K_i, phi_j, K_j)
         terms = m._coupled_boundary_terms(phi_i, K_i, phi_j, K_j, 0.4)
         assert terms is not None
-        a_eff, N, C_2, b_L, b_H = terms
+        a_eff, N, G, b_L, b_H = terms
+        C_2 = G / (b_L - b_H)
         # Recover the homogeneous coefficient from smooth pasting, then
         # check value matching holds.
         A_neg = -(a_eff + C_2 * b_H * X_D ** (b_H - 1.0)) * X_D ** (1.0 - b_L) / b_L
@@ -924,6 +926,110 @@ class TestCoupledDefaultBoundary:
         assert 0.02 < exact_bias < 0.05
         assert kappa > 0
         assert abs(kappa - exact_bias) < 0.005
+
+
+def _resonant_lambda(params: ModelParameters) -> float:
+    """Arrival rate at which beta_H^- is a root of the L-regime equation."""
+    m = DuopolyModel(params)
+    b_H = m._negative_root("H")
+    return optimize.brentq(
+        lambda lam: m._negative_root("L", lam) - b_H, 1e-4, 2.0, xtol=1e-16
+    )
+
+
+def _textbook_C2(m: DuopolyModel, phi: float, K: float, lev: float) -> float:
+    """C_2 = -lambda D_H / Q_L(beta_H^-) from its definition (monopolist)."""
+    p = m.params
+    N = (m.coupon_payment(K, lev) + p.delta * K) / p.r
+    A_prime = p.A_H * (phi * K) ** p.alpha
+    b_H = m._negative_root("H")
+    X_D_H = b_H / (b_H - 1.0) * N / A_prime
+    D_H = (N - A_prime * X_D_H) * X_D_H ** (-b_H)
+    Q_L = 0.5 * p.sigma**2 * b_H * (b_H - 1.0) + p.mu_L * b_H - (p.r + p.lam)
+    return -p.lam * D_H / Q_L
+
+
+class TestCoupledBoundaryResonance:
+    """C_2 = -lambda D_H / Q_L(beta_H^-) is singular where beta_H^- equals
+    beta_L^- (lambda = 0.1236 at baseline); the product
+    G = C_2 (beta_L^- - beta_H^-) that enters the boundary equation is not."""
+
+    PHI, K, LEV = 0.70, 0.015784, 0.4
+
+    def _terms(self, m: DuopolyModel) -> tuple[float, float, float, float, float]:
+        terms = m._coupled_boundary_terms(self.PHI, self.K, 0.0, 0.0, self.LEV)
+        assert terms is not None
+        return terms
+
+    def test_resonance_location(self, default_params):
+        assert _resonant_lambda(default_params) == pytest.approx(0.123643, abs=1e-6)
+
+    @pytest.mark.parametrize("lam", [0.01, 0.05, 0.10, 0.20, 0.50, 2.0])
+    def test_product_matches_textbook_C2_away_from_resonance(self, lam):
+        m = DuopolyModel(ModelParameters(lam=lam), leverage=self.LEV)
+        _, _, G, b_L, b_H = self._terms(m)
+        C_2 = _textbook_C2(m, self.PHI, self.K, self.LEV)
+        assert pytest.approx(C_2 * (b_L - b_H), rel=1e-10) == G
+
+    def test_C2_changes_sign_and_product_does_not(self, default_params):
+        lam_res = _resonant_lambda(default_params)
+        for lam in np.linspace(0.01, 2.0, 200):
+            m = DuopolyModel(ModelParameters(lam=lam), leverage=self.LEV)
+            G = self._terms(m)[2]
+            C_2 = _textbook_C2(m, self.PHI, self.K, self.LEV)
+            assert G < 0.0
+            assert (C_2 < 0.0) == (lam < lam_res)
+            assert m.coupled_boundary_bias_linear(self.PHI, self.K, 0.0, 0.0) > 0.0
+            X_c = m.default_boundary_coupled(self.PHI, self.K, 0.0, 0.0)
+            assert 0.0 < X_c < m.default_boundary(self.PHI, self.K, 0.0, 0.0)
+
+    @pytest.mark.parametrize("rel", [-1e-3, -1e-8, 0.0, 1e-8, 1e-3])
+    def test_boundary_is_continuous_through_resonance(self, default_params, rel):
+        lam_res = _resonant_lambda(default_params)
+
+        def boundary(lam: float) -> float:
+            m = DuopolyModel(ModelParameters(lam=lam), leverage=self.LEV)
+            return m.default_boundary_coupled(self.PHI, self.K, 0.0, 0.0)
+
+        at = boundary(lam_res)
+        near = boundary(lam_res * (1.0 + rel))
+        assert np.isfinite(at)
+        # The boundary is smooth in lambda: the gap is first order in rel.
+        assert abs(near / at - 1.0) < 1e-12 + 0.5 * abs(rel)
+
+    def test_resonant_boundary_solves_the_log_particular_solution(self, default_params):
+        """At resonance the particular term is c X^b ln X with
+        c = -lambda D_H / Q_L'(b) = -G; value matching and smooth pasting
+        of that system hold at the computed boundary."""
+        p = ModelParameters(lam=_resonant_lambda(default_params))
+        m = DuopolyModel(p, leverage=self.LEV)
+        a_eff, N, G, b_L, b_H = self._terms(m)
+        assert abs(b_L - b_H) < 1e-12
+        X = m.default_boundary_coupled(self.PHI, self.K, 0.0, 0.0)
+        b = b_L
+        A_neg = (N - a_eff * X + G * X**b * np.log(X)) * X ** (-b)
+
+        def E(x):
+            return a_eff * x - N - G * x**b * np.log(x) + A_neg * x**b
+
+        h = 1e-6
+        slope = (E(X * (1 + h)) - E(X * (1 - h))) / (2 * h * X)
+        assert abs(E(X)) < 1e-12 * N
+        assert abs(slope) * X / N < 1e-6
+
+    def test_exact_game_agrees_at_resonance(self, default_params):
+        from ai_lab_investment.models.preemption_levered import (
+            LeveredPreemptionGame,
+        )
+
+        p = ModelParameters(lam=_resonant_lambda(default_params))
+        m = DuopolyModel(p, leverage=self.LEV)
+        g = LeveredPreemptionGame(p, leverage=self.LEV)
+        claims = g.installed_claims(
+            self.K, self.PHI, 0.0, 0.0, m.coupon_payment(self.K)
+        )
+        coupled = m.default_boundary_coupled(self.PHI, self.K, 0.0, 0.0)
+        assert pytest.approx(coupled, rel=1e-10) == claims.X_D
 
 
 class TestFollowerScalarReduction:

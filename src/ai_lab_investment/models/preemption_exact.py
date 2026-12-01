@@ -191,6 +191,33 @@ def contest_revenue(
     return np.where(own_arr > 0.0, out, 0.0)
 
 
+#: Below this |e|, `power_integral` uses the cancellation-free form.
+_RESONANCE_TOL = 1e-6
+
+
+def power_integral(
+    lo: np.ndarray | float, hi: np.ndarray | float, e: float
+) -> np.ndarray | float:
+    """int_lo^hi y^{e - 1} dy = (hi^e - lo^e) / e for finite lo, hi > 0.
+
+    The Green's-function integrals divide by e = q - b, the gap between a
+    forcing exponent q and a root b of the L-regime characteristic equation.
+    At resonance (e = 0, e.g. the H-regime default-option exponent beta_H^-
+    equal to beta_L^-, at lambda = 0.1236 at baseline) the quotient is
+    0 / 0 with the finite limit ln(hi / lo), and near it the difference of
+    powers cancels. Below `_RESONANCE_TOL` the integral is evaluated as
+    lo^e expm1(e ln(hi / lo)) / e, which is exact and has no cancellation;
+    above it the plain quotient is kept, so results away from resonance are
+    unchanged up to rounding.
+    """
+    if abs(e) >= _RESONANCE_TOL:
+        return (hi**e - lo**e) / e
+    log_ratio = np.log(np.divide(hi, lo))
+    if e == 0.0:
+        return log_ratio
+    return lo**e * np.expm1(e * log_ratio) / e
+
+
 class ForcedClaim:
     """Bounded solution of the L-regime ODE for a given forcing f.
 
@@ -274,8 +301,7 @@ class ForcedClaim:
         inner = np.full_like(X, self._I_b)
         outer = np.zeros_like(X)
         for d, q in self.high:
-            e = q - self.bn
-            inner += d * (X**e - self.X_b**e) / e
+            inner += d * power_integral(self.X_b, X, q - self.bn)
             outer += d * X**q / (self.bp - q)
         return self.kappa * (X**self.bn * inner + outer)
 
