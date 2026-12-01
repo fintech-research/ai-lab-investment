@@ -93,4 +93,32 @@ theorem gross_inference_at_boundary_pos_iff {M A CD δK r φ : ℝ} (hM : 0 < M)
     div_lt_iff₀ hM]
   constructor <;> intro h <;> linarith
 
+/-- Exponential killing tilts the fixed-boundary hitting density to drift w. -/
+theorem killed_passage_exponent {z ν w σ t lam : ℝ} (hσ : 0 < σ) (ht : 0 < t)
+    (hw : w ^ 2 = ν ^ 2 + 2 * lam * σ ^ 2) :
+    -lam * t - (z + ν * t) ^ 2 / (2 * σ ^ 2 * t) =
+      (w - ν) * z / σ ^ 2 - (z + w * t) ^ 2 / (2 * σ ^ 2 * t) := by
+  field_simp
+  nlinarith [congrArg (fun a : ℝ => a * t ^ 2) hw]
+
+theorem passage_zero_rate (ν σ : ℝ) :
+    Real.sqrt (ν ^ 2 + 2 * 0 * σ ^ 2) = |ν| := by simp [Real.sqrt_sq_eq_abs]
+
+/-- At zero intensity the two CDF terms coincide with ordinary passage,
+exchanging order for negative drift. Φ may be any real function. -/
+theorem passage_zero_rate_cdf (Φ : ℝ → ℝ) (ν z σ t s : ℝ) :
+    Real.exp ((|ν| - ν) * z / σ ^ 2) * Φ ((-z - |ν| * t) / s) +
+      Real.exp (-(|ν| + ν) * z / σ ^ 2) * Φ ((-z + |ν| * t) / s) =
+    Φ ((-z - ν * t) / s) +
+      Real.exp (-(ν + ν) * z / σ ^ 2) * Φ ((-z + ν * t) / s) := by
+  rcases le_total 0 ν with h | h
+  · simp [abs_of_nonneg h]
+  · simp [abs_of_nonpos h, sub_eq_add_neg, add_comm, neg_mul]
+
+theorem passage_limit_exponent_nonpos {ν w z σ : ℝ} (hw : |ν| ≤ w) (hz : 0 ≤ z) :
+    -(w + ν) * z / σ ^ 2 ≤ 0 := by
+  have h := neg_abs_le ν
+  exact div_nonpos_of_nonpos_of_nonneg
+    (mul_nonpos_of_nonpos_of_nonneg (by linarith) hz) (sq_nonneg σ)
+
 end AILab

@@ -61,6 +61,7 @@ The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `wa
 | | `faith_scalar_identity` | Prop 2(ii): clearing the positive denominator of the log derivative gives the scalar sign test at the optimal revenue ratio | current |
 | | `pure_power_hazard_cutoff` | At the optimal weights the revenue-channel inequality is equivalent to the pure-power direction cutoff | current |
 | `CharacteristicRoots.lean` | `markup_mem_Ioo`, `betaMinus_strictAnti_rho`, `markup_strictAnti`, `markup_betaMinus_increasing_lam` | Prop 2(ii) markup channel: `β_L⁻/(β_L⁻-1) ∈ (0,1)` and increasing in `λ` | current |
+| `Credit.lean` | `killed_passage_exponent`, `passage_zero_rate`, `passage_zero_rate_cdf`, `passage_limit_exponent_nonpos` | Internet Appendix H: completing the square, the zero-rate square root and CDF reduction, and sign of the infinite-horizon exponent. The hitting density, independent killing argument and CDF limits are outside Lean. | new |
 | `Credit.lean` | `inference_share_iff_foc` | eq-recovery: the inference business earns the firm's revenue per unit of capacity iff the allocation first-order condition holds (`φ = φ*`) | new |
 | | `inference_boundary_eq_shutdown`, `inference_value_eq_frac` | at `φ*`, `X_I` equals the firm's shutdown boundary and `Λ = (1-φ*)U` | new |
 | | `gross_inference_at_boundary_pos_iff` | at `φ*`, without the shutdown option the inference business has positive net value at `X_D` iff `C_D > (1-M)/M·δK` (the "0.43 times the operating cost" of the appendix) | new |

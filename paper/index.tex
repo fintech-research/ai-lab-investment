@@ -1658,19 +1658,17 @@ than the informed firm to the boundary at which it stops operating. The
 informed single firm enters at \(6.5\) times that boundary; the optimist
 with \(\lambda_{\text{invest}} = 0.50\) enters at \(4.1\) times, because
 its trigger is lower and its allocation depresses the pre-switch revenue
-that covers operating costs. The five-year probability of reaching the
-boundary (a first passage under the L-regime drift that omits the
-switch, and therefore an upper bound on the pre-switch probability) is
-\(0.16\%\) for the informed firm without debt, \(0.37\%\) and \(0.34\%\)
-at \(\lambda_{\text{invest}} = 0.02\) and \(0.18\), and \(1.8\%\) at
-\(0.50\). At \(\ell = 0.40\) under fairly priced debt these become
-\(0.47\%\), \(0.71\%\), \(1.0\%\) and \(4.3\%\)
-(Table~\ref{tbl-dilemma-tail}). For the far optimist the belief matters
-more than leverage: its probability is about eleven times the informed
-firm's without any debt and nine times at \(\ell = 0.40\). Errors of
-\(0.08\) in either direction leave the two firms about equally likely to
-reach the boundary, and an error of a factor of five leaves the optimist
-with five times the pessimist's probability.
+that covers operating costs. With the switch omitted, the five-year
+probabilities of hitting the boundary are \(0.16\%\) for the informed
+firm and \(0.37\%\), \(0.34\%\) and \(1.80\%\) for beliefs \(0.02\),
+\(0.18\) and \(0.50\) without debt. Requiring the hit to precede the
+switch gives \(0.10\%\), \(0.24\%\), \(0.23\%\) and \(1.20\%\). At
+\(\ell=0.40\) under fairly priced debt the probabilities are \(0.47\%\),
+\(0.71\%\), \(1.03\%\) and \(4.29\%\) with the switch omitted and
+\(0.31\%\), \(0.46\%\), \(0.68\%\) and \(2.92\%\) before the switch
+(Table~\ref{tbl-dilemma-tail}). The far optimist is \(11.84\) times as
+likely as the informed firm to hit its boundary before the switch within
+five years without debt and \(9.56\) times as likely at \(\ell=0.40\).
 
 \begin{figure}[!htb]
 
@@ -1745,16 +1743,19 @@ for the single firm and twenty-three times for the leader, so the spread
 on an infinitesimal issue is already \(22\) basis points for the single
 firm and \(44\) for the leader, and leverage of \(0.40\) adds about
 \(4\) basis points to each under par debt and about \(11\) under fairly
-priced debt. The five-year probabilities of reaching the boundary are
-\(0.16\%\) and \(0.84\%\) without debt, and \(0.47\%\) and \(1.45\%\) at
-\(\ell = 0.40\) under fairly priced debt. Second, the firm most exposed
-is the leader, which enters at \(4.8\) times its shutdown boundary
-against \(6.5\) for the single firm and ten for the follower, on whose
-infinitesimal issue the spread is \(4\) basis points. Third, recovery
-plays almost no part. It is at most \(5\%\) of the coupon claim at these
-policies for \(\ell \leq 0.70\), so the loss given default is \(95\%\)
-or more, and at a fixed scale more training raises recovery rather than
-lowering it (Figure~\ref{fig-credit-risk}, panel c). Over
+priced debt. With the switch omitted, the five-year probabilities of
+reaching the boundary for the single firm and leader are \(0.16\%\) and
+\(0.84\%\) without debt, and \(0.47\%\) and \(1.45\%\) at
+\(\ell = 0.40\) under fairly priced debt. Requiring the hit of the entry
+boundary to precede the switch gives \(0.10\%\) and \(0.55\%\) without
+debt and \(0.31\%\) and \(0.96\%\) with debt. Second, the firm most
+exposed is the leader, which enters at \(4.8\) times its shutdown
+boundary against \(6.5\) for the single firm and ten for the follower,
+on whose infinitesimal issue the spread is \(4\) basis points. Third,
+recovery plays almost no part. It is at most \(5\%\) of the coupon claim
+at these policies for \(\ell \leq 0.70\), so the loss given default is
+\(95\%\) or more, and at a fixed scale more training raises recovery
+rather than lowering it (Figure~\ref{fig-credit-risk}, panel c). Over
 \(\phi \in [0.30, 0.75]\) the spread falls as \(\phi\) rises, for the
 single firm and the leader under both debt conventions. Spreads and
 default probabilities are model-implied risk-adjusted objects rather
@@ -2317,9 +2318,12 @@ Section~\ref{sec-conventions}), or, in Proposition 2, the
 single-boundary reduction and the sign and size of its bias, the
 leverage-training substitution of part (iii), the large-hazard limit and
 baseline root isolation, and the magnitudes of \(m\) and
-\(\tilde{\phi}\). The caps of the recovery rule, the fair coupon, and
-every spread, default probability and recovery level are not formalized.
-In Proposition 3, the existence of a root of
+\(\tilde{\phi}\). For Equation~\ref{eq-passage-switch} Lean checks the
+exponent identity, the zero-rate reduction and the sign of the limiting
+exponent. The hitting density, independence argument and normal-CDF
+limits are derived or invoked on paper. The caps of the recovery rule,
+the fair coupon, and every spread, default probability and recovery
+level are not formalized. In Proposition 3, the existence of a root of
 Equation~\ref{eq-follower-foc} and the follower's problem with the
 option to stop, the endpoint marginal limits of Lemma 2, and the entry
 equilibrium of parts (iii) to (v) and Remark 4 are not formalized;
@@ -3791,49 +3795,33 @@ losses and, for each policy, the five-year probability of reaching the
 boundary at which the firm stops operating.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0600}}
-  >{\centering\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.2000}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0800}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0600}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0600}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0600}}
-  >{\centering\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.2000}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0800}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0600}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0600}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0800}}@{}}
-\caption{Dario's dilemma under leverage: value loss and five-year
-default probability, fairly priced debt,
-\(\lambda_{\text{true}} = 0.10\). The loss columns give the loss of
-value at \(\lambda_{\text{invest}} = 0.02\), \(0.18\) and \(0.50\), in
-that order, in percent of the informed firm's value, for the single firm
-with precommitted post-switch scale (at \(X_0 = X^*/2\)) and for a
-mistaken leader of the entry equilibrium (at \(X_0 = X_L/2\)). Policies
-are the unlevered ones at each belief and the claims are the exact
-claims with the option to stop operating and debt, issued at entry at
-the coupon at which it is worth its proceeds \(\ell I(K)\); at
-\(\ell = 0\) the boundary is the shutdown boundary. The remaining
-columns give, for the informed firm (``True'') and for each mistaken
-firm, the probability in percent that demand reaches the boundary within
-five years of entry, a first passage under the L-regime drift with the
-switch omitted, as in Table~\ref{tbl-credit-pd}, whose single-firm and
-leader columns are the ``True'' columns here. Other parameters: baseline
-calibration.}\label{tbl-dilemma-tail}\tabularnewline
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1200}}@{}}
+\caption{Dario's dilemma under fairly priced debt. Losses at beliefs
+\(0.02\), \(0.18\) and \(0.50\) are relative to informed value at
+\(X^*/2\) for the single firm with precommitted scale and at \(X_L/2\)
+for the leader. Each policy is the unlevered policy at its belief. The
+coupon prices debt at its proceeds \(\ell I(K)\). Starting at entry,
+``Omit'' counts hits of the fixed L boundary within five years under the
+L drift. ``Before'' also requires the hit to precede the independent
+switch (Equation~\ref{eq-passage-switch}). The true rate is \(0.10\) for
+every policy. At \(\ell=0\) the boundary is the shutdown boundary. Other
+parameters are at baseline.}\label{tbl-dilemma-tail}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
+Firm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 \(\ell\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Single firm: loss (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-True (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(0.02\) (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(0.18\) (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(0.50\) (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Leader: loss (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Event
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Losses (\%)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 True (\%)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
@@ -3847,19 +3835,13 @@ True (\%)
 \endfirsthead
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
+Firm
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 \(\ell\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Single firm: loss (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-True (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(0.02\) (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(0.18\) (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(0.50\) (\%)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Leader: loss (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Event
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Losses (\%)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 True (\%)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
@@ -3873,16 +3855,26 @@ True (\%)
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-0.00 & 31.8, 1.3, 12.7 & 0.16 & 0.37 & 0.34 & 1.80 & 47.8, 1.8, 31.7 &
-0.84 & 1.56 & 1.65 & 8.67 \\
-0.01 & 31.8, 1.3, 12.7 & 0.16 & 0.38 & 0.36 & 1.84 & 47.8, 1.8, 31.7 &
-0.85 & 1.59 & 1.67 & 8.75 \\
-0.05 & 31.8, 1.3, 12.7 & 0.18 & 0.40 & 0.40 & 2.03 & 47.8, 1.8, 31.7 &
-0.90 & 1.68 & 1.78 & 9.06 \\
-0.15 & 31.8, 1.3, 12.7 & 0.24 & 0.48 & 0.54 & 2.56 & 47.8, 1.8, 31.7 &
-1.04 & 1.91 & 2.06 & 9.88 \\
-0.40 & 31.7, 1.3, 12.7 & 0.47 & 0.71 & 1.03 & 4.29 & 47.8, 1.8, 31.7 &
-1.45 & 2.61 & 2.92 & 12.11 \\
+Single & 0.00 & Omit & 31.8, 1.3, 12.7 & 0.16 & 0.37 & 0.34 & 1.80 \\
+& & Before & & 0.10 & 0.24 & 0.23 & 1.20 \\
+Leader & 0.00 & Omit & 47.8, 1.8, 31.7 & 0.84 & 1.56 & 1.65 & 8.67 \\
+& & Before & & 0.55 & 1.04 & 1.10 & 6.06 \\
+Single & 0.01 & Omit & 31.8, 1.3, 12.7 & 0.16 & 0.38 & 0.36 & 1.84 \\
+& & Before & & 0.10 & 0.25 & 0.23 & 1.23 \\
+Leader & 0.01 & Omit & 47.8, 1.8, 31.7 & 0.85 & 1.59 & 1.67 & 8.75 \\
+& & Before & & 0.56 & 1.06 & 1.12 & 6.11 \\
+Single & 0.05 & Omit & 31.8, 1.3, 12.7 & 0.18 & 0.40 & 0.40 & 2.03 \\
+& & Before & & 0.12 & 0.26 & 0.26 & 1.36 \\
+Leader & 0.05 & Omit & 47.8, 1.8, 31.7 & 0.90 & 1.68 & 1.78 & 9.06 \\
+& & Before & & 0.60 & 1.12 & 1.19 & 6.34 \\
+Single & 0.15 & Omit & 31.8, 1.3, 12.7 & 0.24 & 0.48 & 0.54 & 2.56 \\
+& & Before & & 0.16 & 0.31 & 0.35 & 1.73 \\
+Leader & 0.15 & Omit & 47.8, 1.8, 31.7 & 1.04 & 1.91 & 2.06 & 9.88 \\
+& & Before & & 0.69 & 1.28 & 1.38 & 6.94 \\
+Single & 0.40 & Omit & 31.7, 1.3, 12.7 & 0.47 & 0.71 & 1.03 & 4.29 \\
+& & Before & & 0.31 & 0.46 & 0.68 & 2.92 \\
+Leader & 0.40 & Omit & 47.8, 1.8, 31.7 & 1.45 & 2.61 & 2.92 & 12.11 \\
+& & Before & & 0.96 & 1.76 & 1.97 & 8.59 \\
 \end{longtable}
 
 Three things follow. First, the expected-value losses move by at most
@@ -3993,6 +3985,10 @@ Equation~\ref{eq-waiting-margin} is below one & Analytical (Lemma 1);
 Lean checks the cost, moment, revenue and polynomial comparisons; the
 stopping-time argument is on paper & (A1), (A2), positive arrival rate;
 finite threshold from low demand \\
+First passage from entry & Probability of reaching the L boundary before
+the switch and by \(T\) (Equation~\ref{eq-passage-switch}) & Closed-form
+conditional on the boundary & Fixed boundary, independent exponential
+switch \\
 Proposition 2(i) & Default boundary increasing in leverage and coupon &
 Closed-form & Assumption 1 \\
 Proposition 2(ii) & Faith-based survival; closed-form thresholds
@@ -8326,49 +8322,61 @@ parameters (Section~\ref{sec-model}), the leverage gradients below
 describe the model's response to an imposed debt burden at a fixed
 policy, not an optimally chosen capital structure.
 
-\textbf{Default probability.} The probability of default within horizon
-\(T\) is the first-passage probability for GBM hitting the barrier
-\(X_D\): \[
-P(\text{default within } T) = \mathcal{N}(-d_1) + \left(\frac{X_D}{X}\right)^{2\nu/\sigma^2} \mathcal{N}(-d_2),
-\] where \(\nu = \mu_s - \sigma^2/2\) with \(s\) the regime in which the
-firm enters, \(d_1 = [\ln(X/X_D) + \nu T]/(\sigma\sqrt{T})\),
-\(d_2 = [\ln(X/X_D) - \nu T]/(\sigma\sqrt{T})\), and \(\mathcal{N}\) is
-the standard normal CDF. This is the exact barrier hitting probability
-for GBM, consistent with the Leland-style first-passage default
-mechanism in the model. For a firm that enters before the switch the
-drift is \(\mu_L\) and the calculation abstracts from the switch itself,
-since a switch to \(H\) before hitting \(X_D\) replaces the boundary by
-the higher-drift H-regime problem, so the reported figures overstate the
-probability of default before the switch and exclude default after it;
-for the follower, which enters after the switch, the drift is \(\mu_H\).
-Since \(\mu_s\) is the risk-adjusted (certainty-equivalent) drift, the
-result is a \emph{model-implied risk-adjusted} first-passage
-probability, computed under the same convention as the spread
-calculation. It is not a risk-neutral (pricing-measure) probability,
-because the model discounts at the WACC rather than at a risk-free rate
-(see the footnote in Section~\ref{sec-model}). The physical-measure
-probability, using the unadjusted drift, would be lower.
+\textbf{First passage from entry.} Hold the boundary \(D\) and the
+entry-regime drift \(\mu_s\) fixed. From \(x>D\), log distance follows
+\(z+\nu t+\sigma W_t\), with \(z=\log(x/D)>0\), \(\nu=\mu_s-\sigma^2/2\)
+of either sign, and \(\sigma>0\). Write \(\tau\) for its first hit of
+zero, \(s_T=\sigma\sqrt T\) for \(T>0\), and \(\Phi\) for the standard
+normal CDF. The Brownian first-passage formula gives \[
+F_\nu(T)=\Pr(\tau\le T)=\Phi((-z-\nu T)/s_T)+e^{-2\nu z/\sigma^2}\Phi((-z+\nu T)/s_T).
+\] For an L-regime entrant let \(S\) be the independent exponential
+switch time of rate \(\lambda\ge0\), taking \(S=\infty\) at zero rate.
+The density of \(\tau\) is
+\(f_\nu(t)=z\exp[-(z+\nu t)^2/(2\sigma^2t)]/(\sigma\sqrt{2\pi t^3})\)
+for \(t>0\). Independence weights this density by
+\(\Pr(S>t)=e^{-\lambda t}\). Setting \(w=\sqrt{\nu^2+2\lambda\sigma^2}\)
+gives \[
+-\lambda t-\frac{(z+\nu t)^2}{2\sigma^2t}
+=\frac{(w-\nu)z}{\sigma^2}-\frac{(z+wt)^2}{2\sigma^2t}.
+\] Integrating the tilted density from zero to \(T\) gives
+\(e^{(w-\nu)z/\sigma^2}F_w(T)\), or
+\begin{equation}\protect\phantomsection\label{eq-passage-switch}{
+\Pr(\tau\le T,\ \tau<S)=e^{(w-\nu)z/\sigma^2}\Phi((-z-wT)/s_T)+e^{-(w+\nu)z/\sigma^2}\Phi((-z+wT)/s_T).
+}\end{equation}
+
+At \(\lambda=0\), \(w=|\nu|\) and the terms reproduce \(F_\nu(T)\),
+exchanging order for \(\nu<0\). As \(T\to\infty\) the probability tends
+to \(e^{-(w+\nu)z/\sigma^2}\). For \(w>0\) the CDF factors tend to zero
+and one, respectively, and for \(w=0\) both tend to one half and both
+prefactors equal one. These probabilities use the model's risk-adjusted
+drifts. The model discounts at the WACC, so these differ from
+risk-neutral probabilities (see the footnote in
+Section~\ref{sec-model}). The unadjusted drift would give a lower
+physical probability. The pre-switch event holds the L boundary fixed
+and excludes hits after the switch. If a rival enters earlier and
+changes the leader's credit state, its actual default probability also
+depends on that transition.
 
 \textbf{Credit at the model's own policies.}
 Table~\ref{tbl-credit-spread} and Table~\ref{tbl-credit-pd} report the
 spread and the five-year default probability for debt issued at three
 entry points, at eight leverage levels and under both debt conventions;
-Figure~\ref{fig-credit-risk} plots the same objects on a finer grid. The
-single firm enters at its precommitted-scale policy of Proposition
-1(iii), \((X^*, K^*, \phi^*) = (0.0093, 0.0158, 0.70)\), and is priced
-as an installed monopolist. The leader enters at the first investment of
-the unlevered equilibrium,
-\((X_L, K_L, \phi_L) = (0.0034, 0.0042, 0.68)\), held fixed across
-leverage while the follower best-responds at each leverage. The follower
-enters after the switch at its trigger \(X_F^*\) against that leader,
-all capacity in training, with its policy re-optimized at each leverage.
-Holding the leader's policy fixed isolates the effect of a given debt
-burden. Under fairly priced debt the re-solved equilibria at
-\(\ell = 0.20\) and \(0.40\) change the leader's capacity and trigger by
-less than \(1\%\) and its spread by less than \(0.1\) basis points;
-under par debt the subsidy raises the leader's trigger by \(37\%\) at
-\(\ell = 0.40\), and Table~\ref{tbl-duopoly-leverage} reports that
-equilibrium.
+Figure~\ref{fig-credit-risk} plots the spread and the entry-regime
+probability with the switch omitted on a finer grid. The single firm
+enters at its precommitted-scale policy of Proposition 1(iii),
+\((X^*, K^*, \phi^*) = (0.0093, 0.0158, 0.70)\), and is priced as an
+installed monopolist. The leader enters at the first investment of the
+unlevered equilibrium, \((X_L, K_L, \phi_L) = (0.0034, 0.0042, 0.68)\),
+held fixed across leverage while the follower best-responds at each
+leverage. The follower enters after the switch at its trigger \(X_F^*\)
+against that leader, all capacity in training, with its policy
+re-optimized at each leverage. Holding the leader's policy fixed
+isolates the effect of a given debt burden. Under fairly priced debt the
+re-solved equilibria at \(\ell = 0.20\) and \(0.40\) change the leader's
+capacity and trigger by less than \(1\%\) and its spread by less than
+\(0.1\) basis points; under par debt the subsidy raises the leader's
+trigger by \(37\%\) at \(\ell = 0.40\), and
+Table~\ref{tbl-duopoly-leverage} reports that equilibrium.
 
 \begingroup\setlength{\tabcolsep}{5pt}
 
@@ -8445,23 +8453,25 @@ Follower, fair (bps)
 \begingroup\setlength{\tabcolsep}{5pt}
 
 \begin{longtable}[]{@{}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1000}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1500}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1400}}@{}}
-\caption{Five-year default probability at entry, at the model's own
-policies. First passage of demand from the entry demand to the firm's
-boundary within five years, under the risk-adjusted drift of the regime
-of entry (\(\mu_L\) for the single firm and the leader, with the regime
-switch omitted; \(\mu_H\) for the follower). At \(\ell = 0\) the
-boundary is the shutdown boundary. Policies, debt conventions and claims
-as in
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1300}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1300}}@{}}
+\caption{Five-year probability of reaching the boundary at entry.
+``Omit'' holds the entry boundary and drift fixed for five years.
+``Before'' also requires the hit to precede the independent switch
+(Equation~\ref{eq-passage-switch}). The follower enters in the absorbing
+H regime and has only one event. At \(\ell=0\) the boundary is the
+shutdown boundary. Policies, debt conventions and claims as in
 Table~\ref{tbl-credit-spread}.}\label{tbl-credit-pd}\tabularnewline
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedleft
+\begin{minipage}[b]{\linewidth}\raggedright
+Event
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 \(\ell\)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Single firm, par (\%)
@@ -8479,7 +8489,9 @@ Follower, fair (\%)
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedleft
+\begin{minipage}[b]{\linewidth}\raggedright
+Event
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 \(\ell\)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Single firm, par (\%)
@@ -8498,14 +8510,22 @@ Follower, fair (\%)
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-0.00 & 0.16 & 0.16 & 0.84 & 0.84 & 0.001 & 0.001 \\
-0.01 & 0.16 & 0.16 & 0.84 & 0.85 & 0.001 & 0.001 \\
-0.05 & 0.17 & 0.18 & 0.86 & 0.90 & 0.001 & 0.002 \\
-0.10 & 0.18 & 0.21 & 0.89 & 0.97 & 0.002 & 0.003 \\
-0.15 & 0.19 & 0.24 & 0.91 & 1.04 & 0.003 & 0.006 \\
-0.20 & 0.20 & 0.28 & 0.94 & 1.11 & 0.004 & 0.009 \\
-0.40 & 0.25 & 0.47 & 1.04 & 1.45 & 0.02 & 0.04 \\
-0.70 & 0.35 & 0.90 & 1.21 & 2.08 & 0.11 & 0.23 \\
+Omit & 0.00 & 0.16 & 0.16 & 0.84 & 0.84 & 0.001 & 0.001 \\
+Omit & 0.01 & 0.16 & 0.16 & 0.84 & 0.85 & 0.001 & 0.001 \\
+Omit & 0.05 & 0.17 & 0.18 & 0.86 & 0.90 & 0.001 & 0.002 \\
+Omit & 0.10 & 0.18 & 0.21 & 0.89 & 0.97 & 0.002 & 0.003 \\
+Omit & 0.15 & 0.19 & 0.24 & 0.91 & 1.04 & 0.003 & 0.006 \\
+Omit & 0.20 & 0.20 & 0.28 & 0.94 & 1.11 & 0.004 & 0.009 \\
+Omit & 0.40 & 0.25 & 0.47 & 1.04 & 1.45 & 0.02 & 0.04 \\
+Omit & 0.70 & 0.35 & 0.90 & 1.21 & 2.08 & 0.11 & 0.23 \\
+Before & 0.00 & 0.10 & 0.10 & 0.55 & 0.55 & & \\
+Before & 0.01 & 0.10 & 0.10 & 0.56 & 0.56 & & \\
+Before & 0.05 & 0.11 & 0.12 & 0.57 & 0.60 & & \\
+Before & 0.10 & 0.12 & 0.14 & 0.59 & 0.64 & & \\
+Before & 0.15 & 0.12 & 0.16 & 0.60 & 0.69 & & \\
+Before & 0.20 & 0.13 & 0.18 & 0.62 & 0.74 & & \\
+Before & 0.40 & 0.16 & 0.31 & 0.69 & 0.96 & & \\
+Before & 0.70 & 0.23 & 0.60 & 0.81 & 1.39 & & \\
 \end{longtable}
 
 \endgroup
@@ -8519,25 +8539,26 @@ widens the spread to \(30\), \(51\) and \(18\) basis points at
 \(\ell = 0.70\) under par debt, and to \(43\), \(64\) and \(25\) under
 fairly priced debt, whose coupon rate on proceeds is \(r\) plus the
 spread, \(12.0\%\) to \(12.6\%\) here, about two and a half times the
-par coupon. The five-year default probability of the leader rises from
-\(0.84\%\) to \(1.21\%\) under par debt and to \(2.08\%\) under fairly
-priced debt over the same range. Recovery is between zero and \(4.8\%\)
-of the default-free claim in every cell, so the cap at that claim never
-binds. The cap at the unlevered asset value binds for the leader at low
-leverage (\(\ell \leq 0.10\) under par debt, \(\ell \leq 0.05\) under
-fairly priced debt), where its boundary is close to its shutdown
-boundary and the unlevered value there is close to zero; in every other
-cell the inference business is worth at most \(0.94\) of that value. For
-the single firm it is zero up to \(\ell = 0.15\) under par debt, because
-the coupled boundary lies below the inference business's own shutdown
-boundary until the coupon raises it; for the leader the boundary is
-above it from the first unit. The single-boundary closed forms of
-Proposition 2, evaluated at the same single-firm policy, place the
-boundary about \(3\%\) higher and omit default after the switch; they
-give spreads of \(17\), \(20\) and \(23\) basis points at \(\ell = 0\),
-\(0.40\) and \(0.70\) under par debt, below the \(22\), \(26\) and
-\(30\) of Table~\ref{tbl-credit-spread}, and five-year default
-probabilities of \(0.19\%\), \(0.30\%\) and \(0.42\%\).
+par coupon. With the switch omitted, the five-year default probability
+of the leader rises from \(0.84\%\) to \(1.21\%\) under par debt and to
+\(2.08\%\) under fairly priced debt over the same range. Recovery is
+between zero and \(4.8\%\) of the default-free claim in every cell, so
+the cap at that claim never binds. The cap at the unlevered asset value
+binds for the leader at low leverage (\(\ell \leq 0.10\) under par debt,
+\(\ell \leq 0.05\) under fairly priced debt), where its boundary is
+close to its shutdown boundary and the unlevered value there is close to
+zero; in every other cell the inference business is worth at most
+\(0.94\) of that value. For the single firm it is zero up to
+\(\ell = 0.15\) under par debt, because the coupled boundary lies below
+the inference business's own shutdown boundary until the coupon raises
+it; for the leader the boundary is above it from the first unit. The
+single-boundary closed forms of Proposition 2, evaluated at the same
+single-firm policy, place the boundary about \(3\%\) higher and omit
+default after the switch; they give spreads of \(17\), \(20\) and \(23\)
+basis points at \(\ell = 0\), \(0.40\) and \(0.70\) under par debt,
+below the \(22\), \(26\) and \(30\) of Table~\ref{tbl-credit-spread},
+and five-year default probabilities of \(0.19\%\), \(0.30\%\) and
+\(0.42\%\).
 
 Panels (c) and (d) of Figure~\ref{fig-credit-risk} vary the training
 fraction at the single firm's and the leader's scale and entry demand,
