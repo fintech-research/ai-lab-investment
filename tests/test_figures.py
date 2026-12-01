@@ -46,7 +46,10 @@ CURVE_POINTS = {
     "create_credit_risk": {29: 12, 66: 8},
     "create_default_boundaries": {4: 8},
     "create_growth_decomposition": {40: 1},
-    "create_investment_dilemma": {121: 3, 14: 2},
+    # The mistaken leader on 14 points; the mistaken follower broken at its
+    # changes of role into runs of 5 (it leads), 7 (it follows, with the
+    # truth) and 2 (it leads, not counted) points.
+    "create_investment_dilemma": {121: 3, 14: 1, 5: 1, 7: 1},
     "create_lambda_option_value": {80: 3},
     "create_lambda_timeline": {100: 2},
     "create_option_value": {300: 2},
@@ -54,8 +57,9 @@ CURVE_POINTS = {
 
 # Curves that are partial by construction: the single firm that chooses its
 # scale at the switch has a pre-switch trigger only below lambda = 0.0729,
-# which is 7 of the 30 grid points of the competition figure.
-PARTIAL_CURVES = {"Single firm, scale chosen at the switch": 7}
+# which is 10 of the 30 grid points of the competition figure (all of them
+# drawn, the curve leaving the top of the panel near lambda = 0.056).
+PARTIAL_CURVES = {"Single firm, scale chosen at the switch": 10}
 
 
 def assert_curves_complete(name: str, fig: plt.Figure) -> None:
