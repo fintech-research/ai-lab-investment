@@ -871,14 +871,22 @@ class DuopolyModel:
         conditions linearly, so the combination beta_L^- * E(X_D)
         - X_D * E'(X_D) = 0 eliminates A_neg exactly, leaving one equation
 
-            Phi(X) = A_eff (beta_L^- - 1) X - beta_L^- N
-                     + C_2 (beta_L^- - beta_H^-) X^{beta_H^-} = 0,
+            Phi(X) = A_eff (beta_L^- - 1) X - beta_L^- N + G X^{beta_H^-} = 0,
 
-        solved by Brent's method. The single-boundary formula in
-        default_boundary() is the C_2 = 0 root; since C_2 < 0 at
-        calibration values, the coupled boundary lies below it (about 3%
-        at baseline; see coupled_boundary_bias_linear for the closed-form
-        first-order bias).
+            G = C_2 (beta_L^- - beta_H^-)
+              = 2 lambda D_H / [sigma^2 (beta_H^- - beta_L^+)],
+
+        solved by Brent's method. C_2 = -lambda D_H / Q_L(beta_H^-) is
+        singular where beta_H^- is a root of the L-regime equation
+        (beta_H^- = beta_L^-, lambda = 0.1236 at baseline) and changes sign
+        there, but the product G that enters the boundary is finite and
+        continuous through that resonance, where the particular solution is
+        c X^{beta_H^-} ln X and Phi is the same equation; the code therefore
+        computes G and never C_2. G < 0 for every lambda > 0, because
+        D_H > 0 and beta_H^- < 0 < beta_L^+. The single-boundary formula in
+        default_boundary() is the G = 0 root, so the coupled boundary lies
+        below it (about 3% at baseline; see coupled_boundary_bias_linear for
+        the closed-form first-order bias).
         """
         self._check_phi(phi_i, phi_j)
         lev = leverage if leverage is not None else self.leverage
@@ -890,24 +898,20 @@ class DuopolyModel:
             # No H-regime revenue: the coupled system degenerates to the
             # single-boundary case.
             return self.default_boundary(phi_i, K_i, phi_j, K_j, lev)
-        a_eff, N, C_2, beta_L_neg, beta_H_neg = terms
+        a_eff, N, G, beta_L_neg, beta_H_neg = terms
         if a_eff <= 0:
             return np.inf
 
         def gap(X: float) -> float:
-            return (
-                a_eff * (beta_L_neg - 1.0) * X
-                - beta_L_neg * N
-                + C_2 * (beta_L_neg - beta_H_neg) * X**beta_H_neg
-            )
+            return a_eff * (beta_L_neg - 1.0) * X - beta_L_neg * N + G * X**beta_H_neg
 
         X_D0 = self.default_boundary(phi_i, K_i, phi_j, K_j, lev)
         # Phi is hump-shaped (-> -inf at both 0 and infinity) with at most
         # two roots. The economically relevant boundary is the right root,
-        # which converges to the single-boundary X_D0 as C_2 -> 0; the
+        # which converges to the single-boundary X_D0 as G -> 0; the
         # left root is an artifact of the X^{beta_H^-} term near zero.
         # Bracket from the hump maximum (closed form from Phi'(X_m) = 0).
-        hump_coef = beta_H_neg * C_2 * (beta_L_neg - beta_H_neg)
+        hump_coef = beta_H_neg * G
         if hump_coef == 0.0:
             return X_D0
         X_m = (-a_eff * (beta_L_neg - 1.0) / hump_coef) ** (1.0 / (beta_H_neg - 1.0))
@@ -930,8 +934,14 @@ class DuopolyModel:
     ) -> tuple[float, float, float, float, float] | None:
         """Common ingredients of the coupled default-boundary system.
 
-        Returns (a_eff, N, C_2, beta_L_neg, beta_H_neg), or None when the
-        firm has no H-regime revenue (phi_i * K_i <= 0).
+        Returns (a_eff, N, G, beta_L_neg, beta_H_neg), or None when the
+        firm has no H-regime revenue (phi_i * K_i <= 0). G is the product
+        C_2 (beta_L^- - beta_H^-) that enters the boundary equation. With
+        Q_L(b) = (sigma^2 / 2)(b - beta_L^-)(b - beta_L^+), the factor
+        beta_L^- - beta_H^- cancels against Q_L(beta_H^-) in
+        C_2 = -lambda D_H / Q_L(beta_H^-), leaving
+        G = 2 lambda D_H / [sigma^2 (beta_H^- - beta_L^+)]: finite at the
+        resonance beta_H^- = beta_L^-, where C_2 alone is singular.
         """
         p = self.params
         c_D = self.coupon_payment(K_i, lev)
@@ -954,13 +964,10 @@ class DuopolyModel:
 
         lam_tilde = self.endogenous_lambda(phi_i, K_i, phi_j, K_j)
         beta_L_neg = self._negative_root("L", lam_tilde)
-        Q_L = (
-            0.5 * p.sigma**2 * beta_H_neg * (beta_H_neg - 1.0)
-            + p.mu_L * beta_H_neg
-            - (p.r + lam_tilde)
-        )
-        C_2 = -lam_tilde * D_H / Q_L
-        return a_eff, N, C_2, beta_L_neg, beta_H_neg
+        # Vieta: the two L-regime roots sum to 1 - 2 mu_L / sigma^2.
+        beta_L_pos = 1.0 - 2.0 * p.mu_L / p.sigma**2 - beta_L_neg
+        G = 2.0 * lam_tilde * D_H / (p.sigma**2 * (beta_H_neg - beta_L_pos))
+        return a_eff, N, G, beta_L_neg, beta_H_neg
 
     def coupled_boundary_bias_linear(
         self,
@@ -973,16 +980,18 @@ class DuopolyModel:
         """Closed-form first-order relative bias of the single boundary.
 
         Expanding the scalar coupled-boundary equation around the
-        single-boundary root X_D^0 in the small coefficient C_2 gives
+        single-boundary root X_D^0 in the small coefficient
+        G = C_2 (beta_L^- - beta_H^-) gives
 
             (X_D^0 - X_D) / X_D^0
-            ~ kappa = C_2 (beta_L^- - beta_H^-) (X_D^0)^{beta_H^- - 1}
-                      / [A_eff (beta_L^- - 1)],
+            ~ kappa = G (X_D^0)^{beta_H^- - 1} / [A_eff (beta_L^- - 1)],
 
         the analytical counterpart of the ~3% overstatement reported in
-        the paper. Returns kappa (positive when the single-boundary
-        formula overstates the coupled boundary). Returns 0.0 when the
-        firm has no H-regime revenue or no fixed claim to walk away from.
+        the paper. Returns kappa, which is positive for every lambda > 0
+        (G < 0 and beta_L^- < 1; see default_boundary_coupled): the
+        single-boundary formula overstates the coupled boundary. Returns
+        0.0 when the firm has no H-regime revenue or no fixed claim to walk
+        away from.
         """
         self._check_phi(phi_i, phi_j)
         lev = leverage if leverage is not None else self.leverage
@@ -991,16 +1000,11 @@ class DuopolyModel:
         terms = self._coupled_boundary_terms(phi_i, K_i, phi_j, K_j, lev)
         if terms is None:
             return 0.0
-        a_eff, _N, C_2, beta_L_neg, beta_H_neg = terms
+        a_eff, _N, G, beta_L_neg, beta_H_neg = terms
         if a_eff <= 0:
             return 0.0
         X_D0 = self.default_boundary(phi_i, K_i, phi_j, K_j, lev)
-        return float(
-            C_2
-            * (beta_L_neg - beta_H_neg)
-            * X_D0 ** (beta_H_neg - 1.0)
-            / (a_eff * (beta_L_neg - 1.0))
-        )
+        return float(G * X_D0 ** (beta_H_neg - 1.0) / (a_eff * (beta_L_neg - 1.0)))
 
     def faith_threshold(self) -> float:
         """A_eff-channel threshold phi_underbar (paper eq-phi-underbar).

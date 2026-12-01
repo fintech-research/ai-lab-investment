@@ -104,6 +104,7 @@ from .preemption_exact import (
     PostSwitchEntry,
     PreSwitchEntry,
     contest_revenue,
+    power_integral,
 )
 
 DEBT_CONVENTIONS: tuple[str, ...] = ("par", "fair")
@@ -234,7 +235,10 @@ class SegmentClaim:
         total = 0.0
         for c, q in terms:
             e = q - root
-            total += c * (self._power(b, e) - self._power(a, e)) / e
+            if a > 0.0 and isfinite(b):
+                total += c * power_integral(a, b, e)
+            else:
+                total += c * (self._power(b, e) - self._power(a, e)) / e
         return total
 
     def value_slope(self, X: np.ndarray | float) -> tuple[np.ndarray, np.ndarray]:
@@ -249,9 +253,15 @@ class SegmentClaim:
             a, b = self.lo[k], self.hi[k]
             for c, q in self.terms[k]:
                 e = q - self.bn
-                low[mask] += c * (x**e - (a**e if a > 0.0 else 0.0)) / e
+                if a > 0.0:
+                    low[mask] += c * power_integral(a, x, e)
+                else:
+                    low[mask] += c * x**e / e
                 e = q - self.bp
-                high[mask] += c * ((b**e if isfinite(b) else 0.0) - x**e) / e
+                if isfinite(b):
+                    high[mask] += c * power_integral(x, b, e)
+                else:
+                    high[mask] -= c * x**e / e
         lower = X_arr**self.bn * low
         upper = X_arr**self.bp * high
         return (

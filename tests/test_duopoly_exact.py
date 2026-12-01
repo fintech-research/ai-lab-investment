@@ -12,6 +12,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from scipy import integrate
 
 from ai_lab_investment.models.duopoly import (
     DuopolyModel,
@@ -24,6 +25,7 @@ from ai_lab_investment.models.preemption_exact import (
     ExactPreemptionGame,
     ForcedClaim,
     contest_revenue,
+    power_integral,
     solve_forced_ode,
 )
 from ai_lab_investment.models.preemption_levered import (
@@ -120,6 +122,51 @@ class TestSegmentClaim:
             claim.value_slope(x * (1 + h))[0] - claim.value_slope(x * (1 - h))[0]
         ) / (2 * h)
         assert claim.value_slope(x)[1] == pytest.approx(numeric, rel=1e-7)
+
+    @pytest.mark.parametrize("e", [1e-3, 1e-7, 1e-12, 0.0, -1e-12, -1e-7])
+    def test_power_integral_is_exact_near_resonance(self, e):
+        lo, hi = np.array([0.003, 0.02]), 0.5
+        expected = (
+            np.log(hi / lo)
+            if e == 0.0
+            else np.array([
+                float(integrate.quad(lambda y: y ** (e - 1.0), a, hi)[0]) for a in lo
+            ])
+        )
+        assert power_integral(lo, hi, e) == pytest.approx(expected, rel=1e-10)
+
+    def test_resonant_forcing_exponent(self, games):
+        """A forcing term X^{b-} on a bounded segment (the H-regime default
+        option at beta_H^- = beta_L^-) is integrable: the claim is the limit
+        of its neighbours, with no 0/0."""
+        g = games[("envelope", 0.0, "par")]
+        x = np.array([0.005, 0.05, 0.5])
+
+        def claim(e: float) -> tuple[np.ndarray, np.ndarray]:
+            forcing = PiecewisePowers((1e-3, 1e-1), ((), ((1.0, g.bn + e),), ()))
+            return SegmentClaim(g.bn, g.bp, g.kappa, forcing).value_slope(x)
+
+        at = claim(0.0)
+        for e in (1e-9, -1e-9):
+            near = claim(e)
+            assert near[0] == pytest.approx(at[0], rel=1e-7)
+            assert near[1] == pytest.approx(at[1], rel=1e-7)
+        lo, hi = claim(1e-4), claim(-1e-4)
+        assert np.all((at[0] - lo[0]) * (at[0] - hi[0]) < 0.0)
+
+    def test_forced_claim_resonant_exponent_above_breakpoint(self, games):
+        """Same resonance in `ForcedClaim`, whose closed-form part above its
+        breakpoint carries the precommitted follower's default option."""
+        bn = games[("envelope", 0.0, "par")].bn
+        x = np.array([0.03, 0.3])
+
+        def claim(e: float) -> np.ndarray:
+            return ForcedClaim(P, 0.02, (), ((1.0, bn + e),))(x)
+
+        at = claim(0.0)
+        assert np.all(np.isfinite(at))
+        assert claim(1e-9) == pytest.approx(at, rel=1e-7)
+        assert claim(-1e-9) == pytest.approx(at, rel=1e-7)
 
     def test_rejects_non_integrable_forcing(self, games):
         g = games[("envelope", 0.0, "par")]
