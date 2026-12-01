@@ -40,6 +40,8 @@ No theorem was false; none was deleted. No theorem needed new hypotheses: where 
 | | `premium_value_matching`, `hasDerivAt_premium_coeff`, `premium_foc_iff` | Prop 1(iii), Step 7, eq-premium: value matching by construction; the first-order condition in the trigger is smooth pasting | new |
 | | `hasDerivAt_payoff_K`, `scale_foc_iff` | Prop 1(iii): the first-order condition in capacity is eq-scale-foc | new |
 
+The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `waiting_moment` and `waiting_revenue` establish the convex-cost normalization, Hölder bound for a finite discounted measure and equivalence of the revenue comparison to the margin condition. After substituting the baseline allocation, `waiting_polynomial` clears the fractional powers and gives the polynomial sign test.
+
 ### Proposition 2 and the credit block
 
 | File | Theorem | Paper result | Status |
@@ -85,7 +87,7 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 - The stochastic-calculus derivation of the HJB equations (eq-hjb-L and the equity and debt equations), and every optimal-stopping verification argument: that smooth pasting characterizes the optimal investment or default rule, and that a candidate value function is the value function. Value matching, smooth pasting and the functional forms of the value functions are inputs.
 - Proposition 1(i): that `φ*` is the maximiser of `g` (the Inada limits and strict concavity of Step 5). The package proves that `φ*` is the unique interior critical point.
 - Proposition 1(iii) as a whole: ODE uniqueness (that a solution of the homogeneous equation vanishing at the origin is a multiple of `X^{β_L⁺}`), the value and slope matching at `X_H*` that pin `(A_1, G_1, G_2)`, existence or uniqueness of a solution of the two-region system, and the single maximum in capacity. The package proves the particular solutions and that the first-order conditions are smooth pasting and eq-scale-foc.
-- The waiting margin eq-waiting-margin and the criterion built on it, which the paper derives from growth rates and confirms numerically.
+- The stochastic stopping-time comparison, tail limit, threshold optimality and rational root isolation in Lemma 1.
 - Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the equity ODE, the leverage-training substitution of part (iii), and the magnitude of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
 - The recovery rule eq-recovery beyond the identities at `φ*` (its caps, the bankruptcy cost, every recovery level), the fair coupon, and every credit spread and default probability.
 - Proposition 3(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the version with the option to stop.

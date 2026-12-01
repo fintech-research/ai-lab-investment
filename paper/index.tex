@@ -181,7 +181,7 @@ on the use of AI tools are available at
 Grégoire: HEC Montréal (vincent.gregoire@hec.ca).}}
 \author[1]{Vincent Grégoire}
 \affil[1]{HEC Montréal}
-\date{November 18, 2026}
+\date{November 30, 2026}
 
 \begin{document}
 \maketitle
@@ -693,30 +693,36 @@ uniqueness. At baseline \(X^* \approx 0.0093\) and
 \(K^* \approx 0.0158\), so the pre-switch policy invests at a higher
 demand level and at more than twice the scale of the post-switch policy.
 
-The precommitted scale is a restriction, and removing it changes the
-answer at baseline. With scale chosen at the switch, waiting is worth
-more at high demand, and whether a finite pre-switch trigger exists is
-decided by the \emph{waiting margin}
+\textbf{Lemma 1 (Scale chosen at the switch).} \emph{Under (A1) and
+(A2), for \(\lambda>0\), waiting until the switch is optimal from every
+demand level if and only if the waiting margin is at least one, where
+the margin is}
 \begin{equation}\protect\phantomsection\label{eq-waiting-margin}{
 \frac{\lambda}{|Q_L(\theta)|} \left(\frac{A_H}{g(\phi^*)}\right)^{\theta}, \qquad \theta = \frac{\gamma}{\gamma - \alpha},
-}\end{equation} the limiting ratio, as demand grows, of the value of
-waiting to the payoff from investing at the best scale. If the margin is
-at least one the firm never invests before the switch. This criterion is
-derived from the growth rates of the two functions and confirmed by
-solving the linear complementarity problem; it is not proved. At
-baseline the margin is \(1.08\): the single firm waits for the switch
-and then follows the post-switch policy of part (ii). A finite
-pre-switch trigger exists only for arrival rates below about \(0.073\)
-at baseline, and, moving the other parameters one at a time by
-\(\pm 25\%\), only at the top of the \(\gamma\) range. The amounts at
-stake are modest: with scale chosen at the switch, waiting is worth
-about \(2\%\) more than following the policy of part (iii) (Internet
-Appendix B). The intuition is that of the L-regime insufficiency
-condition: once scale can be chosen at the switch, investing earlier
-buys only the L-regime inference revenue on \((1-\phi)K\), while the
-H-regime prize is obtained at least as cheaply by waiting. The result
-rests on the single irreversible lump of the technology: a firm that
-could expand after entry would not face the same choice.
+}\end{equation} \emph{Below one, entry at a finite demand threshold is
+optimal from sufficiently low demand. The proof leaves open whether the
+stopping region above that threshold is connected.}
+
+At any proposed investment date the firm can instead wait and choose a
+scale at the switch that matches its expected discounted convex cost.
+This lowers its expected discounted operating cost and, when the margin
+is at least one, covers its immediate installed revenue. The converse
+follows from the high-demand limit (Internet Appendix A). At baseline
+the margin is \(1.08\): the single firm waits for the switch and then
+follows the post-switch policy of part (ii). Holding the other
+primitives at baseline gives a unique arrival-rate cutoff of
+approximately \(0.0729\). A finite pre-switch trigger exists below it.
+Varying the other parameters one at a time produces a finite trigger
+only at the top of the \(\gamma\) range studied in Internet Appendix B.
+The amounts at stake are modest: with scale chosen at the switch,
+waiting is worth about \(2\%\) more than following the policy of part
+(iii) (Internet Appendix B). The intuition is that of the L-regime
+insufficiency condition: once scale can be chosen at the switch,
+investing earlier buys only the L-regime inference revenue on
+\((1-\phi)K\), while the H-regime prize is obtained at least as cheaply
+by waiting. The result rests on the single irreversible lump of the
+technology: a firm that could expand after entry would not face the same
+choice.
 
 \textbf{Remark 2} (Allocation versus two separate investments).
 \emph{Choosing \((K, \phi)\) is a change of variables from choosing
@@ -765,17 +771,18 @@ that scale precommitted, the trigger \(X^*\) rises with \(\lambda\) up
 to \(\lambda \approx 0.13\) and falls beyond, and capacity \(K^*\) is
 hump-shaped with its peak near \(\lambda = 0.19\). With scale chosen at
 the switch, the trigger rises with \(\lambda\) wherever it exists and
-ceases to exist at \(\lambda \approx 0.073\), so a single firm expecting
-the switch sooner invests later or not at all before it. For a firm that
-has invested, higher \(\lambda\) raises value when the allocation trains
-enough for the switch to be good news, \(\phi > \underline{\phi}\)
-(Equation~\ref{eq-phi-underbar}), and lowers it otherwise; where
-installed value rises in \(\lambda\) it is concave in \(\lambda\)
-(Corollary 1, Internet Appendix A). The timing and scale responses are
-numerical findings at the baseline values of the other parameters
-(Table~\ref{tbl-beliefs} in Internet Appendix B); the prediction that a
-firm holding a shorter AGI timeline allocates more compute to training
-is the one that holds in every version of the single-firm problem.}
+ceases to exist at \(\lambda \approx 0.0729\), so a single firm
+expecting the switch sooner invests later or not at all before it. For a
+firm that has invested, higher \(\lambda\) raises value when the
+allocation trains enough for the switch to be good news,
+\(\phi > \underline{\phi}\) (Equation~\ref{eq-phi-underbar}), and lowers
+it otherwise; where installed value rises in \(\lambda\) it is concave
+in \(\lambda\) (Corollary 1, Internet Appendix A). The timing and scale
+responses are numerical findings at the baseline values of the other
+parameters (Table~\ref{tbl-beliefs} in Internet Appendix B); the
+prediction that a firm holding a shorter AGI timeline allocates more
+compute to training is the one that holds in every version of the
+single-firm problem.}
 
 The value of a firm that has not invested (scale chosen at the switch),
 re-solved at each \(\lambda\), is not monotone in the arrival rate: it
@@ -2284,11 +2291,14 @@ of Step 5), and the two-region system of part (iii) as a whole: the
 uniqueness argument that reduces the homogeneous part to a multiple of
 \(X^{\beta_L^+}\), the value and slope matching at \(X_H^*\) that pin
 down \((A_1, G_1, G_2)\), the existence of a solution, and its single
-maximum in capacity, which is a numerical finding. Nor are the waiting
-margin Equation~\ref{eq-waiting-margin} and the existence criterion
-built on it, the pure-power (\(A_1 = 0\)) form of the L-regime option
-value, which is an approximation rather than a theorem (the remark on
-the pure-power form after the Proof of Proposition 1 below, and
+maximum in capacity, which is a numerical finding. For Lemma 1 the
+package checks the cost normalization, the Hölder moment bound, the
+revenue comparison and the baseline polynomial sign test. The
+conditional stopping-time argument, tail limit and baseline root
+isolation are outside Lean. Also outside Lean are the pure-power
+(\(A_1 = 0\)) form of the L-regime option value, which is an
+approximation rather than a theorem (the remark on the pure-power form
+after the Proof of Proposition 1 below, and
 Section~\ref{sec-conventions}), or, in Proposition 2, the
 single-boundary reduction and the sign and size of its bias, the
 leverage-training substitution of part (iii), and the magnitudes of
@@ -2501,6 +2511,80 @@ that the coefficient has a single maximum in \(K\) is verified
 numerically (Internet Appendix B), not proved. At baseline
 \(A_w \approx -1.18 \times 10^4\) and \(A_1 \approx -0.85 \times 10^4\).
 \(\square\)
+
+\textbf{Proof of Lemma 1.} Write \(d=\delta/r\), \(g=g(\phi^*)\),
+\(s=1/(\gamma-\alpha)\) and \(\theta=\gamma s=1+\alpha s\). At demand
+\(x\), let \(Y=X_\tau/x\) for the independent exponential switch time
+\(\tau\), and put \(D[Z]=\mathbb E[e^{-r\tau}Z]\). Conditional on
+\(\tau=t\), the lognormal moment of \(Y^j\) is
+\(\exp[(j\mu_L+\sigma^2 j(j-1)/2)t]\). Integration against
+\(\lambda e^{-(r+\lambda)t}\) gives \(m_j=D[Y^j]=\lambda/[-Q_L(j)]\)
+when \(Q_L(j)<0\). The two bounds in (A2) give
+\(\theta<\beta_H<1/(1-\alpha)\), and
+\(Q_L(\beta_H)=(\mu_L-\mu_H)\beta_H-\lambda<0\) gives
+\(\beta_H<\beta_L^+\). Thus \(m_\theta\) is finite and positive.
+
+Compare immediate investment at any \(k>0\) with waiting until the
+switch and installing \(k'=kY^s/m_\theta^{1/\gamma}\) then. The convex
+cost agrees exactly since
+\(D[(k')^\gamma]=k^\gamma m_{\gamma s}/m_\theta=k^\gamma\). Hölder's
+inequality under the finite measure defining \(D\) gives
+\(D[k']\le D[(k')^\gamma]^{1/\gamma}D[1]^{1-1/\gamma}<k\), since
+\(D[1]=\lambda/(r+\lambda)<1\). Delayed installed revenue is
+\(A_H x D[Y(k')^\alpha]=A_H x k^\alpha m_\theta^{1-\alpha/\gamma}\). As
+\(1-\alpha/\gamma=1/\theta\), this covers \(gxk^\alpha\) exactly when
+Equation~\ref{eq-waiting-margin} is at least one. With \(d>0\), the
+delayed policy strictly dominates immediate exercise even at equality.
+The value \(S(x)=D[F_H(xY)]\) of waiting and then using the optimal
+post-switch policy dominates that feasible delayed policy. At any
+proposed stopping time \(T\) on \(\{T<\tau\}\), conditional on
+information at \(T\), the residual switch is exponential and independent
+of future Brownian increments by memorylessness and the strong Markov
+property. The comparison therefore applies with \(x=X_T\) and the scale
+selected at \(T\). Following the optimal post-switch policy on paths
+that switch first and replacing every earlier exercise by waiting proves
+sufficiency.
+
+For necessity define \(P_a(x)=\max_{k\ge0}(axk^\alpha-dk-ck^\gamma)\).
+Substituting \(k=(ax)^s v\) and dividing by \((ax)^\theta\) gives the
+objective \(v^\alpha-cv^\gamma-d(ax)^{s-\theta}v\). Dropping the last
+term bounds the maximum by \(C=\max_{v\ge0}(v^\alpha-cv^\gamma)>0\).
+Evaluating at the maximizer defining \(C\) gives the matching limit as
+\(x\to\infty\), since \(s<\theta\). By Proposition 1(ii),
+\(F_H=P_{A_H}\) above \(X_H^*\) and \(F_H(x)=B_H x^{\beta_H}\) below.
+Hence \(F_H(z)/z^\theta\) is bounded on the whole half-line. Dominated
+convergence with integrable majorant proportional to \(Y^\theta\) yields
+\(S(x)/P_g(x)\to m_\theta(A_H/g)^\theta\). A margin below one therefore
+makes \(P_g>S\) at some finite demand.
+
+At small \(x\), dropping the convex cost gives
+\(P_g(x)=O(x^{1/(1-\alpha)})\), whereas restricting \(D[F_H(xY)]\) to
+\(1\le Y\le2\) gives a positive lower bound proportional to
+\(x^{\beta_H}\). Thus \(h(x)=[P_g(x)-S(x)]/x^{\beta_L^+}\) is negative
+near zero, positive somewhere and tends to zero at infinity since
+\(\theta<\beta_L^+\). Continuity gives a finite maximizer \(b\) with
+\(h(b)>0\). For any pre-switch stopping rule the gain over waiting is
+the discounted exercise premium on paths that exercise first, by
+conditioning at exercise. It is bounded above by \(h(b)x^{\beta_L^+}\)
+by optional sampling of the nonnegative martingale
+\(e^{-rt}X_t^{\beta_L^+}\mathbf1_{\{t<\tau\}}\) (its drift vanishes by
+\(Q_L(\beta_L^+)=0\)). From \(x\le b\), first passage to \(b\) attains
+the bound because the discounted probability of reaching \(b\) before
+the switch is \((x/b)^{\beta_L^+}\), as in Equation~\ref{eq-premium}.
+This argument gives no characterization of the stopping set above \(b\).
+
+For the baseline cutoff put \(H=r-\mu_H\), \(D_0=r-\mu_L\),
+\(B=r-\theta\mu_L-\sigma^2\theta(\theta-1)/2\) and
+\(u=(\lambda/H)^{1/3}\). Substituting the allocation of Proposition 1(i)
+gives \(g=(1+u^5)^{3/5}/(D_0+\lambda)\) and \(\theta=15/11\). Raising
+the margin to the eleventh power and clearing positive denominators
+shows that its difference from one has the sign of \[
+\lambda^{11}(D_0+\lambda)^{15}-(\lambda+B)^{11}H^{15}(1+u^5)^9,\qquad \lambda=Hu^3.
+\] With the baseline primitives expressed as rationals, exact real-root
+isolation gives one positive root of this polynomial, simple and in
+\((16/15,111/104)\). The polynomial is negative at zero, so the unique
+positive cutoff is \(\lambda\simeq0.072920486615\), with waiting optimal
+at and above it. \(\square\)
 
 \emph{Remark on the pure-power form of \(F_L\) (approximation).}
 
@@ -3801,9 +3885,10 @@ single solution computational & Assumption 1; all parameterizations
 tested \\
 Single firm, scale chosen at the switch & Waits for the switch at
 baseline; finite pre-switch trigger when the waiting margin
-Equation~\ref{eq-waiting-margin} is below one & Numerical (criterion
-from asymptotic growth rates, confirmed by the linear complementarity
-problem) & Baseline and the one-at-a-time admissible ranges \\
+Equation~\ref{eq-waiting-margin} is below one & Analytical (Lemma 1);
+Lean checks the cost, moment, revenue and polynomial comparisons; the
+stopping-time argument is on paper & (A1), (A2), positive arrival rate;
+finite threshold from low demand \\
 Proposition 2(i) & Default boundary increasing in leverage and coupon &
 Closed-form & Assumption 1 \\
 Proposition 2(ii) & Faith-based survival; closed-form thresholds
@@ -5306,20 +5391,20 @@ affine payoff at \(X_H^*\) and lies above it beyond, by \(13.6\%\) at
 the two-region closed form no longer applies. The problem is solved in
 two independent ways. The first writes the value of waiting with the
 Green's function of the L-regime operator and reduces the policy to one
-scalar equation in capacity, with a quadrature above \(X_H^*\); whether
-that equation has a root is decided by the waiting margin
-Equation~\ref{eq-waiting-margin}. The second is the Brennan--Schwartz
-scheme on a log-demand grid scaled to \(X_H^*\), with the asymptotic
-particular solution as the far-field condition; the scheme reproduces
-the closed forms of the precommitted-scale problem to a relative error
-below \(10^{-4}\) when run with the affine forcing, and the grid is
-refined until the reported values move by less than \(10^{-5}\)
-relative. The two agree on the value of waiting to a relative error of
-\(10^{-4}\), and a policy-iteration solve of the complementarity problem
-on the exercise envelope, which does not presume the shape of the
-stopping region, returns the same stopping decision. Three objects are
-priced at \(X_0 = X^{\text{pp}}/2\) under the true arrival rate: the
-pure-power policy (invest at Equation~\ref{eq-trigger-phi} with
+scalar equation in capacity, with a quadrature above \(X_H^*\); Lemma 1
+determines whether a finite trigger is optimal from low demand. The
+second is the Brennan--Schwartz scheme on a log-demand grid scaled to
+\(X_H^*\), with the asymptotic particular solution as the far-field
+condition; the scheme reproduces the closed forms of the
+precommitted-scale problem to a relative error below \(10^{-4}\) when
+run with the affine forcing, and the grid is refined until the reported
+values move by less than \(10^{-5}\) relative. The two agree on the
+value of waiting to a relative error of \(10^{-4}\), and a
+policy-iteration solve of the complementarity problem on the exercise
+envelope, which does not presume the shape of the stopping region,
+returns the same stopping decision. Three objects are priced at
+\(X_0 = X^{\text{pp}}/2\) under the true arrival rate: the pure-power
+policy (invest at Equation~\ref{eq-trigger-phi} with
 \((K_H^*, \phi^*)\)), the pure switching strategy (never invest before
 the switch, then scale to demand), and the best finite-threshold policy
 over capacity at \(\phi = \phi^*\), which is optimal at every scale in
@@ -5368,7 +5453,7 @@ scaling to demand expensive; the margin is \(0.99\) at
 \(\gamma = 1.9\)); the value loss of the pure-power policy lies between
 \(6\%\) and \(11\%\) over the four ranges. The arrival rate again
 separates the cases. The margin crosses one at
-\(\lambda \approx 0.073\), and a finite trigger exists below that rate:
+\(\lambda \approx 0.0729\), and a finite trigger exists below that rate:
 at \(\lambda = 0.05\) it is \(X^* = 0.0173\) with \(K^* = 0.029\), well
 above the pure-power \(0.0053\) and \(0.0067\), and the value loss of
 the pure-power policy is \(1.3\%\). For \(\lambda \leq 0.03\) the
@@ -5500,8 +5585,8 @@ invested and training allocation as a function of the arrival rate
 the exact problem with scale chosen at the switch (solid), and under the
 pure-power approximation (dashed). At arrival rates below about \(0.04\)
 this demand level lies above the pre-switch trigger and the solid curve
-is the value of investing at once; above \(\lambda \approx 0.073\) it is
-the value of waiting for the switch. (b) Optimal training fraction
+is the value of investing at once; above \(\lambda \approx 0.0729\) it
+is the value of waiting for the switch. (b) Optimal training fraction
 \(\phi^*(\lambda)\) (solid) and the faith-based survival threshold
 \(\underline{\phi}\) of Equation~\ref{eq-phi-underbar} (dashed). The
 dotted vertical line in both panels marks the arrival rate at which

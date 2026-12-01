@@ -535,6 +535,12 @@ class CapabilityStockModel:
         ratio = (self.vartheta * p.A_H / self.g_star) ** exponent
         return float(self.spec.theta * p.lam / (-q) * ratio)
 
+    @property
+    def waiting_margin(self) -> float:
+        """High-demand ratio, the exact waiting criterion for the record technology."""
+        p = self.params
+        return self.asymptotic_ratio(p.gamma / (p.gamma - p.alpha))
+
     def theta_bounds(self) -> tuple[float, float]:
         """Range of theta giving an interior trigger, other primitives fixed.
 
@@ -546,7 +552,7 @@ class CapabilityStockModel:
         p = self.params
         if self.spec.entrant_excluded:
             return 0.0, float("inf")
-        per_theta_high = self.asymptotic_ratio(p.gamma / (p.gamma - p.alpha))
+        per_theta_high = self.waiting_margin
         upper = self.spec.theta / per_theta_high
         low_exponent = 1.0 / (1.0 - p.alpha)
         if self.spec.fixed_cost > 0.0 or self.beta_H < low_exponent:
@@ -556,7 +562,7 @@ class CapabilityStockModel:
     def regime(self) -> str:
         """Classify the solution as "interior", "immediate" or "never"."""
         p = self.params
-        if self.asymptotic_ratio(p.gamma / (p.gamma - p.alpha)) >= 1.0:
+        if self.waiting_margin >= 1.0:
             return "never"
         if self.spec.fixed_cost > 0.0:
             return "interior"

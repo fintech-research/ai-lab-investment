@@ -902,7 +902,6 @@ def solve_single_firm(params: ModelParameters) -> SingleFirmSolution:
     # "immediate": the trigger lies below every demand level searched, so
     # the firm invests at once (trigger reported as zero, capacity as nan).
     invests = policy.status != "never"
-    exponent = params.gamma / (params.gamma - params.alpha)
     return SingleFirmSolution(
         lam=params.lam,
         phi_star=pw.base.closed_form_phi_star(),
@@ -911,7 +910,7 @@ def solve_single_firm(params: ModelParameters) -> SingleFirmSolution:
         invests_before_switch=invests,
         X_star=float(policy.X_star) if invests else float("inf"),
         K_star=float(policy.K_star) if invests else float("nan"),
-        waiting_margin=float(unrestricted.asymptotic_ratio(exponent)),
+        waiting_margin=unrestricted.waiting_margin,
         precommitted=precommitted,
         pure_power=pw.base.pure_power_trigger_capacity_phi(),
         _unrestricted=unrestricted,
@@ -978,11 +977,9 @@ def belief_trigger_ranges(
         params = ModelParameters()
     from .capability_stock import CapabilityStockModel
 
-    exponent = params.gamma / (params.gamma - params.alpha)
-
     def margin(lam: float) -> float:
         model = CapabilityStockModel(params.with_param(lam=lam))
-        return model.asymptotic_ratio(exponent) - 1.0
+        return model.waiting_margin - 1.0
 
     lo, hi = lam_range
     lam_bar = float("nan")
