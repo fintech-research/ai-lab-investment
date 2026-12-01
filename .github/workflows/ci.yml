@@ -74,19 +74,26 @@ jobs:
           fi
           echo "no 'sorry' found."
 
-      - name: Print the axioms behind each headline theorem
+      # Fails if Lean reports an error (e.g. an unknown name) or if any of
+      # these theorems depends on an axiom other than propext,
+      # Classical.choice and Quot.sound (sorryAx included).
+      - name: Assert the axioms behind each headline theorem
         working-directory: lean
+        shell: bash
         run: |
+          set -o pipefail
+          theorems=(
+            AILab.euler_operator_rpow
+            AILab.charPoly_betaPlus
+            AILab.trigger_from_boundary_conditions
+            AILab.alloc_foc_closed_form
+            AILab.faith_threshold
+            AILab.preemption_exists
+          )
           {
             echo "import AILabProofs"
-            for t in \
-              AILab.euler_operator_rpow \
-              AILab.charPoly_betaPlus \
-              AILab.trigger_from_boundary_conditions \
-              AILab.alloc_foc_closed_form \
-              AILab.faith_threshold \
-              AILab.preemption_exists
-            do
+            for t in "${theorems[@]}"; do
               echo "#print axioms $t"
             done
-          } | lake env lean --stdin
+          } | lake env lean --stdin \
+            | python3 ../.github/scripts/check_lean_axioms.py "${theorems[@]}"
