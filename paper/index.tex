@@ -665,8 +665,9 @@ demand is then below \(X_H^*\), it invests when demand first reaches
 K_H^* = \left[\frac{\delta\,(\alpha \beta_H - \beta_H + 1)}{r\,c\,(\gamma(\beta_H - 1) - \alpha \beta_H)}\right]^{\frac{1}{\gamma - 1}},
 }\end{equation} \emph{the unique global maximizer of the capacity
 problem, not merely a critical point (Internet Appendix A, Step 4); if
-demand is already at or above \(X_H^*\), it invests at once. At baseline
-\(X_H^* \approx 0.0028\) and \(K_H^* \approx 0.0067\).}
+demand is already at or above \(X_H^*\), it invests at once, choosing
+the capacity that maximizes its payoff at the demand it finds. At
+baseline \(X_H^* \approx 0.0028\) and \(K_H^* \approx 0.0067\).}
 
 \emph{(iii) (Pre-switch policy; a system of conditions.) Let the scale
 installed after a switch be precommitted to \(K_H^*\), so that \(F_L\)
@@ -2239,7 +2240,10 @@ particular solutions in Equation~\ref{eq-particular-C} and
 Equation~\ref{eq-option-L-upper}, the sign \(Q_L(\beta_H) < 0\), and the
 equivalence of the first-order conditions of Step 7 in the trigger and
 in capacity with smooth pasting of Equation~\ref{eq-premium} and with
-Equation~\ref{eq-scale-foc}. For Proposition 2, it covers the
+Equation~\ref{eq-scale-foc}. For immediate exercise in part (ii), Lean
+also checks the static exercise elasticity, its strict decrease,
+endpoint limits and unique crossing at \(K_H^*\), and the sign of
+\(Q_H\) below its positive root. For Proposition 2, it covers the
 equivalence of smooth pasting on Equation~\ref{eq-equity} with the
 closed-form boundary Equation~\ref{eq-default-boundary}, the shutdown
 boundary at a zero coupon and the continuity of the boundary in
@@ -2389,6 +2393,56 @@ approximation of Section~\ref{sec-single-firm}, which is why its
 capacity is \(K_H^*\) whatever the allocation and the arrival rate, and
 why its trigger Equation~\ref{eq-trigger-phi} is
 \(X_H^* A_H / g(\phi^*)\).
+
+\emph{Step 4 continued: Exercise at and above the trigger.} Let
+\(d=\delta/r\) and
+\(P(x)=\max_{k\geq 0}\{A_H x k^\alpha-dk-ck^\gamma\}\). For \(x>0\) the
+strictly concave objective has a unique positive maximizer. Its
+first-order condition gives
+\(x(k)=(d+\gamma c k^{\gamma-1})k^{1-\alpha}/(\alpha A_H)\). This
+function increases from zero to infinity with strictly positive
+derivative, so its inverse \(k(x)\) is smooth. Write
+\(t=ck(x)^{\gamma-1}\). Substitution gives
+\(P(x)=k(x)[(1-\alpha)d+(\gamma-\alpha)t]/\alpha>0\). The envelope
+theorem gives \(P'(x)=A_H k(x)^\alpha\), hence the exercise elasticity
+is \[
+e(x)=\frac{xP'(x)}{P(x)}=\frac{d+\gamma t}{(1-\alpha)d+(\gamma-\alpha)t}.
+\] Its derivative in \(t\) is
+\(-\alpha(\gamma-1)d/[(1-\alpha)d+(\gamma-\alpha)t]^2<0\). Thus \(e\)
+falls strictly from \(1/(1-\alpha)\) to \(\gamma/(\gamma-\alpha)\) as
+demand rises. By (A2), \(\beta_H\) lies strictly between these limits.
+Solving \(e=\beta_H\) gives precisely Equation~\ref{eq-K-H}, and
+\(xP'=\beta_H P\) there gives Equation~\ref{eq-trigger-H}. Since the log
+derivative of \(P(x)/x^{\beta_H}\) with respect to \(x\) is
+\((e(x)-\beta_H)/x\), the ratio peaks uniquely at \(b=X_H^*\).
+
+Set \(F(x)=P(b)(x/b)^{\beta_H}\) below \(b\) and \(F(x)=P(x)\) at and
+above \(b\). Then \(F\geq P\) with strict inequality below \(b\), and
+the two branches agree in value and slope at \(b\). Below \(b\),
+\((\mathcal L_H-r)F=0\) by Equation~\ref{eq-beta-H}. Above \(b\), with
+\(Q_H(u)=\sigma^2u(u-1)/2+\mu_H u-r\), differentiation gives \[
+\frac{(\mathcal L_H-r)P}{P}=Q_H(e)+\frac{\sigma^2}{2}\frac{de}{d\log x}<0.
+\] Indeed, \(0<e\leq\beta_H\), the quadratic is nonpositive between zero
+and its positive root, and \(de/d\log x<0\). Apply Itô's formula on
+compact subintervals of \((0,\infty)\) to the continuously
+differentiable, piecewise twice differentiable \(F\). Smooth fit
+eliminates the local-time term, so \(e^{-rt}F(X_t)\) is a nonnegative
+local supermartingale and hence a supermartingale. Optional sampling at
+bounded localizations and Fatou's lemma bound the expected discounted
+payoff of every stopping time by \(F(x)\), taking the payoff at infinite
+time to be zero. For \(x<b\), first passage to \(b\) attains the bound
+because its discounted hitting transform is \((x/b)^{\beta_H}\) (stop
+the bounded discounted power at first passage and let time tend to
+infinity). For \(x\geq b\), immediate investment at \(k(x)\) attains it.
+
+If scale is precommitted to \(K_H^*\), its affine payoff \(p(x)\) lies
+below \(P(x)\) and equals it at \(b\). The same lower branch therefore
+majorizes \(p\). Above \(b\),
+\((\mathcal L_H-r)p=(\mu_H-r)A_H(K_H^*)^\alpha x+r\Theta(K_H^*)\)
+decreases in \(x\) by (A1). At \(b\) it equals
+\(-\sigma^2\beta_H(\beta_H-1)p(b)/2<0\) by smooth fit and
+Equation~\ref{eq-beta-H}. The same verification gives immediate exercise
+at the precommitted scale throughout this region.
 
 \emph{Step 5: Existence of interior \(\phi^*\).}
 
@@ -3904,8 +3958,9 @@ Domain
 Proposition 1(i) & Optimal \(\phi^*\); interiority and uniqueness;
 comparative statics in \(\lambda\) and \(\mu_H\) & Closed-form &
 Assumption 1; every version of the single-firm problem \\
-Proposition 1(ii) & Post-switch trigger \(X_H^*\) and capacity \(K_H^*\)
-& Closed-form & Assumption 1 \\
+Proposition 1(ii) & Post-switch trigger \(X_H^*\), capacity \(K_H^*\)
+and immediate exercise above the trigger & Closed-form policy, verified
+by optimal stopping & Assumption 1 \\
 Proposition 1(iii) & Pre-switch \((X^*, K^*)\) with precommitted
 post-switch scale & Implicit function (system solved numerically);
 single solution computational & Assumption 1; all parameterizations

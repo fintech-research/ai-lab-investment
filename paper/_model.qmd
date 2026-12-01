@@ -97,7 +97,7 @@ $$ {#eq-phi-star}
 $$
 K_H^* = \left[\frac{\delta\,(\alpha \beta_H - \beta_H + 1)}{r\,c\,(\gamma(\beta_H - 1) - \alpha \beta_H)}\right]^{\frac{1}{\gamma - 1}},
 $$ {#eq-K-H}
-*the unique global maximizer of the capacity problem, not merely a critical point (Internet Appendix A, Step 4); if demand is already at or above $X_H^*$, it invests at once. At baseline $X_H^* \approx 0.0028$ and $K_H^* \approx 0.0067$.*
+*the unique global maximizer of the capacity problem, not merely a critical point (Internet Appendix A, Step 4); if demand is already at or above $X_H^*$, it invests at once, choosing the capacity that maximizes its payoff at the demand it finds. At baseline $X_H^* \approx 0.0028$ and $K_H^* \approx 0.0067$.*
 
 *(iii) (Pre-switch policy; a system of conditions.) Let the scale installed after a switch be precommitted to $K_H^*$, so that $F_L$ is given by @eq-option-L-general and @eq-option-L-upper. An interior pre-switch policy $(X^*, K^*)$ satisfies value matching and smooth pasting at $X^*$ against the payoff $A_{\text{eff}}(\phi^*, K^*) X - \delta K^*/r - I(K^*)$, value and slope matching at $X_H^*$, and the scale condition*
 $$

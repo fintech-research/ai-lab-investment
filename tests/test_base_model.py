@@ -747,6 +747,46 @@ class TestProposition1ClosedForm:
         assert pytest.approx(K_closed, rel=1e-6) == solution.K_H
         assert K_closed == pytest.approx(0.006727, abs=1e-6)
 
+    def test_post_switch_closed_form_matches_bounded_optimizer(self, model):
+        from scipy import optimize
+
+        x, k = model.optimal_trigger_and_capacity("H")
+        old = optimize.minimize_scalar(
+            model._objective_K, bounds=(-15, 15), args=("H",), method="bounded"
+        )
+        assert old.success
+        assert k == pytest.approx(np.exp(old.x), rel=1e-6)
+        assert x == pytest.approx(model._trigger_for_K(np.exp(old.x), "H"), rel=1e-6)
+
+    def test_post_switch_capacity_below_old_search_bound(self):
+        from ai_lab_investment.robustness import SWEEP_PARAMETERS, load_joint_grid
+
+        row = load_joint_grid()[219]
+        p = ModelParameters(**{name: row[name] for name in SWEEP_PARAMETERS})
+        model = SingleFirmModel(p)
+        _, k = model.optimal_trigger_and_capacity("H")
+        assert row["K_H"] == pytest.approx(np.exp(-15), rel=1e-5)
+        assert k < np.exp(-15)
+        assert model._objective_K(np.log(k), "H") < model._objective_K(
+            np.log(row["K_H"]), "H"
+        )
+
+    def test_exercise_elasticity_falls_through_beta(self, model):
+        p = model.params
+        _, k = model.optimal_trigger_and_capacity("H")
+        capacities = k * np.exp(np.arange(-12, 13))
+        d = p.delta / p.r
+        x = (
+            (d + p.gamma * p.c * capacities ** (p.gamma - 1))
+            * capacities ** (1 - p.alpha)
+            / (p.alpha * p.A_H)
+        )
+        revenue = x * p.A_H * capacities**p.alpha
+        payoff = revenue - d * capacities - p.c * capacities**p.gamma
+        elasticity = revenue / payoff
+        assert np.all(np.diff(elasticity) < 0)
+        assert elasticity[12] == pytest.approx(p.beta_H)
+
     def test_two_region_system_holds_at_the_optimum(self, solution):
         """Value matching and smooth pasting at X*, value and slope matching
         at X_H*, and the capacity first-order condition."""
@@ -1207,38 +1247,19 @@ class TestPurePowerApproximation:
             solution.precommitted.X_star, rel=1e-4
         )
 
-    # -- the multistart behind the approximate policy --
+    def test_legacy_joint_optimizer_agrees_with_closed_forms(self, model):
+        from ai_lab_investment.models.base_model import multistart_minimize
 
-    def test_reports_multistart_convergence(self, model):
-        """The multistart records how many starts actually converged."""
-        model.pure_power_trigger_capacity_phi()
-        diag = model.solver_diagnostics["trigger_capacity_phi"]
-        assert diag["n_starts"] == 16
-        assert diag["n_converged"] >= 1
-        assert diag["best_objective"] < 1e19
-
-    def test_rejects_unconverged_multistart(self, model, monkeypatch):
-        """A run where no start converges must raise, not return the best
-        non-converged value."""
-        from ai_lab_investment.models import base_model as bm
-
-        def fake_multistart(objective, starts, **kwargs):
-            starts = list(starts)
-            return (
-                np.array([-2.0, 0.5]),
-                -1.0,
-                {
-                    "n_starts": len(starts),
-                    "n_evaluated": len(starts),
-                    "n_converged": 0,
-                    "best_objective": -1.0,
-                },
-            )
-
-        monkeypatch.setattr(bm, "multistart_minimize", fake_multistart)
-        model._cache.clear()
-        with pytest.raises(RuntimeError, match="did not converge"):
-            model.pure_power_trigger_capacity_phi()
+        starts = [
+            np.array([log_k, phi])
+            for log_k in (-6, -2, 0, 2)
+            for phi in (0.15, 0.30, 0.50, 0.70)
+        ]
+        best, _, diag = multistart_minimize(model._objective_K_phi, starts)
+        assert best is not None and diag["n_converged"] >= 1
+        _, k, phi = model.pure_power_trigger_capacity_phi()
+        assert np.exp(best[0]) == pytest.approx(k, rel=1e-6)
+        assert best[1] == pytest.approx(phi, abs=1e-6)
 
     def test_objective_rejects_out_of_bounds_log_K(self, model):
         """The bound guard fires before exp(log_K) is ever formed."""

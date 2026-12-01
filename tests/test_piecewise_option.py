@@ -177,6 +177,15 @@ class TestFiniteDifferenceVerification:
 class TestPrecommittedOptimum:
     """The demand-free optimum of the precommitted-scale problem."""
 
+    def test_flags_optimum_at_truncated_capacity_bound(
+        self, model, monkeypatch, caplog
+    ):
+        from ai_lab_investment.models import piecewise_option
+
+        monkeypatch.setattr(piecewise_option, "_LOG_K_GRID", (-5.0, -4.8, 21))
+        model.precommitted_optimum()
+        assert "Precommitted capacity reached its grid bound" in caplog.text
+
     def test_agrees_with_the_demand_stated_optimum(self, model, reduced):
         """Below the trigger the Nelder-Mead optimum at X_0 is the same
         policy, and the same value."""

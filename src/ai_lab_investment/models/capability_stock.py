@@ -154,7 +154,7 @@ import numpy as np
 from scipy import integrate, optimize, special
 from scipy.linalg import solve_banded
 
-from .base_model import SingleFirmModel
+from .base_model import SingleFirmModel, interior_capacity
 from .parameters import ModelParameters
 from .piecewise_option import PiecewiseOptionModel, _negative_root
 
@@ -367,6 +367,37 @@ class CapabilityStockModel:
         scale = self._marginal_cost(K) * K / self.params.alpha
         return float((beta - 1.0) * scale - beta * self.total_cost(K))
 
+    def _pure_power_capacity(self, beta: float) -> float | None:
+        """Positive root of beta P - X P', or None for immediate exercise."""
+        p = self.params
+        ratio = (1.0 - 1.0 / beta) / p.alpha
+        if ratio <= 1.0 / p.gamma:
+            msg = f"No interior capacity for a pure power with exponent {beta:.4f}"
+            raise RuntimeError(msg)
+        if self.spec.fixed_cost == 0.0:
+            if ratio >= 1.0:
+                return None
+            return interior_capacity(p, beta)
+
+        # Divide the FOC by beta: a K^gamma + b K = f. The gap starts
+        # negative and crosses once on its increasing branch by convexity.
+        a = p.c * (ratio * p.gamma - 1.0)
+        b = (p.delta / p.r) * (ratio - 1.0)
+        f = self.spec.fixed_cost
+        hi = (2.0 * f / a) ** (1.0 / p.gamma)
+        if b < 0.0:
+            hi = max(hi, (-2.0 * b / a) ** (1.0 / (p.gamma - 1.0)))
+        elif b > 0.0:
+            hi = min(hi, 2.0 * f / b)
+        return float(
+            optimize.brentq(
+                lambda k: a * k**p.gamma + b * k - f,
+                0.0,
+                hi,
+                xtol=np.nextafter(0.0, 1.0),
+            )
+        )
+
     @cached_property
     def demand_scale(self) -> float:
         """Reference demand level for numerical grids."""
@@ -405,14 +436,11 @@ class CapabilityStockModel:
                 "(the lower bound of (A2) fails)."
             )
             raise RuntimeError(msg)
-        root, _ = _first_upcrossing(
-            lambda t: self._power_gap(float(np.exp(t)), self.beta_H), *_LOG_K_RANGE
-        )
-        if root is None:
-            # The envelope dominates X^beta_H everywhere: immediate entry.
+        K_H = self._pure_power_capacity(self.beta_H)
+        if K_H is None:
+            # At or above the upper elasticity bound, exercise at every demand.
             self.late_capacity, self._z_H, self.late_trigger = 0.0, 0.0, 0.0
             return
-        K_H = float(np.exp(root))
         z_H = float(self._scale_demand(K_H, p.A_H))
         B_H = float(self._scale_payoff(K_H)) / z_H**self.beta_H
         self.late_capacity, self._z_H = K_H, z_H
@@ -845,13 +873,10 @@ def pure_power_policy(
     spec = StockSpec(theta=0.0, fixed_cost=fixed_cost, redeploy=redeploy)
     model = CapabilityStockModel(params, spec)
     exponent = model.beta_pos if beta is None else beta
-    root, _ = _first_upcrossing(
-        lambda t: model._power_gap(float(np.exp(t)), exponent), *_LOG_K_RANGE
-    )
-    if root is None:
+    K = model._pure_power_capacity(exponent)
+    if K is None:
         msg = f"No interior capacity for a pure power with exponent {exponent:.4f}"
         raise RuntimeError(msg)
-    K = float(np.exp(root))
     return float(model._scale_demand(K, model.g_star)), K, model.phi_star
 
 
