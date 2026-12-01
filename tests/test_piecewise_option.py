@@ -182,9 +182,51 @@ class TestPrecommittedOptimum:
     ):
         from ai_lab_investment.models import piecewise_option
 
-        monkeypatch.setattr(piecewise_option, "_LOG_K_GRID", (-5.0, -4.8, 21))
-        model.precommitted_optimum()
+        monkeypatch.setattr(piecewise_option, "_LOG_K_LIMITS", (-5.0, -4.8))
+        sol = model.precommitted_optimum()
         assert "Precommitted capacity reached its grid bound" in caplog.text
+        # At the bound the fixed-capacity solution of that scale is returned.
+        assert np.log(sol.K) == pytest.approx(-4.8, abs=1e-4)
+        assert sol.X_star == pytest.approx(model.solve(sol.K, sol.phi).X_star)
+
+    def test_grid_is_extended_to_contain_the_maximum(self, model, monkeypatch):
+        """A first grid that misses the optimum, on either side, is extended
+        by its own width until the maximum is interior (issue #223)."""
+        from ai_lab_investment.models import piecewise_option
+
+        reference = model.precommitted_optimum()
+        for grid in ((0.5, 0.7, 0.025), (5.0, 5.2, 0.025)):
+            monkeypatch.setattr(piecewise_option, "_LOG_K_GRID", grid)
+            fresh = PiecewiseOptionModel(model.params).precommitted_optimum()
+            assert pytest.approx(reference.K, rel=1e-6) == fresh.K
+            assert fresh.X_star == pytest.approx(reference.X_star, rel=1e-6)
+
+    def test_optimum_below_the_former_fixed_grid(self, caplog):
+        """Pessimistic belief (0.2 lambda) at joint draw 219, next to the upper
+        bound of (A2): the optimum lies at log K = -75.3, below the floor
+        -70 of the former fixed grid, and the trigger is polished."""
+        params = ModelParameters(
+            r=0.148764594,
+            mu_L=0.00839765329,
+            mu_H=0.063307687,
+            sigma=0.264113145,
+            lam=0.2 * 0.110719652,
+            alpha=0.417669282,
+            gamma=1.26839641,
+            delta=0.0324627702,
+            c=1.18484633,
+        )
+        model = PiecewiseOptionModel(params)
+        sol = model.precommitted_optimum()
+        assert caplog.text == ""
+        assert np.log(sol.K) == pytest.approx(-75.25, abs=0.01)
+        assert sol.X_star == pytest.approx(
+            model.static_trigger(sol.K, sol.phi), rel=1e-4
+        )
+        for shift in (-0.1, 0.1):
+            assert model.exercise_premium(
+                sol.K * np.exp(shift), sol.phi
+            ) < model.exercise_premium(sol.K, sol.phi)
 
     def test_agrees_with_the_demand_stated_optimum(self, model, reduced):
         """Below the trigger the Nelder-Mead optimum at X_0 is the same

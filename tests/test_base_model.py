@@ -765,11 +765,11 @@ class TestProposition1ClosedForm:
         p = ModelParameters(**{name: row[name] for name in SWEEP_PARAMETERS})
         model = SingleFirmModel(p)
         _, k = model.optimal_trigger_and_capacity("H")
-        assert row["K_H"] == pytest.approx(np.exp(-15), rel=1e-5)
+        # The cache before #223 held the bounded optimizer's e^-15 here; the
+        # regenerated cache holds the closed form, with a higher objective.
+        assert row["K_H"] == pytest.approx(k, rel=1e-7)
         assert k < np.exp(-15)
-        assert model._objective_K(np.log(k), "H") < model._objective_K(
-            np.log(row["K_H"]), "H"
-        )
+        assert model._objective_K(np.log(k), "H") < model._objective_K(-15.0, "H")
 
     def test_exercise_elasticity_falls_through_beta(self, model):
         p = model.params

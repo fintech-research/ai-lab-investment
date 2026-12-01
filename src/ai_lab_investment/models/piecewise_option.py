@@ -84,8 +84,15 @@ _BRACKET_EPS = 1e-9
 #: Arrival rates of the belief table (Fable's grid in review comment C20).
 BELIEF_GRID: tuple[float, ...] = (0.03, 0.05, 0.075, 0.10, 0.15, 0.20, 0.50)
 
-#: Log-capacity grid searched by `precommitted_optimum`.
-_LOG_K_GRID = (-70.0, 15.0, 3401)
+#: Log-capacity grid first searched by `precommitted_optimum`: its two ends
+#: relative to log K_H* (the closed-form post-switch capacity) and its step.
+#: At the baseline it is the former fixed grid [-70, 15]. Anchoring on K_H*
+#: follows the capacity across parameterizations, whose level moves by many
+#: orders of magnitude inside (A2) (issue #223).
+_LOG_K_GRID = (-65.0, 20.0, 0.025)
+#: Limits on log K past which the grid is not extended (floating-point range
+#: of the premium and of the trigger).
+_LOG_K_LIMITS = (-200.0, 100.0)
 
 
 @dataclass(frozen=True)
@@ -235,13 +242,20 @@ class PiecewiseOptionModel:
             # Smooth pasting eliminates A_1; what remains is value matching.
             return -a_L * X * (1.0 - 1.0 / p_pos) + C * X**h * (1.0 - h / p_pos) + b_L
 
-        grid = np.geomspace(self.X_H * 1e-6, self.X_H * (1.0 - _BRACKET_EPS), 400)
+        # gap > 0 below b_L / (a_L (1 - 1/beta_L^+)), so the bracket reaches
+        # that far down even when the trigger is orders of magnitude below
+        # X_H* (tiny scales next to the upper bound of (A2)).
+        floor = min(1e-6, 0.5 * b_L / (a_L * (1.0 - 1.0 / p_pos)) / self.X_H)
+        grid = np.geomspace(self.X_H * floor, self.X_H * (1.0 - _BRACKET_EPS), 400)
         vals = np.array([gap(x) for x in grid])
         sign_change = np.where(np.sign(vals[:-1]) != np.sign(vals[1:]))[0]
         if len(sign_change) == 0:
             return None
         i = int(sign_change[0])
-        X_star = float(optimize.brentq(gap, grid[i], grid[i + 1], xtol=1e-18))
+        # An absolute tolerance relative to the bracket: triggers far below
+        # 1e-18 occur at tiny scales.
+        xtol = min(1e-18, 1e-16 * grid[i])
+        X_star = float(optimize.brentq(gap, grid[i], grid[i + 1], xtol=xtol))
         A_1 = (a_L * X_star - h * C * X_star**h) / (p_pos * X_star**p_pos)
         return self._make_solution(K, phi, X_star, A_1, 0.0, 0.0, a_L, b_L)
 
@@ -273,7 +287,8 @@ class PiecewiseOptionModel:
                     self.params.lam,
                 )
             return None
-        X_star = float(optimize.brentq(residual, lo, hi, xtol=1e-18, rtol=8.9e-16))
+        xtol = min(1e-18, 1e-16 * lo)
+        X_star = float(optimize.brentq(residual, lo, hi, xtol=xtol, rtol=8.9e-16))
         A_1, D_1, D_2 = self._upper_coeffs(X_star, a_L, b_L)
         return self._make_solution(K, phi, X_star, A_1, D_1, D_2, a_L, b_L)
 
@@ -443,6 +458,52 @@ class PiecewiseOptionModel:
             return float("-inf")
         return float(np.log(premium) - self.beta_L_pos * np.log(X))
 
+    def _premium_grid(self, phi: float) -> tuple[np.ndarray, np.ndarray]:
+        """Exercise premium on a log-capacity grid that contains its maximum.
+
+        The grid starts at `_LOG_K_GRID` around log K_H* and is extended by
+        its own width on a side where the maximum lies at the end (or on
+        both sides while the premium is nowhere finite), up to
+        `_LOG_K_LIMITS`. Near the upper bound of (A2) a pessimistic belief
+        puts the optimum tens of e-folds below K_H*: the payoff, linear in K
+        at small scale, beats the waiting value C X^{beta_H}, a power
+        K^{(1-alpha) beta_H} with exponent just below one, only at a tiny
+        scale (issue #223). Near the lower bound the optimum lies above any
+        fixed window.
+        """
+        lo_lim, hi_lim = _LOG_K_LIMITS
+        lo_off, hi_off, step = _LOG_K_GRID
+        anchor = float(np.log(self.K_H))
+        width = hi_off - lo_off
+
+        def premium(t: np.ndarray) -> np.ndarray:
+            return np.array([self.exercise_premium(float(np.exp(x)), phi) for x in t])
+
+        def segment(a: float, b: float) -> np.ndarray:
+            return np.linspace(a, b, max(round((b - a) / step) + 1, 2))
+
+        grid = segment(max(anchor + lo_off, lo_lim), min(anchor + hi_off, hi_lim))
+        vals = premium(grid)
+        while True:
+            finite = np.isfinite(vals)
+            i = int(np.argmax(vals)) if finite.any() else -1
+            down = (i in (-1, 0)) and grid[0] > lo_lim
+            up = (i in (-1, len(grid) - 1)) and grid[-1] < hi_lim
+            if not (down or up):
+                return grid, vals
+            if down:
+                new = segment(max(grid[0] - width, lo_lim), grid[0])[:-1]
+                grid, vals = (
+                    np.concatenate([new, grid]),
+                    np.concatenate([premium(new), vals]),
+                )
+            if up:
+                new = segment(grid[-1], min(grid[-1] + width, hi_lim))[1:]
+                grid, vals = (
+                    np.concatenate([grid, new]),
+                    np.concatenate([vals, premium(new)]),
+                )
+
     def precommitted_optimum(self) -> PiecewiseSolution:
         """Optimal (X*, K*, phi*) when the post-switch scale is precommitted.
 
@@ -469,8 +530,7 @@ class PiecewiseOptionModel:
                 this does not occur under (A2).
         """
         phi = self.base.closed_form_phi_star()
-        grid = np.linspace(*_LOG_K_GRID[:2], int(_LOG_K_GRID[2]))
-        vals = np.array([self.exercise_premium(float(np.exp(t)), phi) for t in grid])
+        grid, vals = self._premium_grid(phi)
         if not np.isfinite(vals).any():
             msg = "No finite trigger in the precommitted-scale problem"
             raise RuntimeError(msg)
@@ -485,15 +545,34 @@ class PiecewiseOptionModel:
         if not res.success:
             msg = "Precommitted capacity optimization failed"
             raise RuntimeError(msg)
-        if min(res.x - grid[0], grid[-1] - res.x) <= 1e-5:
-            logging.warning("Precommitted capacity reached its grid bound")
+        at_bound = min(res.x - grid[0], grid[-1] - res.x) <= 1e-5
         K = float(np.exp(res.x))
         X_star = self.static_trigger(K, phi)
         # The premium is flat at its maximum, so the trigger is polished
         # with the fixed-capacity free-boundary root, which is the same
         # point (the envelope optimum is the fixed-scale optimum at K*).
         polished = self.solve(K, phi)
-        if polished is not None and abs(polished.X_star / X_star - 1.0) < 1e-4:
+        if at_bound:
+            # Not an optimum: the premium still rises at the limit of
+            # `_LOG_K_LIMITS`. At the lower limit this is the approach to
+            # zero scale next to the upper bound of (A2), (1 - alpha) beta_H
+            # just below one, and the trigger is then tens of orders of
+            # magnitude below X_H*: the firm invests at once at every demand
+            # of interest. The fixed-capacity trigger of that scale is
+            # returned (the static trigger is the optimal one only at K*).
+            logging.warning(
+                "Precommitted capacity reached its grid bound at lam = %.6g "
+                "(log K = %.6g on [%.6g, %.6g], trigger %.3g, X_H* = %.3g)",
+                self.params.lam,
+                res.x,
+                grid[0],
+                grid[-1],
+                X_star if polished is None else polished.X_star,
+                self.X_H,
+            )
+            if polished is not None:
+                return polished
+        elif polished is not None and abs(polished.X_star / X_star - 1.0) < 1e-4:
             return polished
         # Fall back to the static trigger of the envelope optimum, unpolished.
         if polished is None:

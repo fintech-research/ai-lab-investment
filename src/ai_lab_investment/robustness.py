@@ -144,6 +144,10 @@ DILEMMA_PAIRS: dict[str, str] = {
 equal errors in lambda, in log lambda (the pair containing the pessimistic
 member and the one containing the optimistic member) and in expected years."""
 
+THRESHOLD_FIELDS: tuple[str, ...] = ("phi_star", "phi_underbar", "phi_tilde")
+"""The closed-form allocation objects, which do not require (A2): reported at
+every draw in the parameter domain, inside the window or not (issue #223)."""
+
 SINGLE_FIRM_FIELDS: tuple[str, ...] = (
     "phi_star",
     "phi_underbar",
@@ -327,6 +331,26 @@ def _ratio(low: float, high: float) -> float:
     return inf if low > 0.0 else float("nan")
 
 
+def allocation_thresholds(params: ModelParameters) -> dict[str, float]:
+    """phi*, phi_underbar and phi_tilde in closed form at ``params``.
+
+    None of the three involves the capacity problem, so they are defined
+    outside (A2) too (Proposition 1(i), Proposition 2(ii)).
+    """
+    duopoly = DuopolyModel(params, leverage=0.0)
+    return {
+        "phi_star": float(SingleFirmModel(params).closed_form_phi_star()),
+        "phi_underbar": float(duopoly.faith_threshold()),
+        "phi_tilde": float(duopoly.faith_threshold_exact()),
+    }
+
+
+def faith_ordering(objects: dict[str, float]) -> bool:
+    """The ordering 0 < phi_underbar < phi_tilde < phi* at one draw."""
+    o = objects
+    return bool(0.0 < o["phi_underbar"] < o["phi_tilde"] < o["phi_star"])
+
+
 def single_firm_objects(params: ModelParameters) -> dict[str, float]:
     """Single-firm objects of the model of record at ``params``.
 
@@ -401,7 +425,7 @@ def single_firm_signs(objects: dict[str, float]) -> dict[str, bool]:
     """
     o = objects
     return {
-        "sign_faith": 0.0 < o["phi_underbar"] < o["phi_tilde"] < o["phi_star"],
+        "sign_faith": faith_ordering(o),
         # The classification is the waiting-margin criterion of Lemma 1
         # (`CapabilityStockModel.regime`), an if-and-only-if result, not a
         # per-draw solve of the stopping problem.
@@ -557,13 +581,15 @@ def evaluate_values(base: ModelParameters, values: dict[str, float]) -> dict[str
 
     Returns a row with ``admissible`` and ``failure``; a draw outside
     Assumption 1 or (A2), or at which a solver fails, carries the reason and
-    no objects.
+    no objects other than the closed-form `THRESHOLD_FIELDS` (absent only
+    outside Assumption 1).
     """
     row: dict[str, Any] = dict(values)
     try:
         params = base.with_param(**values)
     except ValueError as exc:
         return row | {"admissible": False, "failure": f"(A1) parameter domain: {exc}"}
+    row |= allocation_thresholds(params)
     failure = admissibility_failure(params)
     if failure is not None:
         return row | {"admissible": False, "failure": failure}
@@ -735,6 +761,12 @@ class SweepSummary:
         sign_counts: For each statement of `SIGN_LABELS`, the number of
             admissible draws at which it holds.
         sign_violations: Labels of the admissible draws at which it fails.
+        n_thresholds: Draws at which the closed-form `THRESHOLD_FIELDS` are
+            defined (every draw in the parameter domain, inside (A2) or not).
+        faith_count_all, faith_violations_all: Of those, the number at which
+            the ordering 0 < phi_underbar < phi_tilde < phi* holds, and the
+            labels of the others.
+        threshold_quantiles: Quantiles of `THRESHOLD_FIELDS` over those draws.
         quantiles: `QUANTILES` of each value field over the admissible draws
             at which it is finite, with the count of those draws under
             ``"n"``.
@@ -761,6 +793,10 @@ class SweepSummary:
     failure_counts: dict[str, int]
     sign_counts: dict[str, int]
     sign_violations: dict[str, list[str]]
+    n_thresholds: int
+    faith_count_all: int
+    faith_violations_all: list[str]
+    threshold_quantiles: dict[str, dict[str, float]]
     quantiles: dict[str, dict[str, float]]
     n_duopoly: int
     n_duopoly_failed: int
@@ -837,6 +873,7 @@ def summarize_sweep(rows: list[dict[str, Any]]) -> SweepSummary:
     solved = [row for row in admissible if "X_L_over_X_star" in row]
     unsolved = [row for row in admissible if row.get("duopoly_failure")]
     no_entry = [row for row in admissible if row.get("duopoly_no_entry")]
+    defined = [row for row in draws if "phi_star" in row]
     return SweepSummary(
         n_draws=len(draws),
         n_admissible=len(admissible),
@@ -850,6 +887,12 @@ def summarize_sweep(rows: list[dict[str, Any]]) -> SweepSummary:
             name: [_label(row) for row in admissible if not row[name]]
             for name in SIGN_LABELS
         },
+        n_thresholds=len(defined),
+        faith_count_all=sum(faith_ordering(row) for row in defined),
+        faith_violations_all=[
+            _label(row) for row in defined if not faith_ordering(row)
+        ],
+        threshold_quantiles=_quantile_table(defined, THRESHOLD_FIELDS),
         quantiles=_quantile_table(admissible, SINGLE_FIRM_FIELDS),
         n_duopoly=len(solved) + len(no_entry) + len(unsolved),
         n_duopoly_failed=len(unsolved),
@@ -894,7 +937,8 @@ def write_joint_grid(path: Path = JOINT_GRID_PATH, workers: int = 8) -> list[dic
     One CSV row per draw, in draw order: the parameters, the reason when
     the draw is outside the window or a solver fails, and otherwise the
     objects of `SINGLE_FIRM_FIELDS` to nine significant digits (the sign
-    statements are recomputed on loading). The seed, the number of draws
+    statements are recomputed on loading). The closed-form
+    `THRESHOLD_FIELDS` are written for every draw. The seed, the number of draws
     and the box are the module constants; the tests check the file against
     them.
     """
@@ -922,6 +966,11 @@ def load_joint_grid(
             row: dict[str, Any] = {"draw": int(record["draw"])}
             row |= {name: float(record[name]) for name in SWEEP_PARAMETERS}
             if record["failure"]:
+                row |= {
+                    name: float(record[name])
+                    for name in THRESHOLD_FIELDS
+                    if record[name]
+                }
                 rows.append(row | {"admissible": False, "failure": record["failure"]})
                 continue
             row |= {"admissible": True, "failure": None}
@@ -1256,6 +1305,17 @@ def _format_summary(summary: SweepSummary, list_failures: bool) -> list[str]:
             line += " (fails at " + ", ".join(offenders) + ")"
         parts.append(line)
     parts.append("")
+    line = (
+        f"Closed-form thresholds across all {summary.n_thresholds} draws, inside "
+        f"(A2) or not: {SIGN_LABELS['sign_faith']}: {summary.faith_count_all} / "
+        f"{summary.n_thresholds}"
+    )
+    offenders = summary.faith_violations_all
+    if offenders and len(offenders) <= 12:
+        line += " (fails at " + ", ".join(offenders) + ")"
+    parts.append(line)
+    parts.extend(_format_quantiles(summary.threshold_quantiles))
+    parts.append("")
     parts.append("Quantiles across admissible draws (n, min, 5, 25, 50, 75, 95, max):")
     parts.extend(_format_quantiles(summary.quantiles))
     solved = summary.n_first_investment
@@ -1314,6 +1374,82 @@ def format_joint_report(rows: list[dict[str, Any]]) -> str:
         *_format_summary(summary, list_failures=False),
     ]
     return "\n".join(parts)
+
+
+JOINT_TABLE_ROWS: tuple[tuple[str, str, str, int], ...] = (
+    ("$\\phi^*$", "phi_star", "level", 2),
+    ("$\\underline{\\phi}$", "phi_underbar", "level", 2),
+    ("$\\tilde{\\phi}$", "phi_tilde", "level", 2),
+    ("Waiting margin", "waiting_margin", "level", 2),
+    ("$\\log_{10} K^*$", "K_star", "log10", 1),
+    ("Loss at $0.2\\lambda$ (\\%)", "pre_loss_low_levels", "pct", 1),
+    ("Loss at $\\lambda/1.8$ (\\%)", "pre_loss_low_log_near", "pct", 1),
+    ("Loss at $1.8\\lambda$ (\\%)", "pre_loss_high_levels", "pct", 1),
+    ("Loss at $5\\lambda$ (\\%)", "pre_loss_high_log_far", "pct", 1),
+    ("Loss ratio, equal errors in $\\lambda$", "pre_ratio_levels", "level", 1),
+    (
+        "Loss ratio, equal errors in $\\log\\lambda$, factor 5",
+        "pre_ratio_log_far",
+        "level",
+        2,
+    ),
+    (
+        "Loss ratio, equal errors in $\\log\\lambda$, factor 1.8",
+        "pre_ratio_log_near",
+        "level",
+        2,
+    ),
+    ("Loss ratio, equal errors in expected years", "pre_ratio_horizon", "level", 2),
+    (
+        "Loss at $0.2\\lambda$, scale chosen at the switch (\\%)",
+        "unr_loss_low_levels",
+        "pct",
+        1,
+    ),
+    ("Pure-power trigger error (\\%)", "pure_power_trigger_pct", "level", 0),
+    ("Pure-power capacity error (\\%)", "pure_power_capacity_pct", "level", 0),
+    ("Scale-gap index at $K/K^* = 0.1$ (\\%)", "gap_fraction_low", "level", 0),
+)
+"""Rows of `tbl-joint-sweep`: label, field, transformation, decimals."""
+
+
+def _table_number(value: float, digits: int) -> str:
+    text = f"{value:.{digits}f}"
+    return f"${text}$" if text.startswith("-") else text
+
+
+def format_joint_sweep_table(rows: list[dict[str, Any]]) -> str:
+    """Markdown body (header and rows) of `tbl-joint-sweep`.
+
+    The five quantile columns are over the draws that satisfy (A2) and are
+    solved; the last column is the range of the closed-form
+    `THRESHOLD_FIELDS` over every draw, inside (A2) or not (issue #223).
+    """
+    summary = summarize_sweep(rows)
+    lines = [
+        "| Object | 5\\% | Median | 95\\% | Min. | Max. | All draws |",
+        "|:---|---:|---:|---:|---:|---:|---:|",
+    ]
+    transform = {
+        "level": lambda x: x,
+        "pct": lambda x: 100.0 * x,
+        "log10": np.log10,
+    }
+    for label, name, kind, digits in JOINT_TABLE_ROWS:
+        table = summary.quantiles[name]
+        cells = [
+            _table_number(float(transform[kind](table[q])), digits)
+            for q in ("q5", "q50", "q95", "q0", "q100")
+        ]
+        everywhere = summary.threshold_quantiles.get(name)
+        if name in THRESHOLD_FIELDS and everywhere is not None:
+            low = _table_number(everywhere["q0"], digits)
+            high = _table_number(everywhere["q100"], digits)
+            cells.append(f"{low}--{high}")
+        else:
+            cells.append("")
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
 
 
 def format_window_report(window: dict[str, tuple[float, float]]) -> str:
@@ -1402,6 +1538,9 @@ def run_all(workers: int = 8, recompute_joint: bool = True) -> dict[str, Any]:
         format_sweep_report(sweep),
         "",
         format_joint_report(joint),
+        "",
+        "Body of tbl-joint-sweep (last column: all draws, inside (A2) or not):",
+        format_joint_sweep_table(joint),
         "",
         format_capability_report(capability),
     ]

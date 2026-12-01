@@ -3,6 +3,7 @@
 import csv
 import json
 from math import inf, isfinite
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -25,7 +26,9 @@ from ai_lab_investment.robustness import (
     duopoly_cells,
     duopoly_objects,
     evaluate_draw,
+    faith_ordering,
     format_joint_report,
+    format_joint_sweep_table,
     format_sweep_report,
     game_admissibility_failure,
     joint_scales,
@@ -38,6 +41,8 @@ from ai_lab_investment.robustness import (
     summarize_sweep,
     write_sweep_csv,
 )
+
+PAPER_DIR = Path(__file__).resolve().parents[1] / "paper"
 
 
 @pytest.fixture
@@ -177,18 +182,45 @@ class TestEvaluateDraw:
         assert "(A2)" in row["failure"]
         assert "pre_loss_low_levels" not in row
 
+    def test_closed_form_thresholds_are_reported_outside_the_window(self, params):
+        """phi*, phi_underbar and phi_tilde do not need (A2) (issue #223):
+        r = 0.09 violates its lower bound and carries them; phi* = 0.88 there
+        is the largest of the eighteen draws."""
+        row = evaluate_draw(params, "r", "-")
+        assert not row["admissible"]
+        assert row["phi_star"] == pytest.approx(0.8815, abs=1e-4)
+        assert row["phi_underbar"] == pytest.approx(0.0793, abs=1e-4)
+        assert row["phi_tilde"] == pytest.approx(0.1890, abs=1e-4)
+        assert faith_ordering(row)
+
     def test_parameter_domain_failure_is_reported(self, params):
         """mu_H above r violates Assumption 1 at construction time."""
         row = evaluate_draw(params, "mu_H", "+", perturbation=2.0)
         assert not row["admissible"]
         assert "(A1)" in row["failure"]
 
-    def test_solver_failure_inside_the_window_is_reported(self, params):
-        """gamma = 1.125 clears the lower bound of (A2) by 0.001 and the
-        capacity optimum leaves the range searched."""
-        row = evaluate_draw(params, "gamma", "-")
+    def test_solver_failure_inside_the_window_is_reported(self, params, monkeypatch):
+        from ai_lab_investment import robustness
+
+        def fail(_params):
+            msg = "no root"
+            raise RuntimeError(msg)
+
+        monkeypatch.setattr(robustness, "single_firm_objects", fail)
+        row = evaluate_draw(params, "lam", "-")
         assert not row["admissible"]
-        assert row["failure"].startswith("solver failure")
+        assert row["failure"] == "solver failure: no root"
+        assert row["phi_star"] == pytest.approx(0.5919, abs=1e-4)
+
+    def test_capacity_above_the_former_search_window(self, params):
+        """gamma = 1.125 clears the lower bound of (A2) by 0.001: the
+        precommitted capacity lies above e^15, the end of the former fixed
+        grid, and is found on the grid anchored at K_H* (issue #223)."""
+        row = evaluate_draw(params, "gamma", "-")
+        assert row["admissible"]
+        assert np.log(row["K_H"]) == pytest.approx(24.26, abs=0.01)
+        assert np.log(row["K_star"]) == pytest.approx(25.23, abs=0.01)
+        assert row["invests_before_switch"] == 0.0
 
 
 class TestRunSweep:
@@ -246,17 +278,30 @@ class TestPaperNumbers:
 
     def test_counts(self, summary):
         assert summary.n_draws == 18
-        assert summary.n_admissible == 12
+        assert summary.n_admissible == 13
         assert summary.n_outside_window == 5
-        assert summary.n_solver_failures == 1
+        assert summary.n_solver_failures == 0
 
     def test_failing_draws(self, summary):
         reasons = dict(summary.failures)
-        assert set(reasons) == {"r-", "r+", "mu_H-", "sigma-", "alpha-", "gamma-"}
+        assert set(reasons) == {"r-", "r+", "mu_H-", "sigma-", "alpha-"}
         assert "(A2) lower" in reasons["r-"]
         for name in ("r+", "mu_H-", "sigma-", "alpha-"):
             assert "(A2) upper" in reasons[name]
-        assert reasons["gamma-"].startswith("solver failure")
+
+    def test_thresholds_over_all_draws(self, summary):
+        """The closed-form thresholds over all eighteen draws, inside (A2) or
+        not (issue #223): the ordering holds in every one."""
+        assert summary.n_thresholds == 18
+        assert summary.faith_count_all == 18
+        expected = {
+            "phi_star": (0.544, 0.881),
+            "phi_underbar": (0.079, 0.277),
+            "phi_tilde": (0.188, 0.453),
+        }
+        for name, values in expected.items():
+            table = summary.threshold_quantiles[name]
+            assert (table["q0"], table["q100"]) == pytest.approx(values, abs=1e-3)
 
     def test_sign_statements(self, summary):
         """Two reversals: at gamma = 1.875 the firm that chooses its scale
@@ -292,6 +337,11 @@ class TestPaperNumbers:
         )
         assert summary.range("unr_loss_low_levels") == pytest.approx(
             (0.360, 0.531), abs=1e-3
+        )
+        # gamma = 1.125 sets both lower ends (it was unsolved before #223).
+        assert summary.range("gap_fraction_low") == pytest.approx((47.8, 59.2), abs=0.1)
+        assert summary.range("gap_fraction_high") == pytest.approx(
+            (19.1, 29.8), abs=0.1
         )
 
     def test_scale_parameters_leave_the_ratios_unchanged(self, duopoly):
@@ -370,26 +420,77 @@ class TestJointSweep:
                     assert old[key] == pytest.approx(new[key], rel=1e-6)
 
     def test_counts(self, summary):
-        """4,096 draws: 2,179 outside the window (53.2%), 7 inside it with a
-        solver failure, 1,910 solved."""
+        """4,096 draws: 2,179 outside the window (53.2%) and the other 1,917
+        solved (the seven former solver failures had an optimum outside the
+        fixed capacity range searched before #223)."""
         assert summary.n_draws == 4096
         assert summary.n_outside_window == 2179
         assert summary.failure_counts["(A2) upper"] == 1286
         assert summary.failure_counts["(A2) lower"] == 893
-        assert summary.n_solver_failures == 7
-        assert summary.n_admissible == 1910
+        assert summary.n_solver_failures == 0
+        assert summary.n_admissible == 1917
         assert summary.inadmissible_share == pytest.approx(0.532, abs=5e-4)
 
     def test_sign_counts(self, summary):
         assert summary.sign_counts == {
-            "sign_faith": 1894,
-            "sign_monopolist_waits": 1645,
-            "sign_pre_levels": 1910,
-            "sign_pre_log_far": 1910,
-            "sign_pre_log_near": 1829,
-            "sign_pre_horizon": 1373,
-            "sign_unr_levels": 1910,
+            "sign_faith": 1901,
+            "sign_monopolist_waits": 1652,
+            "sign_pre_levels": 1917,
+            "sign_pre_log_far": 1917,
+            "sign_pre_log_near": 1836,
+            "sign_pre_horizon": 1383,
+            "sign_unr_levels": 1917,
         }
+
+    def test_thresholds_over_all_draws(self, rows, summary):
+        """Comment C2: the closed-form thresholds over all 4,096 draws,
+        inside (A2) or not. The ordering holds in 4,049 (98.9%); in each of
+        the 47 others phi_tilde exceeds phi*, at low lambda / (r - mu_H)."""
+        assert summary.n_thresholds == 4096
+        assert summary.faith_count_all == 4049
+        assert len(summary.faith_violations_all) == 47
+        expected = {
+            "phi_star": (0.365, 0.500, 0.701, 0.899, 0.979),
+            "phi_underbar": (0.0057, 0.049, 0.178, 0.297, 0.358),
+            "phi_tilde": (0.018, 0.120, 0.319, 0.460, 0.525),
+        }
+        for name, values in expected.items():
+            table = summary.threshold_quantiles[name]
+            got = tuple(table[q] for q in ("q0", "q5", "q50", "q95", "q100"))
+            assert got == pytest.approx(values, abs=1e-3), name
+        offenders = [r for r in rows if not faith_ordering(r)]
+        assert len(offenders) == 47
+        assert sum(r["admissible"] for r in offenders) == 16
+        assert all(r["phi_tilde"] > r["phi_star"] > 0.0 for r in offenders)
+        assert max(r["lam"] for r in offenders) < 0.105
+        assert min(r["r"] for r in offenders) > 0.133
+        assert max(r["mu_H"] for r in offenders) < 0.054
+
+    def test_thresholds_are_the_closed_forms_in_solved_draws(self, rows):
+        from ai_lab_investment.robustness import allocation_thresholds
+
+        base = ModelParameters()
+        for row in [r for r in rows if r["admissible"]][::97]:
+            params = base.with_param(**{k: row[k] for k in SWEEP_PARAMETERS})
+            for key, value in allocation_thresholds(params).items():
+                # The cache holds nine significant digits.
+                assert row[key] == pytest.approx(value, rel=1e-6)
+
+    def test_table(self, rows):
+        """Body of tbl-joint-sweep, with the range over all draws."""
+        table = format_joint_sweep_table(rows)
+        assert "| $\\phi^*$ | 0.53 | 0.71 | 0.85 | 0.37 | 0.92 | 0.37--0.98 |" in table
+        assert (
+            "| $\\log_{10} K^*$ | $-4.8$ | $-1.1$ | 1.3 | $-12.5$ | 12.0 |  |" in table
+        )
+        assert "factor 5 | 1.74 | 2.35 | 3.34 | 1.32 | 4.42 |  |" in table
+
+    def test_paper_table_is_generated(self, rows):
+        """The body of @tbl-joint-sweep in Internet Appendix E is the output
+        of `format_joint_sweep_table`."""
+        table = format_joint_sweep_table(rows)
+        appendix = (PAPER_DIR / "_appendix.qmd").read_text()
+        assert table in appendix
 
     def test_quantiles(self, summary):
         """5%, 50% and 95% quantiles quoted in tbl-joint-sweep."""
@@ -400,14 +501,14 @@ class TestJointSweep:
             "waiting_margin": (0.945, 1.106, 1.291),
             "pre_loss_low_levels": (0.221, 0.328, 0.434),
             "pre_loss_high_levels": (0.00686, 0.01417, 0.02384),
-            "pre_loss_high_log_far": (0.070, 0.142, 0.224),
-            "unr_loss_low_levels": (0.273, 0.413, 0.538),
+            "pre_loss_high_log_far": (0.070, 0.142, 0.225),
+            "unr_loss_low_levels": (0.273, 0.414, 0.538),
             "pre_ratio_levels": (14.4, 23.3, 36.8),
-            "pre_ratio_log_far": (1.74, 2.36, 3.34),
-            "pre_ratio_log_near": (1.07, 3.04, 7.55),
-            "pre_ratio_horizon": (0.33, 0.73, 1.69),
+            "pre_ratio_log_far": (1.74, 2.35, 3.34),
+            "pre_ratio_log_near": (1.07, 3.02, 7.50),
+            "pre_ratio_horizon": (0.329, 0.725, 1.689),
             "pure_power_trigger_pct": (-60.0, -50.2, -37.8),
-            "pure_power_capacity_pct": (-67.4, -55.3, -42.7),
+            "pure_power_capacity_pct": (-67.5, -55.4, -42.9),
         }
         for name, values in expected.items():
             table = summary.quantiles[name]
@@ -416,30 +517,37 @@ class TestJointSweep:
 
     def test_ranges(self, summary):
         assert summary.range("pre_ratio_levels") == pytest.approx((9.2, 54.1), abs=0.05)
+        # The lower end 1.13 and the maxima 17.81 and 7.83 of the cache
+        # before #223 came from draws with K_H* clamped at e^-15.
         assert summary.range("pre_ratio_log_far") == pytest.approx(
-            (1.13, 4.42), abs=0.01
+            (1.32, 4.42), abs=0.01
         )
         assert summary.range("pre_ratio_log_near") == pytest.approx(
-            (0.50, 17.81), abs=0.01
+            (0.50, 14.90), abs=0.01
         )
         assert summary.range("pre_ratio_horizon") == pytest.approx(
-            (0.21, 7.83), abs=0.01
+            (0.21, 5.02), abs=0.01
         )
 
     def test_capacity_levels_span_many_orders_of_magnitude(self, summary):
-        """The near-degeneracy of comment C16 in the model of record."""
+        """The near-degeneracy of comment C16 in the model of record: K*
+        spans 24.5 orders of magnitude across the solved draws and six
+        between the 5% and 95% quantiles. Before #223 the span was 12.9,
+        set by the bounds e^-15 on K_H* and e^15 on the capacity grid."""
         table = summary.quantiles["K_star"]
-        assert table["q95"] / table["q5"] > 1e5
-        assert table["q100"] / table["q0"] > 1e12
+        assert np.log10(table["q95"] / table["q5"]) == pytest.approx(6.04, abs=0.01)
+        assert np.log10(table["q100"] / table["q0"]) == pytest.approx(24.52, abs=0.01)
+        assert np.log10(table["q0"]) == pytest.approx(-12.54, abs=0.01)
+        assert np.log10(table["q100"]) == pytest.approx(11.98, abs=0.01)
 
     def test_reversals_line_up_with_the_arrival_rate(self, rows):
         """Where the rankings of the dilemma reverse (Internet Appendix E)."""
         solved = [row for row in rows if row["admissible"]]
         low = [row for row in solved if row["lam"] < 0.10]
         high = [row for row in solved if row["lam"] >= 0.10]
-        assert (len(low), len(high)) == (961, 949)
-        assert sum(not row["sign_pre_horizon"] for row in low) == 499
-        assert sum(not row["sign_pre_horizon"] for row in high) == 38
+        assert (len(low), len(high)) == (964, 953)
+        assert sum(not row["sign_pre_horizon"] for row in low) == 500
+        assert sum(not row["sign_pre_horizon"] for row in high) == 34
         assert sum(not row["sign_pre_log_near"] for row in low) == 1
         assert sum(not row["sign_pre_log_near"] for row in high) == 80
         invests = [row for row in solved if row["invests_before_switch"]]
@@ -624,15 +732,16 @@ class TestDuopolySubsample:
         return summarize_sweep(joint_rows)
 
     def test_one_at_a_time_counts(self, one_at_a_time):
-        """Twelve solved single-firm draws; alpha = 0.5 is outside the
-        game, at mu_H = 0.075 no firm invests before the switch, ten have a
-        first investment and every statement holds in them."""
+        """Thirteen solved single-firm draws; alpha = 0.5 is outside the
+        game, at mu_H = 0.075 and at gamma = 1.125 (solved since #223) no
+        firm invests before the switch, ten have a first investment and
+        every statement holds in them."""
         summary = one_at_a_time
-        assert summary.n_duopoly == 11
+        assert summary.n_duopoly == 12
         assert summary.n_duopoly_failed == 0
-        assert summary.n_duopoly_no_entry == 1
-        assert summary.n_waiting_equilibrium == 1
-        assert summary.n_no_rent_equalization == 1
+        assert summary.n_duopoly_no_entry == 2
+        assert summary.n_waiting_equilibrium == 2
+        assert summary.n_no_rent_equalization == 2
         assert summary.n_first_investment == 10
         assert all(
             count == summary.n_first_investment
@@ -652,6 +761,18 @@ class TestDuopolySubsample:
         assert record["first_investment"] == 0.0
         assert record["X_L"] == inf
         assert record["entry_max_lead_over_wait"] == pytest.approx(0.983, abs=1e-3)
+        assert record["waiting_equilibrium"] == 1.0
+
+    def test_no_entry_at_the_lowest_cost_convexity(self, duopoly):
+        """gamma = 1.125, a single-firm draw solved since #223: following
+        beats leading by at least 21% and leading is worth at most 0.79 of
+        mutual waiting on both scans, so no firm invests before the switch."""
+        record = duopoly["oat:gamma-"]["record"]
+        assert record["exists"] == 0.0
+        assert record["max_gap_over_follower"] == pytest.approx(-0.214, abs=1e-3)
+        assert record["max_lead_over_wait"] == pytest.approx(0.787, abs=1e-3)
+        assert record["entry_max_lead_over_wait"] == pytest.approx(0.790, abs=1e-3)
+        assert record["first_investment"] == 0.0
         assert record["waiting_equilibrium"] == 1.0
 
     def test_one_at_a_time_ranges(self, one_at_a_time):
