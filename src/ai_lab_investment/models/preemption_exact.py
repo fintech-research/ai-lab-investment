@@ -1184,7 +1184,10 @@ class ExactPreemptionGame:
         ``scan_peak*`` keys describe the scan point that maximizes [L*(X) -
         W(X)] X^{-beta_L^+} (the demand, inf when leading never beats mutual
         waiting on the scan; whether it is interior to the scan; the
-        leader's policy there; L* / W and F / L* there).
+        leader's policy there; L* / W and F / L* there). ``scan_end`` is the
+        realized upper end of the scan in units of X_H*: below x_range[1]
+        where `_scan_reoptimized` stopped at a demand level at which no
+        leader policy keeps the follower out.
         """
         grid = np.geomspace(x_range[0] * self.X_ref, x_range[1] * self.X_ref, n_scan)
         wait = self.mutual_waiting_claim("reoptimized")
@@ -1198,6 +1201,7 @@ class ExactPreemptionGame:
             "K_L": nan,
             "phi_L": nan,
             "n_sign_changes": float(len(changes)),
+            "scan_end": float(grid[-1] / self.X_ref),
             "max_gap_over_follower": float(np.max(gaps / (leads - gaps))),
             "max_lead_over_wait": float(np.max(leads / wait(grid))),
             "lead_over_wait_at_X_P": nan,

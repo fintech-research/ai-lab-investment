@@ -14,9 +14,11 @@ At each draw the single-firm objects of the model of record are re-solved
 (`single_firm_objects`): the allocation phi* and the thresholds phi_underbar
 and phi_tilde, the post-switch policy, the precommitted-scale (X*, K*),
 whether the firm that chooses its scale at the switch invests before it (the
-waiting margin), and Dario's dilemma in both single-firm versions at the
-matched pairs of issue #180 (equal errors in lambda, in log lambda and in
-expected years to the switch), with the draw's own arrival rate as the truth.
+waiting margin, which decides it by Lemma 1: the firm waits for the switch
+from every demand level if and only if the margin is at least one), and
+Dario's dilemma in both single-firm versions at the matched pairs of issue
+#180 (equal errors in lambda, in log lambda and in expected years to the
+switch), with the draw's own arrival rate as the truth.
 
 The duopoly objects are those of the entry game in the exact primitives at
 zero leverage (`duopoly_objects`): the first investment X_L against the
@@ -400,6 +402,9 @@ def single_firm_signs(objects: dict[str, float]) -> dict[str, bool]:
     o = objects
     return {
         "sign_faith": 0.0 < o["phi_underbar"] < o["phi_tilde"] < o["phi_star"],
+        # The classification is the waiting-margin criterion of Lemma 1
+        # (`CapabilityStockModel.regime`), an if-and-only-if result, not a
+        # per-draw solve of the stopping problem.
         "sign_monopolist_waits": o["invests_before_switch"] == 0.0,
         "sign_pre_levels": o["pre_loss_low_levels"] > o["pre_loss_high_levels"],
         "sign_pre_log_far": o["pre_loss_low_log_far"] > o["pre_loss_high_log_far"],
@@ -585,6 +590,9 @@ def _attach_duopoly(row: dict[str, Any], cell: dict[str, Any] | None) -> None:
         row["duopoly_failure"] = cell["failure"]
         return
     record = cell["record"]
+    # Realized upper end of the X_P scan, in units of X_H*; nan for cells
+    # cached before the record carried it (issue #222).
+    row["duopoly_scan_end"] = float(record.get("scan_end", float("nan")))
     if "scan_peak" in record:
         row.update({
             "scan_max_gap_over_follower": float(record["max_gap_over_follower"]),

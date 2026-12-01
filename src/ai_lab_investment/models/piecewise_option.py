@@ -217,7 +217,9 @@ class PiecewiseOptionModel:
 
         Returns:
             The solution, or None when no finite trigger exists (the firm
-            never exercises before the regime switch).
+            never exercises before the regime switch). A None that comes
+            from a failed bracket search rather than from that case is
+            logged as a warning (see `_solve_two_region`).
         """
         one = self._solve_one_region(K, phi)
         if one is not None:
@@ -253,6 +255,23 @@ class PiecewiseOptionModel:
         lo = self.X_H * (1.0 + _BRACKET_EPS)
         hi = self.X_H * 1e5
         if residual(lo) * residual(hi) > 0:
+            # Two cases return None. If the exercise payoff grows no faster
+            # in X than the value of waiting (a_L <= g, the slope of the
+            # particular solution), the firm does not exercise at high
+            # demand and None means no finite trigger. Otherwise exercise
+            # beats waiting at high enough demand, so a missing bracket is a
+            # search failure (a root above the bracket, or an even number of
+            # sign changes in it), which is logged rather than silently
+            # reported as never investing.
+            if a_L > self.g:
+                logging.warning(
+                    "Two-region free boundary not bracketed on [X_H*, 1e5 X_H*] "
+                    "at K = %.6g, phi = %.6g (lam = %.6g) although the exercise "
+                    "payoff outgrows the value of waiting; returning None",
+                    K,
+                    phi,
+                    self.params.lam,
+                )
             return None
         X_star = float(optimize.brentq(residual, lo, hi, xtol=1e-18, rtol=8.9e-16))
         A_1, D_1, D_2 = self._upper_coeffs(X_star, a_L, b_L)
@@ -476,6 +495,21 @@ class PiecewiseOptionModel:
         polished = self.solve(K, phi)
         if polished is not None and abs(polished.X_star / X_star - 1.0) < 1e-4:
             return polished
+        # Fall back to the static trigger of the envelope optimum, unpolished.
+        if polished is None:
+            reason = "the fixed-capacity problem has no root in its bracket"
+        else:
+            reason = (
+                f"the fixed-capacity root {polished.X_star:.6g} differs from the "
+                f"envelope trigger by {abs(polished.X_star / X_star - 1.0):.2e}"
+            )
+        logging.warning(
+            "Precommitted trigger not polished at lam = %.6g (%s); returning "
+            "the unpolished static trigger %.6g",
+            self.params.lam,
+            reason,
+            X_star,
+        )
         a_L, b_L = self.exercise_payoff_coeffs(K, phi)
         if X_star < self.X_H:
             p_pos, h = self.beta_L_pos, self.beta_H
@@ -964,6 +998,34 @@ def belief_comparative_statics(
     return out
 
 
+def waiting_margin_cutoff(
+    params: ModelParameters | None = None,
+    lam_range: tuple[float, float] = (0.005, 0.50),
+) -> float:
+    """Arrival rate at which the waiting margin crosses one (Lemma 1).
+
+    The firm that chooses its scale at the switch has a finite pre-switch
+    trigger for lambda below the cutoff and waits for the switch at or above
+    it; its trigger rises without bound as lambda approaches the cutoff from
+    below. The margin is the closed-form high-demand ratio of
+    `capability_stock.CapabilityStockModel.waiting_margin`, so the cutoff is
+    one scalar root. Returns nan if the margin does not cross one on
+    ``lam_range``.
+    """
+    if params is None:
+        params = ModelParameters()
+    from .capability_stock import CapabilityStockModel
+
+    def margin(lam: float) -> float:
+        model = CapabilityStockModel(params.with_param(lam=lam))
+        return model.waiting_margin - 1.0
+
+    lo, hi = lam_range
+    if margin(lo) < 0.0 < margin(hi):
+        return float(optimize.brentq(margin, lo, hi, xtol=1e-10))
+    return float("nan")
+
+
 def belief_trigger_ranges(
     params: ModelParameters | None = None,
     lam_range: tuple[float, float] = (0.005, 0.50),
@@ -984,16 +1046,8 @@ def belief_trigger_ranges(
     """
     if params is None:
         params = ModelParameters()
-    from .capability_stock import CapabilityStockModel
-
-    def margin(lam: float) -> float:
-        model = CapabilityStockModel(params.with_param(lam=lam))
-        return model.waiting_margin - 1.0
-
     lo, hi = lam_range
-    lam_bar = float("nan")
-    if margin(lo) < 0.0 < margin(hi):
-        lam_bar = float(optimize.brentq(margin, lo, hi, xtol=1e-10))
+    lam_bar = waiting_margin_cutoff(params, lam_range)
 
     def precommitted(lam: float) -> PiecewiseSolution:
         return PiecewiseOptionModel(params.with_param(lam=lam)).precommitted_optimum()

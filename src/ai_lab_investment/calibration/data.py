@@ -59,7 +59,7 @@ class CalibrationData:
     sigma: float = 0.25  # Demand volatility (common across regimes)
 
     # Technology parameters
-    alpha: float = 0.40  # Revenue elasticity (calibrated from scaling laws)
+    alpha: float = 0.40  # Revenue elasticity (chosen; see the scaling_laws note)
     gamma: float = 1.5  # Cost convexity
     c: float = 1.0  # Cost scale (normalized)
     delta: float = 0.03  # Operating cost rate
@@ -217,8 +217,10 @@ def get_baseline_calibration() -> CalibrationData:
         ),
         "scaling_laws": (
             "Kaplan et al. (2020), Hoffmann et al. (2022). "
-            "Revenue elasticity alpha=0.40 calibrated from "
-            "compute-to-loss power law exponents."
+            "Their compute-to-loss power laws motivate a concave revenue "
+            "technology but do not measure the revenue elasticity (a loss "
+            "exponent is not a revenue elasticity): alpha=0.40 is a chosen "
+            "value inside the (A2) window."
         ),
         "training_fraction": (
             "Amodei ~50/50 (Dwarkesh, Feb 2026). Epoch AI: OpenAI "
