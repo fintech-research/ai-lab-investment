@@ -160,6 +160,9 @@ from .piecewise_option import PiecewiseOptionModel, _negative_root
 
 #: Log-capacity range searched for the scalar roots.
 _LOG_K_RANGE = (-70.0, 25.0)
+#: Largest log capacity to which the search for an interior trigger is
+#: extended (in steps of the width of `_LOG_K_RANGE`) when none lies in it.
+_LOG_K_MAX = 200.0
 #: e-folds beyond which a power-law integrand tail is dropped.
 _TAIL = 40.0
 
@@ -633,6 +636,14 @@ class CapabilityStockModel:
             # 1 / (1 - alpha), next to the upper bound of (A2). At every
             # demand level of interest the firm is in its investment region.
             return StockPolicy("immediate", 0.0, float("nan"), self.phi_star, True)
+        # An interior regime has a waiting margin below one, so the residual
+        # turns non-negative at a high enough scale; next to the margin's
+        # cutoff that scale can lie above the range first searched (issue
+        # #223), and the search is extended upward.
+        lo, hi = _LOG_K_RANGE
+        while root is None and hi < _LOG_K_MAX:
+            lo, hi = hi, min(hi + _LOG_K_RANGE[1] - _LOG_K_RANGE[0], _LOG_K_MAX)
+            root, _ = _first_upcrossing(self._trigger_gap, lo, hi)
         if root is None:
             msg = "Interior trigger lies outside the capacity range searched."
             raise RuntimeError(msg)

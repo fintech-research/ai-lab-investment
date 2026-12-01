@@ -575,3 +575,29 @@ class TestValidation:
         assert model.late_entry_value(x)[0] == pytest.approx(
             0.8 * PiecewiseOptionModel(params).regime_H_option_value(x), rel=1e-6
         )
+
+    def test_trigger_search_extends_above_the_first_range(self):
+        """Scale chosen at the switch, joint draw 1648 at the belief
+        lambda/1.8: the waiting margin is just below one, so the trigger
+        exists, at a capacity above e^25, the end of the range first
+        searched (the solver failure of the joint sweep before #223)."""
+        params = ModelParameters(
+            r=0.12933464,
+            mu_L=0.0107748959,
+            mu_H=0.0704133308,
+            sigma=0.240690829,
+            lam=0.0878435768 / 1.8,
+            alpha=0.410549307,
+            gamma=1.27093297,
+            delta=0.0346823796,
+            c=0.891835807,
+        )
+        model = CapabilityStockModel(params)
+        assert model.regime() == "interior"
+        assert 0.99 < model.waiting_margin < 1.0
+        policy = model.policy
+        assert policy.status == "interior"
+        assert np.log(policy.K_star) > 25.0
+        assert model._trigger_gap(float(np.log(policy.K_star))) == pytest.approx(
+            0.0, abs=1e-12
+        )
