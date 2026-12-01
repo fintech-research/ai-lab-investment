@@ -990,14 +990,15 @@ times the coupon claim at the model's policies
 
 \(A_{\text{eff},i}\) includes the H-regime continuation value through
 the \(\lambda\) term. This is the route by which the allocation feeds
-back into solvency. Because \(A_{\text{eff},i}\) is single-peaked in
-\(\phi_i\) and the boundary is inversely proportional to it, \(X_D\) is
-U-shaped in the training fraction, falling up to the maximizer of
-\(A_{\text{eff},i}\) (\(\phi^*\) for the single firm) and rising beyond
-it. I call the default-boundary implication of optimism
-\emph{faith-based survival}: a higher \(\lambda\) raises the weight on
-the H-regime continuation value and, when the firm trains enough for
-that term to matter, lowers the boundary.
+back into solvency. Because \(A_{\text{eff},i}\) is single-peaked (Lemma
+2 for the Tullock game with \(\alpha<1/2\)) in \(\phi_i\) and the
+boundary is inversely proportional to it, \(X_D\) is U-shaped in the
+training fraction, falling up to the maximizer of \(A_{\text{eff},i}\)
+(\(\phi^*\) for the single firm) and rising beyond it. I call the
+default-boundary implication of optimism \emph{faith-based survival}: a
+higher \(\lambda\) raises the weight on the H-regime continuation value
+and, when the firm trains enough for that term to matter, lowers the
+boundary.
 
 The thresholds below are thresholds on the effect of \emph{beliefs} at a
 given \(\phi_i\), not on the effect of \(\phi_i\) itself, which at a
@@ -1040,7 +1041,8 @@ depends on \(\lambda\). Finally, \(\underline{\phi}\) is increasing in
 \(\alpha\), decreasing in \(\mu_H - \mu_L\), and increasing in \(r\).}
 
 \emph{(iii) For a given capacity \(K\) and training fraction \(\phi_i\)
-below the interior maximizer of \(A_{\text{eff},i}(\cdot)\), there
+below the unique interior maximizer (Lemma 2 for the installed duopoly
+in the game's elasticity range) of \(A_{\text{eff},i}(\cdot)\), there
 exists a leverage-training substitution along the iso-\(X_D\) locus: a
 firm can maintain the same default boundary \(X_D\) while increasing
 leverage by simultaneously increasing the training fraction. This is a
@@ -1221,13 +1223,14 @@ baseline the follower builds far more than the single firm and enters
 later. With the option to stop, \(K_F\) and \(X_F^*\) are computed
 numerically and differ from these by less than \(0.2\%\) at baseline.}
 
-\emph{(ii) (Analytical critical point; equilibrium allocation numerical)
-For a firm that enters before the switch against an installed rival with
-the same training fraction \(\phi\), the contest shares coincide across
-the two regimes and the allocation first-order condition is that of the
-single firm, whatever the two capacities: a common allocation is a
-critical point of its allocation problem if and only if it is \(\phi^*\)
-of Proposition 1. In equilibrium the leader is not at \(\phi^*\). It
+\emph{(ii) (Analytical static best response; equilibrium allocation
+numerical) For a firm that enters before the switch against an installed
+rival with the same training fraction \(\phi\), the contest shares
+coincide across the two regimes and the allocation first-order condition
+is that of the single firm, whatever the two capacities: for
+\(0<\alpha\leq1/2\) the installed firm's static best response is unique
+(Lemma 2), and the only common best response is \(\phi^*\) of
+Proposition 1. In equilibrium the leader is not at \(\phi^*\). It
 chooses \(\phi_L < \phi^*\), \(3.1\%\) below it at baseline and \(14\%\)
 below at \(\lambda = 0.03\), the gap closing as \(\lambda\) rises
 (\(0.2\%\) at \(\lambda = 0.50\)), because its post-switch training
@@ -2243,14 +2246,17 @@ in capacity with smooth pasting of Equation~\ref{eq-premium} and with
 Equation~\ref{eq-scale-foc}. For immediate exercise in part (ii), Lean
 also checks the static exercise elasticity, its strict decrease,
 endpoint limits and unique crossing at \(K_H^*\), and the sign of
-\(Q_H\) below its positive root. For Proposition 2, it covers the
-equivalence of smooth pasting on Equation~\ref{eq-equity} with the
-closed-form boundary Equation~\ref{eq-default-boundary}, the shutdown
-boundary at a zero coupon and the continuity of the boundary in
-leverage, the monotonicity of the boundary in leverage and rival
-capacity, the quotient-rule derivative
-\(\partial A_{\text{eff}}/\partial \lambda\), the faith-based survival
-condition, the threshold Equation~\ref{eq-phi-underbar} and its
+\(Q_H\) below its positive root. For Lemma 2, Lean checks strict
+concavity of one-use revenue with a positive rival, strict concavity
+after allocation across the two uses including zero rival quantities,
+and existence and uniqueness of a maximizer for a continuous objective.
+For Proposition 2, it covers the equivalence of smooth pasting on
+Equation~\ref{eq-equity} with the closed-form boundary
+Equation~\ref{eq-default-boundary}, the shutdown boundary at a zero
+coupon and the continuity of the boundary in leverage, the monotonicity
+of the boundary in leverage and rival capacity, the quotient-rule
+derivative \(\partial A_{\text{eff}}/\partial \lambda\), the faith-based
+survival condition, the threshold Equation~\ref{eq-phi-underbar} and its
 comparative statics in \(\alpha\), \(r\) and \(\mu_H - \mu_L\), and, for
 \(\tilde{\phi}\), the monotonicity of the markup channel in \(\lambda\)
 and the net-condition rearrangement. Lean also checks the
@@ -2315,17 +2321,16 @@ baseline root isolation, and the magnitudes of \(m\) and
 every spread, default probability and recovery level are not formalized.
 In Proposition 3, the existence of a root of
 Equation~\ref{eq-follower-foc} and the follower's problem with the
-option to stop, that the critical point of part (ii) is a maximum, and
-the entry equilibrium of parts (iii) to (v) and Remark 4 are not
-formalized; neither is Corollary 1 for the claims that carry the option
-to stop. Results that are numerical in nature, Numerical Finding 1, the
-error of the pure-power approximation, and the coupled-ODE,
-piecewise-stopping and entry-game computations of Internet Appendix B,
-are likewise not formalized. The Lean proof package accompanies the
-submission; the code reproducing the numerical results (Python source,
-locked environment, and the commands behind each exhibit) is in the
-replication package and will be archived with the paper upon
-publication.
+option to stop, the endpoint marginal limits of Lemma 2, and the entry
+equilibrium of parts (iii) to (v) and Remark 4 are not formalized;
+neither is Corollary 1 for the claims that carry the option to stop.
+Results that are numerical in nature, Numerical Finding 1, the error of
+the pure-power approximation, and the coupled-ODE, piecewise-stopping
+and entry-game computations of Internet Appendix B, are likewise not
+formalized. The Lean proof package accompanies the submission; the code
+reproducing the numerical results (Python source, locked environment,
+and the commands behind each exhibit) is in the replication package and
+will be archived with the paper upon publication.
 
 \subsubsection*{Proof of Proposition 1}\label{proof-of-proposition-1}
 \addcontentsline{toc}{subsubsection}{Proof of Proposition 1}
@@ -2984,43 +2989,61 @@ numerator is independent of \(\lambda\), so its derivative has the sign
 of \(1-Lz\). It rises up to \(\lambda=H(H/L)^{(1-\alpha)/\alpha}\) and
 falls thereafter.
 
+\textbf{Lemma 2 (Static allocation against an installed rival).} Fix
+\(K_i>0\), \(K_j\geq0\), \(\phi_j\in[0,1]\) and an exogenous
+\(\lambda>0\). Under the Tullock contest, if \(0<\alpha\leq1/2\), the
+effective revenue coefficient is strictly concave on \([0,1]\) in
+\(\phi_i\) and has a unique maximizer. The maximizer is interior for
+\(\alpha<1/2\) and equals \(\phi^*\) for a single firm or against a
+rival at \(\phi^*\).
+
+\emph{Proof.} Let \(f_v(u)=u^{2\alpha}/(u^\alpha+v^\alpha)\) for rival
+quantity \(v>0\). For \(u>0\), write \(s=u^\alpha/(u^\alpha+v^\alpha)\).
+The elasticity is \(e=uf'_v/f_v=\alpha(2-s)\) and
+\(de/d\log u=-\alpha^2s(1-s)<0\). Since \(0<e<1\) even at
+\(\alpha=1/2\), \(u^2f''_v/f_v=e(e-1)+de/d\log u<0\). Continuity extends
+strict concavity to the endpoint \(u=0\). When \(v=0\),
+\(f_0(u)=u^\alpha\) is strictly concave as well. In
+Equation~\ref{eq-a-eff-duopoly} the two functions have arguments
+\(K_i(1-\phi_i)\) and \(K_i\phi_i\), rival quantities \(K_j(1-\phi_j)\)
+and \(K_j\phi_j\), and positive weights \(w_L=1/(r-\mu_L+\lambda)\) and
+\(w_H=\lambda A_H w_L\), respectively. Their sum after weighting is
+continuous and strictly concave, so it attains a unique maximum. For
+\(v>0\), \(f'_v(u)\sim 2\alpha u^{2\alpha-1}/v^\alpha\) as
+\(u\downarrow0\). For \(\alpha<1/2\) this marginal gain diverges, as it
+does with \(v=0\), ruling out both endpoints. At \(\alpha=1/2\) the
+marginal at zero is finite for \(v>0\), so the one-sided allocation
+derivatives determine whether an endpoint maximizes. At a common
+interior split the marginal in each use is its standalone marginal times
+the same factor \(s(2-s)\), leaving the single-firm first-order
+condition at \(\phi^*\). The exact entry game imposes \(\alpha<1/2\),
+including the baseline \(\alpha=0.40\). Assumption (A2) alone allows
+\(\alpha\) up to about \(0.534\) with the other inputs at baseline.
+Above \(1/2\) the normalized curvature tends to \(2\alpha(2\alpha-1)>0\)
+as \(u\downarrow0\) with \(v>0\).
+
 \emph{(iii) Leverage-training substitution.} Write the default boundary
 as \(X_D = \Psi(\ell) / A_{\text{eff},i}(\phi_i)\), where
 \(\Psi(\ell) = [\beta_L^- / (\beta_L^- - 1)] \cdot (r_c \ell I(K) / r + \delta K/r)\)
 is strictly increasing in leverage (note: \(\Psi\) absorbs the markup
 factor \(M\), unlike the cost term \(N\) in the
-\(\lambda\)-decomposition above). In the monopoly and common-allocation
-cases the contest shares are constant in \(\phi_i\), so
-\(A_{\text{eff},i}(\phi_i)\) is the single-firm coefficient of
-Proposition 1 (Step 5) up to a positive factor: strictly concave in
-\(\phi_i\) with the interior maximizer \(\phi^*\), increasing on
-\((0, \phi^*)\) and decreasing on \((\phi^*, 1)\). Against a rival at a
-different allocation the shares \(s_i^L\) and \(s_i^H\) themselves
-depend on \(\phi_i\), and Step 5 does not apply: the coefficient remains
-single-peaked numerically, but its maximizer moves with the rival's
-allocation (at equal baseline capacities under the Tullock contest, from
-about \(0.84\) when \(\phi_j = 0.10\) to \(0.60\) when
-\(\phi_j = 0.95\); under the arithmetic-mean industry-revenue benchmark
-of Internet Appendix E it is \(\phi^*\) for every \(\phi_j\)). Part
-(iii) is therefore stated relative to the maximizer of
-\(A_{\text{eff},i}(\cdot)\) given \((K_j, \phi_j)\), which is \(\phi^*\)
-in the symmetric and monopoly cases. For \(\phi_i < \phi^*\), a firm can
-maintain a given default boundary \(X_D\) while increasing leverage
-\(\ell\) (raising the numerator) by simultaneously increasing training
-allocation \(\phi_i\) (raising \(A_{\text{eff},i}\) in the denominator).
-For \(\phi_i > \phi^*\), the relationship reverses: further increases in
-\(\phi_i\) would \emph{lower} \(A_{\text{eff},i}\) and \emph{raise} the
-default boundary, so no such substitution is available. The substitution
-applies below the maximizer (baseline \(\phi^* \approx 0.70\) in the
-symmetric case). This is a \emph{mechanical} relationship describing the
-iso-\(X_D\) locus, not a statement about optimality: higher \(\phi\)
-sacrifices L-regime revenue, and the net effect on equity value is
-ambiguous. Nor does it say that the optimal allocation is independent of
-leverage in every problem: the single firm's \(\phi^*\) does not involve
-\(\ell\), while in the entry equilibrium at baseline the leader's
-training fraction is \(0.6791\) at \(\ell = 0\) and lies between
-\(0.6786\) and \(0.6808\) at \(\ell = 0.20\), \(0.40\) and \(0.65\)
-under the two debt conventions.
+\(\lambda\)-decomposition above). By Lemma 2 the coefficient peaks at a
+unique allocation given the rival's policy. At equal baseline capacities
+the maximizer is \(0.84\), \(0.70\) and \(0.60\) against rivals at
+\(0.10\), \(\phi^*\) and \(0.95\), respectively. In the arithmetic-mean
+benchmark of Internet Appendix E, an installed rival active in both uses
+halves each standalone revenue, so the maximizer remains \(\phi^*\) at
+every interior rival split. Below the maximizer an increase in training
+raises the denominator and can offset an increase in leverage. Above it
+further training raises the default boundary. This is a
+\emph{mechanical} relationship describing the iso-\(X_D\) locus, not a
+statement about optimality: higher \(\phi\) sacrifices L-regime revenue,
+and the net effect on equity value is ambiguous. Nor does it say that
+the optimal allocation is independent of leverage in every problem: the
+single firm's \(\phi^*\) does not involve \(\ell\), while in the entry
+equilibrium at baseline the leader's training fraction is \(0.6791\) at
+\(\ell = 0\) and lies between \(0.6786\) and \(0.6808\) at
+\(\ell = 0.20\), \(0.40\) and \(0.65\) under the two debt conventions.
 
 \emph{(iv) Default boundary increasing in rival capacity.} Both contest
 shares
@@ -3215,7 +3238,7 @@ comparison with the single firm in the statement (a larger and later
 entrant) is a property of the solved policies at the baseline
 calibration.
 
-\emph{Part (ii): allocation (analytical critical point; equilibrium
+\emph{Part (ii): allocation (analytical static allocation; equilibrium
 allocation numerical).} Consider a firm that enters before the switch
 against an installed rival. Once both firms are installed no decision
 remains, so its installed value is \(A_{\text{eff},i}X - \delta K_i/r\)
@@ -3239,8 +3262,9 @@ Proposition 1, Step 5, whose unique zero is \(\phi^*\). Hence, for any
 capacity pair, a common allocation \(\phi\) is a critical point of the
 entrant's allocation problem if and only if \(\phi = \phi^*\): against a
 rival at \(\phi^*\) the entrant's allocation condition is the single
-firm's. That the critical point is a maximum, and the allocation against
-a rival away from \(\phi^*\), are not characterized analytically.
+firm's. Lemma 2 makes this critical point the unique global maximum
+against that rival and gives a unique static best response to every
+other rival allocation.
 
 In the equilibrium the premise of this statement does not hold, for two
 reasons that the solved game makes visible. The follower enters after
@@ -3917,9 +3941,7 @@ result.
 following labels. ``Closed-form'' indicates an explicit expression;
 ``implicit function'' indicates an analytically characterized equation
 solved numerically; ``analytical (mechanical)'' indicates a sign that
-follows directly from an explicit derivative; ``analytical critical
-point'' indicates an exactly characterized first-order condition whose
-global optimality is checked computationally; ``computational''
+follows directly from an explicit derivative; ``computational''
 indicates a property verified on a grid across the parameterizations
 tested; ``numerical'' indicates optimization-based computation with no
 closed-form expression; and ``not established'' marks what the paper
@@ -3978,8 +4000,10 @@ Proposition 2(ii) & Faith-based survival; closed-form thresholds
 (both channels); two baseline crossings at \(\phi^*\) & Closed-form
 thresholds; rational root isolation at baseline & Assumption 1;
 symmetric shares \\
-Proposition 2(iii)--(iv) & Leverage-training substitution; rival
-capacity effect & Analytical (mechanical) & Assumption 1 \\
+Proposition 2(iii)--(iv) & Leverage-training substitution below the
+unique static maximizer; rival capacity effect & Strict concavity (Lemma
+2); mechanical boundary effects & Assumption 1; \(\alpha\leq1/2\) for
+duopoly concavity \\
 Corollary 1 & Installed going-concern value increasing and concave in
 \(\lambda\) if and only if \(\phi > \underline{\phi}\); news asymmetry &
 Closed-form & Assumption 1; single installed firm, any
@@ -3991,9 +4015,9 @@ at its policy (Internet Appendix A) \\
 Proposition 3(i) & Follower's post-switch capacity and trigger & Scalar
 condition with a unique root & Assumption 1; claim without the option to
 stop \\
-Proposition 3(ii) & \(\phi^*\) is the only common allocation that is a
-critical point for a pre-switch entrant & Analytical critical point
-(exact factorization) & Assumption 1; any capacities \\
+Proposition 3(ii) & Unique static best response; \(\phi^*\) against a
+rival at \(\phi^*\) & Strict concavity and common-split first-order
+condition & Fixed capacities, \(\lambda>0\), \(0<\alpha\leq1/2\) \\
 Proposition 3(ii) & Leader's \(\phi_L\) below \(\phi^*\) & Numerical &
 Baseline at ten arrival rates \\
 Proposition 3(iii) & First investment at \(X_L\): one firm leads, the

@@ -10,3 +10,4 @@ import AILabProofs.Credit
 import AILabProofs.Proposition1Phi
 import AILabProofs.Duopoly
 import AILabProofs.WaitingMargin
+import AILabProofs.StaticAllocation

@@ -72,9 +72,11 @@ The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `wa
 
 ### Proposition 3 (duopoly)
 
+Lemma 2 in Internet Appendix A uses `StaticAllocation.lean`. Theorems `tullock_strictConcave`, `staticAllocation_strictConcave` and `staticAllocation_max_unique` with `staticAllocation_existsUnique` prove strict concavity on the nonnegative quantity domain with positive rival quantity, strict concavity of the weighted allocation on the closed unit interval, and existence and uniqueness of the maximizer for a continuous objective. The combined theorem `installedAllocation_strictConcave` includes zero rival quantities via Mathlib’s real-power theorem.
+
 | File | Theorem | Paper result | Status |
 |:-----|:--------|:-------------|:-------|
-| `Duopoly.lean` | `contest_share_scale_invariant`, `share_role_invariant`, `hasDerivAt_tullock` | Prop 3(ii): at a common allocation the shares coincide across regimes and the contest derivative factors as `αu^{α-1}s(2-s)`, so a common allocation is a critical point iff it is `φ*` | current, restated (Prop 3(ii) is now a critical-point statement; the equilibrium `φ_L < φ*` is numerical) |
+| `Duopoly.lean` | `contest_share_scale_invariant`, `share_role_invariant`, `hasDerivAt_tullock` | Prop 3(ii): at a common allocation the shares coincide across regimes and the contest derivative factors as `αu^{α-1}s(2-s)`, so a common allocation is a critical point iff it is `φ*` | current, restated (this derivative supplies the common-split first-order condition of Lemma 2; the equilibrium `φ_L < φ*` is numerical) |
 | | `tullock_elasticity`, `followerFoc_iff`, `followerShare_strictMonoOn`, `costElasticity_strictMonoOn`, `followerFocD_strictAntiOn`, `followerFoc_unique` | Prop 3(i), eq-follower-foc: the follower's revenue elasticity is `α(2-s_F)`, the log-derivative of its option coefficient is strictly decreasing, so the condition has at most one root (also the nested game's follower condition, with the leverage-adjusted cost) | new |
 | | `follow_sub_lead`, `follower_condition_of_leader`, `lead_value_ge_payoff` | Proof of Prop 3(iii), eq-values-before-entry: `V_follow - V_lead = [F(X_L) - L*(X_L)](X/X_L)^β`; the follower's condition follows from the leader's when `F(X_L) ≥ L*(X_L)`; if `X_L` maximizes `h` then `V_lead ≥ L*` | new |
 | | `A_eff_follower_separable` | Internet Appendix B, nested game: separable follower coefficient at a common allocation | nested approximation |
@@ -94,7 +96,7 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 - Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the equity ODE, the leverage-training substitution of part (iii), the large-hazard asymptotics, the baseline root isolation, and the magnitude of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
 - The recovery rule eq-recovery beyond the identities at `φ*` (its caps, the bankruptcy cost, every recovery level), the fair coupon, and every credit spread and default probability.
 - Proposition 3(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the version with the option to stop.
-- Proposition 3(ii): that the critical point is a maximum, and the allocation against a rival away from `φ*`.
+- Lemma 2: the endpoint marginal limits and numerical static best responses. The equilibrium leader's allocation in Proposition 3(ii) is numerical.
 - Proposition 3(iii) to (v) and Remark 4: `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
 - Corollary 1 with the option to stop: unlevered value with the shutdown option, levered equity, and the duopoly leader, all numerical in the paper.
 - Numerical Finding 1 (Dario's dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the pure-power approximation's error, the calibration, and every robustness exercise.

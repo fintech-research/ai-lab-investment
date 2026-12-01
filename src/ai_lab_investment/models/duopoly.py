@@ -528,6 +528,40 @@ class DuopolyModel:
             return 0.5
         return num / denom
 
+    def static_allocation_best_response(
+        self, K_i: float, phi_j: float, K_j: float
+    ) -> float:
+        """Maximize the installed Tullock revenue coefficient at fixed capacities."""
+        p = self.params
+        if self.contest != "tullock" or p.xi != 0 or not 0 < p.alpha <= 0.5:
+            msg = "Requires Tullock, exogenous hazard and 0 < alpha <= 1/2"
+            raise ValueError(msg)
+        self._check_phi(phi_j)
+        if not (K_i > 0 and K_j >= 0 and np.isfinite(K_i) and np.isfinite(K_j)):
+            msg = "Require finite capacities with K_i > 0 and K_j >= 0"
+            raise ValueError(msg)
+        if p.lam == 0:
+            return 0.0
+
+        def marginal(u: float, v: float) -> float:
+            if u == 0:
+                if v == 0 or p.alpha < 0.5:
+                    return np.inf
+                return v**-0.5
+            share = u**p.alpha / (u**p.alpha + v**p.alpha)
+            return p.alpha * u ** (p.alpha - 1) * share * (2 - share)
+
+        def foc(phi: float) -> float:
+            training = marginal(K_i * phi, K_j * phi_j)
+            inference = marginal(K_i * (1 - phi), K_j * (1 - phi_j))
+            return p.lam * p.A_H * training - inference
+
+        if foc(0.0) <= 0:
+            return 0.0
+        if foc(1.0) >= 0:
+            return 1.0
+        return float(optimize.brentq(foc, 0.0, 1.0, xtol=1e-14))
+
     def _effective_revenue_coeff_fixed_pie(
         self,
         phi_i: float,

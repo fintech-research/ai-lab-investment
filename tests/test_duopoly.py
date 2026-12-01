@@ -1779,3 +1779,45 @@ class TestFairCoupon:
         )
         with pytest.raises(ValueError, match="non-negative"):
             m.debt_value(X, phi, K, 0.0, 0.0, coupon=-1.0)
+
+
+@pytest.mark.parametrize(
+    ("rival", "expected"), [(0.1, 0.8428242), (None, 0.7008557), (0.95, 0.6048944)]
+)
+def test_static_allocation_best_response(model, rival, expected):
+    from scipy.optimize import minimize_scalar
+
+    if rival is None:
+        rival = SingleFirmModel(model.params).closed_form_phi_star()
+    response = model.static_allocation_best_response(1, rival, 1)
+    optimum = minimize_scalar(
+        lambda x: -model._effective_revenue_coeff(x, 1, rival, 1),
+        method="bounded",
+        bounds=(0, 1),
+        options={"xatol": 1e-13},
+    )
+    assert response == pytest.approx(expected, abs=1e-7)
+    assert response == pytest.approx(optimum.x, abs=1e-7)
+
+
+@pytest.mark.parametrize("alpha", [0.4, 0.5])
+@pytest.mark.parametrize("rival", [0, 0.35, 1])
+def test_static_allocation_concavity(alpha, rival):
+    model = DuopolyModel(ModelParameters(alpha=alpha))
+    values = [
+        model._effective_revenue_coeff(x, 2, rival, 3) for x in np.linspace(0, 1, 101)
+    ]
+    assert np.all(np.diff(values, n=2) < 0)
+
+
+def test_static_allocation_above_half():
+    model = DuopolyModel(ModelParameters(alpha=0.52))
+    # Positive second difference near zero training with a positive rival.
+    values = [model._effective_revenue_coeff(x, 1, 0.5, 1) for x in [0, 1e-6, 2e-6]]
+    assert np.diff(values, n=2)[0] > 0
+
+
+@pytest.mark.parametrize(("lam", "expected"), [(0.001, 0.0), (10.0, 1.0)])
+def test_static_allocation_endpoint_at_half(lam, expected):
+    model = DuopolyModel(ModelParameters(alpha=0.5, lam=lam))
+    assert model.static_allocation_best_response(1, 0.5, 1) == expected
