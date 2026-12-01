@@ -3,6 +3,7 @@
 import csv
 import json
 from math import inf, isfinite
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -40,6 +41,8 @@ from ai_lab_investment.robustness import (
     summarize_sweep,
     write_sweep_csv,
 )
+
+PAPER_DIR = Path(__file__).resolve().parents[1] / "paper"
 
 
 @pytest.fixture
@@ -481,6 +484,13 @@ class TestJointSweep:
             "| $\\log_{10} K^*$ | $-4.8$ | $-1.1$ | 1.3 | $-12.5$ | 12.0 |  |" in table
         )
         assert "factor 5 | 1.74 | 2.35 | 3.34 | 1.32 | 4.42 |  |" in table
+
+    def test_paper_table_is_generated(self, rows):
+        """The body of @tbl-joint-sweep in Internet Appendix E is the output
+        of `format_joint_sweep_table`."""
+        table = format_joint_sweep_table(rows)
+        appendix = (PAPER_DIR / "_appendix.qmd").read_text()
+        assert table in appendix
 
     def test_quantiles(self, summary):
         """5%, 50% and 95% quantiles quoted in tbl-joint-sweep."""
