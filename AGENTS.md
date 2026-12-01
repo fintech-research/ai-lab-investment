@@ -10,7 +10,7 @@ All commands use `just` (task runner) and `uv` (Python package manager). `just h
 
 - `just check` — lint, format, typecheck (pre-commit + ty)
 - `just test` — pytest with coverage (deselects tests marked `slow`); `just test-slow` runs those too (they re-solve equilibria of the exact preemption game, minutes each)
-- `just dilemma-grid` — recompute the cached duopoly Dario's dilemma (`models/duopoly_dilemma.json`, about ten minutes on 8 workers)
+- `just dilemma-grid` — recompute the cached duopoly Dario's dilemma (`models/duopoly_dilemma.json`, about fifteen minutes on 8 workers)
 - `just duopoly-grid` — recompute the cached duopoly equilibria behind the paper, reusing the cached rent-equalization triggers (about an hour on 8 workers); `just duopoly-grid-fresh` re-solves those too (several hours)
 - `just run-pipeline` — full analysis pipeline (`uv run python -m ai_lab_investment`)
 - `just run-sweep` — robustness sweeps of Internet Appendix D and E at the model of record: ±25% one at a time and the joint Sobol sweep (a few minutes; duopoly objects read from the cache). `just sweep-joint-grid` rewrites the cached joint single-firm sweep (`models/robustness_joint.csv`), `just sweep-duopoly-grid [retry|fresh]` solves the duopoly cells missing from `models/robustness_duopoly.json` (resumable; about two hours on 8 workers from scratch)

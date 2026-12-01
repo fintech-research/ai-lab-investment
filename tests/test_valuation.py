@@ -927,7 +927,7 @@ class TestDuopolyDilemma:
     @pytest.mark.parametrize(
         ("belief", "loss"),
         [
-            (0.02, 47.81),
+            (0.02, 47.55),
             (0.03, 24.81),
             (0.05, 11.68),
             (0.10 / 1.8, 9.62),
@@ -969,13 +969,13 @@ class TestDuopolyDilemma:
             100 * exact_va.dario_dilemma_duopoly(0.10, b, "follower")["value_loss_pct"]
             for b in (0.02, 9.0 / 130.0, 0.40, 0.50)
         ]
-        assert losses == pytest.approx([49.62, 7.41, 27.56, 34.11], abs=0.03)
+        assert losses == pytest.approx([49.37, 7.41, 27.56, 34.11], abs=0.03)
 
     @pytest.mark.parametrize(
         ("metric", "ratio"),
         [
-            ("additive", 27.3),
-            ("proportional_low", 1.51),
+            ("additive", 27.1),
+            ("proportional_low", 1.50),
             ("proportional_high", 5.49),
             ("horizon", 2.33),
         ],
@@ -1002,9 +1002,43 @@ class TestDuopolyDilemma:
             assert pol["immediate"] == (1.0 if belief < 0.06 or belief == 0.50 else 0.0)
             assert pol["leads_before_switch"] == 1.0
         low, high = by_belief[0.02], by_belief[0.5]
-        assert low["phi"] == pytest.approx(0.01, abs=1e-3)  # bound of the search
+        assert low["phi"] < 1e-6  # the corner phi -> 0 (issue #224)
+        assert low["K"] == pytest.approx(0.001446, rel=1e-3)
         assert (high["K"], high["phi"]) == pytest.approx((0.00258, 0.970), abs=1e-3)
         assert by_belief[0.18]["X_entry"] == pytest.approx(0.003547, rel=1e-3)
+
+    def test_pessimistic_leader_trains_nothing(self, grid):
+        """Issue #224: at belief 0.02 the believed value of leading at X_0
+        rises as phi falls to zero, past an interior local maximum near
+        0.08, because a leader with little training stops at the switch
+        when demand is below the follower's trigger, so the first units of
+        training are worth nothing to it (2 alpha < 1 notwithstanding). The
+        cached policy is that corner; at the former search floor phi = 0.01
+        the believed value is lower, and at 0.03 the interior maximum is
+        the global one."""
+        from ai_lab_investment.models.belief_mismatch import DuopolyMismatch
+
+        model = DuopolyMismatch(ModelParameters(), policies=grid["policies"])
+        X_0 = model.X_0
+        by_belief = {round(p["lambda_invest"], 6): p for p in grid["policies"]}
+        low = by_belief[0.02]
+        game = model.belief_game(0.02)
+
+        def believed(K: float, phi: float) -> float:
+            return float(game.subgame(K, phi).leader_value(X_0)[0])
+
+        K = low["K"]
+        values = [believed(K, phi) for phi in (0.0, 1e-4, 1e-3, 0.01, 0.08, 0.3)]
+        assert values[0] == pytest.approx(low["believed_entry_value"], rel=1e-9)
+        assert values[:4] == sorted(values[:4], reverse=True)
+        assert values[0] > max(values[4:])
+        # The former floor (phi just above 0.01, K re-optimized) is worse.
+        assert values[0] > 1.005 * believed(0.001436, 0.01)
+        # At 0.03 the interior policy beats the corner.
+        mid = by_belief[0.03]
+        corner = model.belief_game(0.03).subgame(mid["K"], 0.0).leader_value(X_0)
+        assert mid["phi"] == pytest.approx(0.185, abs=1e-3)
+        assert mid["believed_entry_value"] > float(corner[0])
 
     def test_best_response_is_the_equilibrium_policy_when_followers_wait(self, grid):
         """For beliefs at which a follower waits for the switch (0.075 and
@@ -1044,15 +1078,15 @@ class TestDuopolyDilemma:
                 ]
                 for b in (0.02, 0.18, 0.50)
             ]
-            assert got == pytest.approx([47.81, 1.75, 31.75], abs=0.03)
+            assert got == pytest.approx([47.55, 1.75, 31.75], abs=0.03)
 
     @pytest.mark.parametrize(
         ("leverage", "probabilities"),
         [
-            (0.0, (0.84, 1.56, 1.65, 8.67)),
+            (0.0, (0.84, 1.57, 1.65, 8.67)),
             (0.05, (0.90, 1.68, 1.78, 9.06)),
-            (0.15, (1.04, 1.91, 2.06, 9.88)),
-            (0.40, (1.45, 2.61, 2.92, 12.11)),
+            (0.15, (1.04, 1.92, 2.06, 9.88)),
+            (0.40, (1.45, 2.63, 2.92, 12.11)),
         ],
     )
     def test_leader_default_probabilities(self, exact_va, leverage, probabilities):
@@ -1103,7 +1137,7 @@ class TestDuopolyDilemma:
     def test_resolved_cells_match_the_cache(self, grid, belief):
         """Re-solves the mistaken firm's policy under its belief (one
         immediate investor, one that waits for its trigger) and both
-        roles' losses, about two minutes each."""
+        roles' losses, about five minutes each."""
         va = ValuationAnalysis(ModelParameters())
         cached = next(
             p for p in grid["policies"] if abs(p["lambda_invest"] - belief) < 1e-9
@@ -1989,8 +2023,8 @@ def test_pre_switch_first_passage(nu, lam):
     [
         ("single", 0, [0.101370, 0.242665, 0.225121, 1.200537]),
         ("single", 0.4, [0.305726, 0.464379, 0.680991, 2.923660]),
-        ("leader", 0, [0.553135, 1.043753, 1.098345, 6.058421]),
-        ("leader", 0.4, [0.962580, 1.762118, 1.973979, 8.585291]),
+        ("leader", 0, [0.553135, 1.045478, 1.098345, 6.058421]),
+        ("leader", 0.4, [0.962580, 1.773066, 1.973979, 8.585291]),
     ],
 )
 def test_dilemma_pre_switch_levels(va, role, leverage, expected):

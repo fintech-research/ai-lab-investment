@@ -711,12 +711,17 @@ class LeveredPreemptionGame(ExactPreemptionGame):
         ``duopoly`` holds the leader's claims once the follower has entered
         at its trigger (the matching values at X_F) and ``top`` the claims
         to splice in at and above X_F.
+
+        A leader with little training capacity stops at once when the
+        follower enters (its duopoly equity is zero at X_F). When, in
+        addition, no boundary below X_F satisfies value matching and smooth
+        pasting (in particular when its monopoly boundary lies at or above
+        X_F), continuing until the follower enters is worth nothing: the
+        leader stops at the switch whenever demand is below X_F, and its
+        claims are zero there (boundary returned as X_F).
         """
         r = self.params.r
         beta, bn = self.params.beta_H, self.bn_H
-        if R <= 0.0:
-            msg = "Leader without training capacity has no H-regime claim"
-            raise ValueError(msg)
         e_F = float(duopoly[0](X_F)[0])
         d_F = float(duopoly[1](X_F)[0])
 
@@ -731,16 +736,20 @@ class LeveredPreemptionGame(ExactPreemptionGame):
             g1, g2 = coefficients(X_D)
             return R * X_F - q / r + g1 * X_F**beta + g2 * X_F**bn - e_F
 
-        X_mono = self.m_H * (q / r) / R
-        if X_mono >= X_F:
-            msg = "Leader's H-regime boundary lies above the follower's trigger"
-            raise ValueError(msg)
-        grid = np.geomspace(X_mono, X_F * (1.0 - 1e-10), 40)
-        vals = np.array([residual(x) for x in grid])
-        idx = np.flatnonzero((vals[:-1] > 0.0) & (vals[1:] <= 0.0))
+        # Monopoly boundary (none without training capacity).
+        X_mono = self.m_H * (q / r) / R if R > 0.0 else inf
+        grid = np.geomspace(min(X_mono, X_F), X_F * (1.0 - 1e-10), 40)
+        idx = np.array([], dtype=int)
+        if X_mono < X_F:
+            vals = np.array([residual(x) for x in grid])
+            idx = np.flatnonzero((vals[:-1] > 0.0) & (vals[1:] <= 0.0))
         if idx.size == 0:
-            msg = "No H-regime boundary for the leader before follower entry"
-            raise ValueError(msg)
+            if e_F > 0.0:
+                msg = "No H-regime boundary for the leader before follower entry"
+                raise ValueError(msg)
+            zero = PiecewisePowers()
+            debt = zero.splice(X_F, top[1]) if coupon > 0.0 else zero
+            return X_F, zero.splice(X_F, top[0]), debt
         i = int(idx[0])
         X_D = float(optimize.brentq(residual, grid[i], grid[i + 1], xtol=1e-18))
         g1, g2 = coefficients(X_D)
@@ -1000,10 +1009,12 @@ class LeveredPreemptionGame(ExactPreemptionGame):
         """Leader's H-regime equity and debt against follower capacity K_F(y)."""
         p = self.params
         a = p.A_H * contest_revenue(T_L, K_F, p.alpha, self.contest)
-        X_D = self.m_H * (q / p.r) / a
+        # Without training capacity (a = 0) the leader stops at the switch.
+        X_D = np.where(a > 0.0, self.m_H * (q / p.r) / np.where(a > 0.0, a, 1.0), inf)
         alive = y > X_D
-        ratio = np.where(alive, y / X_D, 1.0) ** self.bn_H
-        equity = np.where(alive, a * y - q / p.r + (q / p.r - a * X_D) * ratio, 0.0)
+        ratio = np.where(alive, y / np.where(alive, X_D, 1.0), 1.0) ** self.bn_H
+        option = np.where(alive, q / p.r - a * np.where(alive, X_D, 0.0), 0.0)
+        equity = np.where(alive, a * y - q / p.r + option * ratio, 0.0)
         debt = np.where(alive, coupon / p.r * (1.0 - ratio), 0.0)
         return equity, debt
 

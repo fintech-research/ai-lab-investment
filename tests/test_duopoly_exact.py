@@ -380,6 +380,50 @@ class TestLeaderClaims:
         region = (X > 1.1 * claims.X_D) & (0.01 * min(sub.pre_switch.X_entry, 1e3) > X)
         assert claims.equity(X[region]) == pytest.approx(equity_L[region], rel=5e-3)
 
+    @pytest.mark.parametrize("scale", ["precommitted", "envelope"])
+    @pytest.mark.parametrize("leverage", [0.0, 0.4])
+    @pytest.mark.parametrize("phi", [1e-3, 0.0])
+    def test_little_training_stops_at_the_switch(self, games, scale, leverage, phi):
+        """A leader that trains too little to survive the follower's entry
+        stops at the switch below X_F (issue #224): its H-regime claim is
+        zero there, as the finite-difference stopping problem finds, and the
+        duopoly claim at and above X_F."""
+        g = games[(scale, leverage, "par")]
+        K = 0.00416  # the leader's capacity at X_L
+        sub = g.subgame(K, phi)
+        coupon = sub.leader_coupon(0.0086) if leverage > 0.0 else 0.0
+        q = P.delta * K + coupon
+        T = phi * K
+        X_F = sub.post_switch.X_F
+        a_duo = P.A_H * float(contest_revenue(T, sub.post_switch.K_F, P.alpha))
+        _, eq_duo, debt_duo = g._h_installed(a_duo, q, coupon)
+        X_D, equity, debt = g._h_leader_waiting(
+            P.A_H * T**P.alpha, q, coupon, X_F, (eq_duo, debt_duo), (eq_duo, debt_duo)
+        )
+        assert X_D == X_F
+        X = np.geomspace(1e-5 * g.X_ref, 1e7 * g.X_ref, 8001)
+        below = X < X_F
+        assert np.all(equity(X[below]) == 0.0)
+        assert np.all(debt(X[below]) == 0.0)
+        above = X[~below]
+        assert np.array_equal(equity(above), eq_duo(above))
+        if scale == "precommitted":
+            K_F = np.full_like(X, sub.post_switch.K_F)
+        else:
+            K_F = np.interp(np.log(X), np.log(sub.table["y"]), sub.table["K"])
+        duopoly, _ = g._leader_h_duopoly(X, T, K_F, q, coupon)
+        equity_H, _ = solve_forced_ode(
+            X,
+            T**P.alpha * X - q,
+            P.sigma,
+            P.mu_H,
+            P.r,
+            obstacle=np.zeros_like(X),
+            fixed=(X >= X_F, duopoly),
+        )
+        assert np.max(equity_H[below]) <= 1e-12 * P.c * K**P.gamma
+        assert np.isfinite(sub.leader_value(0.0017)[0])
+
     def test_leader_boundary_above_monopoly_boundary(self, games):
         g = games[("envelope", 0.4, "par")]
         sub = g.subgame(K_L, PHI_L)

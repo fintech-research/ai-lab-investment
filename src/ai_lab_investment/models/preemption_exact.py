@@ -432,6 +432,16 @@ class ExactPreemptionGame:
             `contest_revenue`).
     """
 
+    #: Open interval of the leader's training fraction in `leader_best_policy`.
+    LEADER_PHI_BOUNDS: tuple[float, float] = (0.01, 0.99)
+    #: Training fractions from which `leader_best_policy` also starts, at the
+    #: scale of its first start (none by default: the cached equilibria were
+    #: solved without them).
+    LEADER_PHI_STARTS: tuple[float, ...] = ()
+    #: Open interval of the follower's training fraction in the polish of
+    #: `pre_switch_entry`.
+    PRE_SWITCH_PHI_BOUNDS: tuple[float, float] = (1e-4, 1.0 - 1e-4)
+
     def __init__(
         self,
         params: ModelParameters,
@@ -730,7 +740,8 @@ class ExactPreemptionGame:
             x = np.exp(log_X)
             if not (self.x_search[0] < x < self.x_search[1]):
                 return _PENALTY
-            if abs(log_K) > 60.0 or not (1e-4 < phi < 1.0 - 1e-4):
+            lo, hi = self.PRE_SWITCH_PHI_BOUNDS
+            if abs(log_K) > 60.0 or not (lo < phi < hi):
                 return _PENALTY
             npv = entry_npv(x, np.exp(log_K), phi)
             if not np.isfinite(npv):
@@ -1087,19 +1098,23 @@ class ExactPreemptionGame:
         """Leader's (K, phi) maximizing its own entry NPV at demand X.
 
         The follower best-responds to each candidate. Nelder-Mead over
-        (log K, phi), warm-started from `start` when given and otherwise run
-        from four scales around the reduced-form policy. Policies that make
-        the follower enter at once (X at or above its pre-switch trigger) are
-        excluded, in keeping with the leader-follower role structure.
+        (log K, phi) with phi in ``LEADER_PHI_BOUNDS``, warm-started from
+        `start` when given and otherwise run from four scales around the
+        reduced-form policy; with ``LEADER_PHI_STARTS`` it also starts from
+        each of those training fractions at the scale of the first start.
+        Policies that make the follower enter at once (X at or above its
+        pre-switch trigger) are excluded, in keeping with the leader-follower
+        role structure.
 
         Returns:
             (K_L, phi_L, L(X; K_L, phi_L)).
         """
         norm = float(self.single.pure_switching_value(X))
+        lo, hi = self.LEADER_PHI_BOUNDS
 
         def neg(v: np.ndarray) -> float:
             log_K, phi = v
-            if abs(log_K) > 30.0 or not (0.01 < phi < 0.99):
+            if abs(log_K) > 30.0 or not (lo < phi < hi):
                 return _PENALTY
             try:
                 value = float(self.subgame(np.exp(log_K), phi).leader_value(X)[0])
@@ -1110,8 +1125,10 @@ class ExactPreemptionGame:
         K_0, phi_0 = self.paper_policy()
         cold = [(np.log(K_0) + d, phi_0) for d in (-4.0, -2.0, 0.0, 2.0)]
         warm = [] if start is None else [(np.log(start[0]), start[1])]
+        log_K_first = (warm or cold)[0][0]
+        extra = [(log_K_first, f) for f in self.LEADER_PHI_STARTS]
         best_val, best_x = _PENALTY, None
-        for starts in (warm, cold):
+        for starts in (warm + extra, cold):
             for s in starts:
                 res = optimize.minimize(
                     neg,
