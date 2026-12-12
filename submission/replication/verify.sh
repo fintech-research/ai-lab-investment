@@ -34,6 +34,9 @@ THEOREMS=(
   AILab.inference_share_iff_foc        # Credit.lean         (eq-recovery)
   AILab.corollary1_i                   # Corollary1.lean     (eq-installed-lambda)
   AILab.followerFoc_unique             # Duopoly.lean        (eq-follower-foc)
+  AILab.waiting_cost                  # WaitingMargin.lean (Lemma 1)
+  AILab.staticAllocation_existsUnique  # StaticAllocation.lean (Lemma 2)
+  AILab.Reductions.fair_root          # Reductions.lean (fair H follower)
 )
 {
   echo "import AILabProofs"
