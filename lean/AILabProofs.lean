@@ -11,3 +11,4 @@ import AILabProofs.Proposition1Phi
 import AILabProofs.Duopoly
 import AILabProofs.WaitingMargin
 import AILabProofs.StaticAllocation
+import AILabProofs.Reductions

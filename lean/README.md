@@ -97,11 +97,11 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 - The stochastic stopping-time comparison, tail limit, threshold optimality and rational root isolation in Lemma 1.
 - Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the equity ODE, the leverage-training substitution of part (iii), the large-hazard asymptotics, the baseline root isolation, the derivative dM/dλ itself, the limit as m → 0, and the calibrated magnitudes of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
 - The recovery rule eq-recovery beyond the identities at `φ*` (its caps, the bankruptcy cost, every recovery level), the fair coupon, and every credit spread and default probability.
-- Proposition 3(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the version with the option to stop.
+- Proposition 3(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the global optimization with the option to stop. The conditional algebra for the latter is listed under additional reductions.
 - Lemma 2: the endpoint marginal limits and numerical static best responses. The equilibrium leader's allocation in Proposition 3(ii) is numerical.
 - Proposition 3(iii) to (v) and Remark 4: `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
 - Corollary 1 with the option to stop: unlevered value with the shutdown option, levered equity, and the duopoly leader, all numerical in the paper.
-- Numerical Finding 1 (Dario's dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the pure-power approximation's error, the calibration, and every robustness exercise.
+- The finite-error policy comparisons in Numerical Finding 1 (Dario’s dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the pure-power approximation's error, the calibration, and every robustness exercise.
 
 ## Building
 
@@ -119,3 +119,21 @@ To confirm soundness (no `sorry`, only standard axioms):
 printf 'import AILabProofs\n#print axioms AILab.capObj_lt_capObj_KHstar\n' | lake env lean --stdin
 # 'AILab.capObj_lt_capObj_KHstar' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
+
+### Additional reductions in Internet Appendix A
+
+`Reductions.lean` (namespace `AILab.Reductions`) uses local scalar notation.
+The following map gives the precise scope of the additional checks.
+
+| Theorems | Checked step and inputs |
+|---|---|
+| `residual_crossing`, `integrated_unique`, `green_cancel` | Proposition 1(iii) and Lemma 1. Sign persistence given increasing R and P/F, uniqueness given positivity then strict decrease of the integrated residual, and upper-moment cancellation given the Green value and derivative. |
+| `scale_inversion`, `par_target`, `fair_scale`, `fair_quadratic`, `fair_support`, `fair_cutoff`, `fair_root` | Proposition 3(i). Scale inversion, fair scale condition, monotone target comparison at par, fair timing FOC equivalence, negative support weight, sign at the cutoff, and discriminant and smaller-root formula. |
+| `support_unique`, `scale_limit`, `contact_order` | Uniqueness under a strict upper support, contradiction at the limiting elasticity given the scale condition and bounds, and ordering of contact demands given the two maximizing inequalities in log coordinates. |
+| `deviation_bound`, `leader_timing`, `leader_share`, `fair_marginal`, `hazard` | Proposition 3(iii). Bound after optional sampling, timing identity given integrated equations and smooth fit, inversion of the inference condition for the training share, elimination of the fair coupon derivative, local intensity given indifference. |
+| `level_ranking`, `log_error`, `loss_ratio`, `role_loss` | Numerical Finding 1. Equal-level ranking from a specified derivative and decreasing weight, comparison of the base of the log-error ratio with one, cancellation of the common loss denominator, and role-switch loss identity for a common realized value. |
+
+The paper derives the inputs, including the beta integrals, derivative formulas,
+shape bounds and stochastic inequalities. The supporting-plane and stopping
+arguments, the leader policy, and the Taylor expansion and numerical loss
+rankings remain outside Lean. No result here certifies a numerical search.

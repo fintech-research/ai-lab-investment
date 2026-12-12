@@ -166,7 +166,7 @@ K_H^* = \left[\frac{\delta\,(\alpha \beta_H - \beta_H + 1)}{r\,c\,(\gamma(\beta_
 \frac{\lambda}{|Q_L(\theta)|} \left(\frac{A_H}{g(\phi^*)}\right)^{\theta}, \qquad \theta = \frac{\gamma}{\gamma - \alpha}.
 \end{equation*}
 
-\emph{Below one, entry at a finite demand threshold is optimal from sufficiently low demand. The proof leaves open whether the stopping region above that threshold is connected.}
+\emph{Below one, entry at a finite demand threshold is optimal from sufficiently low demand. Under the additional sufficient condition in Internet Appendix A, exercise is optimal everywhere above that threshold.}
 
 
 
@@ -271,7 +271,7 @@ The rent-equalization trigger $X_P$ is the lowest demand level at which $L^*(X) 
 \alpha \beta_H \bigl(2 - s_F(K)\bigr)\,\Theta(K) = (\beta_H - 1)\,K\,\Theta'(K), \quad s_F(K) = \frac{K^\alpha}{K^\alpha + T_L^\alpha}, \quad \Theta(K) = \frac{\delta K}{r} + I(K),
 \end{equation*}
 
-*and enters at $X_F^* = [\beta_H/(\beta_H - 1)]\,\Theta(K_F)/[A_H K_F^\alpha s_F(K_F)]$. The solution is unique whenever $(\beta_H - 1)/(2\alpha\beta_H) < 1$ and $(\beta_H - 1)/(\alpha\beta_H) > 1/\gamma$, the second of which is the lower bound of (A2). The follower's marginal revenue elasticity is $\alpha(2 - s_F)$ where the single firm's is $\alpha$, so at baseline the follower builds far more than the single firm and enters later. With the option to stop, $K_F$ and $X_F^*$ are computed numerically and differ from these by less than $0.2\%$ at baseline.*
+*and enters at $X_F^* = [\beta_H/(\beta_H - 1)]\,\Theta(K_F)/[A_H K_F^\alpha s_F(K_F)]$. The solution is unique whenever $(\beta_H - 1)/(2\alpha\beta_H) < 1$ and $(\beta_H - 1)/(\alpha\beta_H) > 1/\gamma$, the second of which is the lower bound of (A2). The follower's marginal revenue elasticity is $\alpha(2 - s_F)$ where the single firm's is $\alpha$, so at baseline the follower builds far more than the single firm and enters later. With the option to stop, the pair remains unique (Internet Appendix A) and differs from these values by less than $0.2\%$ at baseline.*
 
 
 
@@ -433,7 +433,7 @@ The coefficients $(A_1, G_1, G_2)$ and the trigger $X^*$ are pinned down by valu
 F_L(X) = S(X) + \bigl[P(\bar{X}; K) - S(\bar{X})\bigr] \left(\frac{X}{\bar{X}}\right)^{\beta_L^+}, \quad X < \bar{X}.
 \end{equation*}
 
-The firm maximizes the coefficient $[P(\bar{X}; K) - S(\bar{X})]\,\bar{X}^{-\beta_L^+}$, which does not depend on the demand level at which it stands. The first-order condition in $\bar{X}$ is $\bar{X}\,[g(\phi^*) K^\alpha - S'(\bar{X})] = \beta_L^+ [P(\bar{X}; K) - S(\bar{X})]$, which is smooth pasting of \texttt{eq-premium} against the payoff, value matching holding by construction. The first-order condition in $K$ is $\partial P / \partial K = 0$ at $\bar{X}$, which is \texttt{eq-scale-foc.} Writing out \texttt{eq-premium} on the two sides of $X_H^*$ gives \texttt{eq-option-L-general} with $A_1 = A_w + [P - S]\,\bar{X}^{-\beta_L^+}$ and \texttt{eq-option-L-upper} with $G_1 = [P - S]\,\bar{X}^{-\beta_L^+}$ and $G_2 = G_w$, and the value and slope matching at $X_H^*$ is inherited from $S$. These are the conditions of part (iii). They are necessary for an interior optimum; that the coefficient has a single maximum in $K$ is verified numerically (Internet Appendix B), not proved. At baseline $A_w \approx -1.18 \times 10^4$ and $A_1 \approx -0.85 \times 10^4$. $\square$
+The firm maximizes the coefficient $[P(\bar{X}; K) - S(\bar{X})]\,\bar{X}^{-\beta_L^+}$, which does not depend on the demand level at which it stands. The first-order condition in $\bar{X}$ is $\bar{X}\,[g(\phi^*) K^\alpha - S'(\bar{X})] = \beta_L^+ [P(\bar{X}; K) - S(\bar{X})]$, which is smooth pasting of \texttt{eq-premium} against the payoff, value matching holding by construction. The first-order condition in $K$ is $\partial P / \partial K = 0$ at $\bar{X}$, which is \texttt{eq-scale-foc.} Writing out \texttt{eq-premium} on the two sides of $X_H^*$ gives \texttt{eq-option-L-general} with $A_1 = A_w + [P - S]\,\bar{X}^{-\beta_L^+}$ and \texttt{eq-option-L-upper} with $G_1 = [P - S]\,\bar{X}^{-\beta_L^+}$ and $G_2 = G_w$, and the value and slope matching at $X_H^*$ is inherited from $S$. These are the conditions of part (iii). They are necessary for an interior optimum. The argument following Lemma 1 gives a sufficient condition for uniqueness. At baseline $A_w \approx -1.18 \times 10^4$ and $A_1 \approx -0.85 \times 10^4$. $\square$
 
 
 
@@ -444,6 +444,67 @@ For the baseline cutoff put $H=r-\mu_H$, $D_0=r-\mu_L$, $B=r-\theta\mu_L-\sigma^
 \end{equation*}
 
 With the baseline primitives expressed as rationals, exact real-root isolation gives one positive root of this polynomial, simple and in $(16/15,111/104)$. The polynomial is negative at zero, so the unique positive cutoff is $\lambda\simeq0.072920486615$, with waiting optimal at and above it. $\square$
+
+
+
+\begin{equation*}
+k_0=(d/(\gamma c))^{1/m},\quad K=k_0[t/(1-t)]^{1/m},\quad
+p=u/m,\quad C_a=d k_0^u/(\alpha a),
+\end{equation*}
+
+
+
+\begin{equation*}
+x_a(t)=C_a t^p(1-t)^{-p-1},\qquad
+P_a(x_a(t))=\frac{dK}{\alpha(1-t)}(u+wt).
+\end{equation*}
+
+
+
+\begin{equation*}
+2\gamma/(\gamma-\alpha)-1+\mu_L/v >
+m/u + m^2/(4u^2)+wm/(2u^2).
+\end{equation*}
+
+
+
+\begin{equation*}
+DR=(-De)v[2e-1+\mu_L/v+D\log(-De)],
+\end{equation*}
+
+
+
+\begin{equation*}
+D\log(-De)=\frac{m(1-2t)}{u+mt}
+-\frac{m^2t(1-t)}{(u+mt)^2}-2weDt.
+\end{equation*}
+
+
+
+\begin{equation*}
+(D-b)(P-S)=\frac{x^n}{v}\int_0^x J(y)y^{-n-1}\,dy .
+\end{equation*}
+
+
+
+\begin{equation*}
+M_j(l,z)=\frac{d k_0 C^{-j}}{\alpha}
+\sum_{i=0}^2 a_i
+B_{[t_l,t_z]}\left(1/m-pj+i,(p+1)j-1/m-1\right),
+\end{equation*}
+
+
+
+\begin{equation*}
+S(x)=\frac{\lambda}{v(b-n)}
+[x^n M_n(0,x)+x^b M_b(x,\infty)].
+\end{equation*}
+
+
+
+\begin{equation*}
+(b-e)P=\frac{\lambda}{v}x^n M_n(0,x),\qquad x=x_g(t).
+\end{equation*}
 
 
 
@@ -598,6 +659,97 @@ because $\mathrm{d}\ln a/\mathrm{d}\ln K = \alpha(2 - s_F)$. The share $s_F$ is 
 
 
 
+\begin{equation*}
+f(y)=y-1+(1-z_D)(y/z_D)^j,\quad Y=y f'(y).
+\end{equation*}
+
+
+
+\begin{equation*}
+z=f-Y/h,\quad
+K=\left[\frac{dz}{c(1-\ell-Bz)}\right]^{1/m},
+\end{equation*}
+
+
+
+\begin{equation*}
+q=1+\frac{mBz}{1-\ell},\quad
+E=q-\gamma/h+(\gamma-q)f/Y .
+\end{equation*}
+
+
+
+\begin{equation*}
+T_L=K[(1-s)/s]^{1/\alpha},\qquad
+X_F=yQ/(A_H K^\alpha s),\qquad K_F=K.
+\end{equation*}
+
+
+
+\emph{Fair debt.} Assume $0<\ell<1$ and zero H recovery as in \texttt{eq-recovery.} Let $a(K)=A_H K^\alpha s_F(K)$, $\eta=\alpha(2-s_F)$, $z_D=j/(j-1)$, and use the normalized demand $y=a(K)x/Q$ with $Q=dK+C/r$. For $y>z_D$ define
+
+\begin{equation*}
+w=(y/z_D)^j,\quad f=y-1+(1-z_D)w,\quad Y=y-z_Dw,
+\end{equation*}
+
+
+
+\begin{equation*}
+R=\ell/(1-w),\quad A=-jRw/[(1-w)(1-\ell)].
+\end{equation*}
+
+Fair pricing gives $C=rRI$, $Q=dK+RI$ and $x=yQ/a(K)$. Write $U=(1-\ell)I/Q$. The entry payoff is $Q(f-U)$. In these coordinates there is no inner coupon iteration.
+
+
+
+At fixed scale $\partial_{\log y}\log Q=-AU$. Differentiating the option coefficient $Q(f-U)x^{-h}$ gives
+
+\begin{equation*}
+Y-AUf=h(f-U)(1-AU).
+\end{equation*}
+
+
+
+Consequently, putting $Z=f-Y/h$ and $B=1+A(1-1/h)f$, the relevant solution is
+
+\begin{equation*}
+\boxed{U=\frac{2Z}{B+\sqrt{B^2-4AZ}},\qquad
+K=\left(\frac{dU}{c(1-\ell-RU)}\right)^{1/(\gamma-1)}.}
+\end{equation*}
+
+
+
+At fixed $y$ the scale elasticity of $Q$ is $q=1+(\gamma-1)RU/(1-\ell)$. The remaining condition is
+
+\begin{equation*}
+\eta(K)=q-\gamma/h+(\gamma-q)\frac{f}{h(f-U)}.
+\end{equation*}
+
+Thus for a given rival only one scalar inversion remains. Equivalently call the right side $e$, set $s_F=2-e/\alpha$ and recover $T_L=K[(1-s_F)/s_F]^{1/\alpha}$, $X_F=yQ/a(K)$ and the spread $r(R/\ell-1)$. Retain $0<s_F\le1$, $0<U<f$, $RU<1-\ell$ and $AU<1$.
+
+
+
+For uniqueness take $k=\log K$, $t=\log y$, $P=\log Q$, $G=\log f$, $J=\log[(1-\ell)I]$. The log coefficient is
+
+\begin{equation*}
+\log(e^{P+G}-e^J)-hP-ht+h\log a.
+\end{equation*}
+
+The first term is concave in its displayed inputs on $P+G>J$ by the log-difference identity. At an admissible stationary point the total coefficient on $P$ in its supporting plane is $f/(f-U)-h<0$. The coefficient on $G$ is positive. Now $P$ is convex in $(k,t)$ by log-sum-exp and convexity of $-\log(1-w)$, $G$ is strictly concave in $t$ by the decreasing elasticity proved above, $J$ is affine, and $\log a$ is concave in $k$. The supporting plane therefore bounds the entire objective above by a strictly concave function tangent at the candidate. Strictness in $k$ follows from the two distinct powers in $Q$. Its gradient vanishes there, proving global uniqueness even if the original positive-payoff domain is not convex. Thus the coefficient has a unique optimum.
+
+
+
+The maximizer varies continuously by uniqueness and the uniform bounds on compact exponent intervals in the existence proof. Comparing the two maximizing inequalities for different exponents shows $x_\beta$ increases weakly as $\beta$ falls. In fact $x_\beta\to\infty$ as $\beta\downarrow\theta$. Otherwise along a bounded sequence scale stays bounded above since $x>z_D(dK+\ell I)/a(K)$, and bounded away from zero since the coefficient is bounded below by a fixed positive candidate and $a(K)\to0$. The normalized demand then stays in a compact interior interval and the payoff stays positive. A limiting pair would attain the global maximum at $\theta$ and obey the same first-order conditions. But there
+
+\begin{equation*}
+\alpha\le\eta=q-\gamma/\theta+(\gamma-q)f/[\theta(f-U)]
+<\gamma(1-1/\theta)=\alpha,
+\end{equation*}
+
+an impossibility. Here $q<\gamma$ and $\theta(f-U)>f$ follow as before.
+
+
+
 \emph{Part (ii): allocation (analytical static allocation; equilibrium allocation numerical).} Consider a firm that enters before the switch against an installed rival. Once both firms are installed no decision remains, so its installed value is $A_{\text{eff},i}X - \delta K_i/r$ with $A_{\text{eff},i}$ given by \texttt{eq-a-eff-duopoly}, exactly, for the claim that operates forever. Write the Tullock contest payoff over the regime-relevant capacity measure $u$ (with rival measure $\bar{u}$ fixed) as $f(u) = u^{2\alpha} / (u^\alpha + \bar{u}^\alpha)$. Differentiating,
 
 \begin{equation*}
@@ -627,6 +779,176 @@ V_{\text{follow}}(X) &= W(X) + \bigl[F(X_L) - W(X_L)\bigr]\Bigl(\frac{X}{X_L}\Bi
 \end{equation*}
 
 with $F(X_L)$ the follower's value against the policy the leader installs at $X_L$. The follower's value before the leader's entry is $V_{\text{follow}}$, the value of waiting for that entry or for the switch. It is not $F(X)$, which is what the follower would be worth if the leader invested at $X$.
+
+
+
+\emph{Deviations from low demand.} Let $M$ be either firm's selected H continuation payoff when neither firm has entered and $W$ its pre-switch waiting value. Write $L^*$ for the optimized leader payoff including the sunk contribution. Suppose
+
+\begin{equation*}
+H_*=\max_{y>0}(L^*(y)-W(y))y^{-b}>0
+\end{equation*}
+
+
+
+is attained at $a$. Starting at $x\le a$, no stopping time improves on first passage to $a$. Indeed the incremental value over waiting at any stopping time $\tau$ before the switch $\zeta$ is bounded by
+
+\begin{equation*}
+H_* E_x[e^{-r\tau}X_\tau^b 1_{\tau<\zeta}]\le H_*x^b
+\end{equation*}
+
+by optional sampling of the nonnegative killed martingale. Continuity and the first-passage transform give equality at $a$. This applies even if the upper exercise set is disconnected. If the follower payoff at that policy satisfies $F(a)\ge L^*(a)$, its continuation exceeds the leader's by $(F(a)-L^*(a))(x/a)^b$. It cannot gain by leading at any earlier stopping time, by the same bound. This proves the low-demand incentive constraints conditional on global maximization, the stipulated role protocol and correctly solved continuations. A finite scan alone cannot certify the global maximum.
+
+
+
+\emph{Timing.} Fix inference $N$, training $T$, $K=N+T$, coupon $C$, lower exit boundary $s$, and any higher pre-switch follower boundary. Put $q=\delta K+C$, $J=(1-\ell)I$ and let $U$ denote installed leader H equity including strategic dilution. Before follower entry, $Q_L(D)E=-G$ with $G(y)=N^\alpha y-q+\lambda U(y)$. Since $E(s)=DE(s)=0$, integrating $v(D-n)(D-b)E=-G$ gives
+
+\begin{equation*}
+(D-b)E(x)=-\frac{x^n}{v}\int_s^x G(y)y^{-n-1}dy.
+\end{equation*}
+
+
+
+For $W$ replace $G$ by $\lambda M$ and $s$ by zero. Thus an interior par or unlevered leader optimum satisfies
+
+\begin{equation*}
+\boxed{vbJ x^{-n}=\int_s^x G(y)y^{-n-1}dy-
+\lambda\int_0^x M(y)y^{-n-1}dy.}
+\end{equation*}
+
+This follows by the envelope theorem at a smooth optimum. All multiples of $x^b$ drop out, even when there is a finite upper matching boundary. Upper-tail information still enters through $s$ and the installed H policy. Below the H follower trigger the first integral is elementary since $U$ is piecewise affine plus two powers. Below the H race trigger the second integral is elementary too. Above the race trigger the relevant continuation is the reoptimized H follower payoff.
+
+
+
+The H leader boundary is unique for positive training. Let $f$ denote the H follower trigger, $R=A_HT^\alpha$, and $e_f$ the leader equity matched there. Starting from zero value and slope at $z<f$, its value at $f$ is
+
+\begin{equation*}
+B(z)=\int_z^f\frac{(f/y)^h-(f/y)^j}{v(h-j)}
+[q-(r-\mu_H)Ry]\frac{dy}{y}.
+\end{equation*}
+
+This is variation of constants for the H equation. The kernel is positive. Hence $B$ decreases strictly up to $q/[(r-\mu_H)R]$ and increases thereafter to zero if the turning point is below $f$. It diverges positively at zero for $q>0$. For $e_f>0$ there is exactly one solution to $B(z)=e_f$. For zero terminal equity use the interior root if the turning point is below $f$, otherwise exit throughout. The interior solution is nonnegative since it first rises and, beyond the flow sign change, cannot have a negative interior minimum. This establishes uniqueness for this boundary independently of the calibration.
+
+
+
+\emph{Allocation.} Suppose the follower waits for the switch in a neighborhood of the policy, as in the baseline computation. Vary $N$ holding $T$ fixed. The H rival sees exactly the same training stock, so its response is unchanged. Let $A$ be the discounted expected time until leader exit, including time in H. Define
+
+\begin{equation*}
+B_L=\frac{x-s(x/s)^n}{r+\lambda-\mu_L}.
+\end{equation*}
+
+
+
+This is discounted demand exposure until exit or switching, by subtracting the continuation at first passage to $s$ from the perpetual L integral. Smooth pasting removes exit-time derivatives in equity. Thus $E_N|_C=\alpha N^{\alpha-1}B_L-\delta A$ and $E_C=-A$. For par debt $C=r_c\ell I$, so
+
+\begin{equation*}
+\boxed{\phi_L=1-\frac1K
+\left[\frac{\alpha B_L}{(\delta+r_c\ell I')A+(1-\ell)I'}\right]^{1/(1-\alpha)}.}
+\end{equation*}
+
+With positive coupon the model's zero H recovery gives $A=[D_{\mathrm{debt}}(x)-R_s(x/s)^n]/C$, where $R_s$ is recovery at L exit. With zero coupon use the unit annuity at the same exit policy. The identity is conditional on equilibrium scale and boundaries. It removes the derivative of the follower's capacity from one of the two policy equations. In particular $\phi_L<\phi^*$ iff $\alpha B_L$ exceeds the denominator inside the brackets times $[K(1-\phi^*)]^{1-\alpha}$. The sign remains conditional on the equilibrium policy.
+
+
+
+\emph{Fair issuance.} Use $\mathcal D(x,N,T,C)$ for debt value, including recovery and endogenous exit. On a regular smallest-root branch with $\mathcal D_C>0$, eliminate the coupon derivative by imposing $\mathcal D=\ell I$. For the timing equation above add $v x^{-n} A D\mathcal D/\mathcal D_C$ to its left side, since $DC=-D\mathcal D/\mathcal D_C$ and $E_C=-A$. Here $D\mathcal D$ holds coupon fixed. In the allocation condition replace the denominator inside the brackets by
+
+\begin{equation*}
+\delta A+(1-\ell)I'+A(\ell I'-\mathcal D_N)/\mathcal D_C .
+\end{equation*}
+
+Both partials include movements of the recovery and default boundaries. This is why replacing the par rate by the observed fair spread in the par FOC is incorrect. At a debt-capacity fold or a recovery kink this differentiable reduction need not apply. The strategic training condition and coupled pre-switch pricing remain implicit.
+
+
+
+\emph{Local mixing condition.} Wherever $F>L^*$ and both players mix with a finite intensity, indifference forces value $L^*$. The opponent's hazard must be
+
+\begin{equation*}
+\rho(x)=-\frac{Q_L(D)L^*(x)+\lambda M(x)}{F(x)-L^*(x)}.
+\end{equation*}
+
+This follows by adding $\rho(F-L^*)$ to the continuation equation. It is nonnegative on any smooth region where immediate leadership solves the assigned stopping problem. With these boundary values, killed Itô verification on compact subintervals proves local indifference. Conditional on the demand path and no switch, the probability neither invests by time $t$ inside that interval is $\exp(-2\int_0^t\rho(X_u)du)$. This does not specify play at rent equalization, simultaneous investment, or continuation in the preemption region. A global symmetric equilibrium needs those choices.
+
+
+
+\emph{Allocation alone.} Write $p=1/(1-\alpha)$, $t=\lambda_{\mathrm{true}}A_H$, $z=\lambda_{\mathrm{belief}}A_H$. At common entry demand and capacity, the belief chooses $\phi=z^p/(1+z^p)$, so the only belief-dependent revenue factor and its slope are
+
+\begin{equation*}
+G_t(z)=\frac{1+t z^{p-1}}{(1+z^p)^\alpha},\qquad
+G'_t(z)=(p-1)(t-z)\frac{z^{p-2}}{(1+z^p)^{1+\alpha}}.
+\end{equation*}
+
+The following are global comparisons for any finite matched pair with positive arrival rates, in the single-firm going-concern problem.
+
+
+
+* \textbf{Equal level errors.} If $\alpha\le1/2$, the pessimist loses strictly more. The weight multiplying $t-z$ decreases strictly, so integrating equal distances on each side proves the claim. * \textbf{Equal errors in expected years.} Under the same condition the optimist loses strictly more. Substitute $z\mapsto1/z$, $t\mapsto1/t$ and use $G_t(z)=tG_{1/t}(1/z)$. This reverses the sides. * \textbf{Equal log errors.} For any $0<\alpha<1$, the pessimist loses more exactly when $\lambda_{\mathrm{true}}>r-\mu_H$. At equality the losses agree. Indeed at distance $s>0$ the ratio of the optimistic to pessimistic marginal loss magnitudes in log coordinates is
+
+\begin{equation*}
+\left[\frac{e^{ps}+t^p}{1+t^p e^{ps}}\right]^{1+\alpha}.
+\end{equation*}
+
+Its sign relative to one is independent of $s$, which proves the integrated result.
+
+
+
+\emph{Timing and scale.} For any finite mistaken entry level $x_i\ge x_0$, including immediate entry at its reoptimized scale, put
+
+\begin{equation*}
+H_i=\frac{x_i K_i^\alpha G_t(z_i)/(r-\mu_L+\lambda_{\mathrm{true}})-\Theta(K_i)-S(x_i)}{x_i^b}.
+\end{equation*}
+
+
+
+Set $H_i=0$ for a policy of waiting for the switch. Evaluate $S$ and $b=\beta_L^+$ under the true rate. Then
+
+\begin{equation*}
+\mathcal L_i=\frac{H_*-H_i}{H_*+S(x_0)x_0^{-b}},
+\end{equation*}
+
+where $H_*$ denotes the coefficient of the correct policy. This follows by subtracting the common switching claim. In particular pairwise loss ratios are independent of reference demand while it stays below all relevant triggers, provided the denominator loss is nonzero. This holds also for mistaken leaders facing a common waiting continuation and fixed policy choices in that range, replacing the payoff and switching claim by their strategic versions. Immediate investment can break invariance.
+
+
+
+For an interior smooth policy write $u=\log(\lambda_{\mathrm{belief}}/\lambda_{\mathrm{true}})$, $a(u)$ for its vector of decisions and $H(a)$ for the true premium coefficient. Let $B=H_*+S(x_0)x_0^{-b}$. At the true interior optimum $H_a=0$. Hence
+
+\begin{equation*}
+\mathcal L(u)=A_2 u^2+A_3u^3+O(u^4),
+\end{equation*}
+
+
+
+where
+
+\begin{equation*}
+A_2=-H_{aa}[a',a']/(2B),\quad
+A_3=-\{H_{aaa}[a',a',a']+3H_{aa}[a',a'']\}/(6B).
+\end{equation*}
+
+
+
+All derivatives are at zero, assuming four smooth derivatives and no regime change. To obtain them without reoptimizing nearby policies, write the scalar entry equation above as $R(t,u)=0$ in its scale coordinate $t$ (local to this equation). Then
+
+\begin{equation*}
+t'=-R_u/R_t,\qquad t''=-(R_{uu}+2R_{ut}t'+R_{tt}t'^2)/R_t.
+\end{equation*}
+
+The strict residual crossing ensures $R_t\ne0$ there. Substitute the explicit demand, capacity and allocation curves.
+
+
+
+For symmetric relative errors $s$ in rates, log rates or expected years, respectively, the optimistic loss minus the pessimistic loss has leading cubic coefficient
+
+\begin{equation*}
+2(A_3-A_2),\qquad 2A_3,\qquad 2(A_3+A_2).
+\end{equation*}
+
+
+
+\emph{Role reversal.} When a mistaken follower takes the lead and obtains the same true value as the mistaken leader, write $V_F,V_L$ for correctly informed initial values and $p=1-V_L/V_F$. Then
+
+\begin{equation*}
+\mathcal L_F=p+(1-p)\mathcal L_L,\qquad
+p=\frac{[F(X_L)-L^*(X_L)](x_0/X_L)^b}{V_F}.
+\end{equation*}
 
 
 

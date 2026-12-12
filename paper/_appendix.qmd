@@ -75,7 +75,7 @@ This Internet Appendix collects the proofs, numerical methods, calibration sourc
 
 ### A. Proofs and Supporting Derivations {.unnumbered}
 
-Parts of the algebra and single-variable calculus behind Propositions 1 to 3, Lemmas 1 and 2, and Corollary 1 are machine-checked in Lean 4^[<https://lean-lang.org/>] and its mathematical library Mathlib. Each formalized result is an identity or an inequality under stated hypotheses, conditional on the functional forms of the value functions, exercise payoffs, and value-matching and smooth-pasting conditions derived below; none proves that a policy is optimal in its stopping problem, that an equilibrium exists or is unique, or any number in the paper. Every theorem is proved in full using only Lean's standard logical axioms and is stated for arbitrary admissible parameters rather than the baseline alone; `lean/README.md` in the accompanying proof package maps each theorem to the result it supports, and the code reproducing all numerical results (Python source, locked environment, and commands behind each exhibit) lives in the replication package. @tbl-lean-scope summarizes exactly what is and is not formalized.
+Parts of the algebra and single-variable calculus behind Propositions 1 to 3, Lemmas 1 and 2, Corollary 1 and the comparisons accompanying Numerical Finding 1 are machine-checked in Lean 4^[<https://lean-lang.org/>] and its mathematical library Mathlib. Each formalized result is an identity or an inequality under stated hypotheses, conditional on the functional forms of the value functions, exercise payoffs, and value-matching and smooth-pasting conditions derived below; none proves that a policy is optimal in its stopping problem, that an equilibrium exists or is unique, or any number in the paper. Every theorem is proved in full using only Lean's standard logical axioms and is stated for arbitrary admissible parameters rather than the baseline alone; `lean/README.md` in the accompanying proof package maps each theorem to the result it supports, and the code reproducing all numerical results (Python source, locked environment, and commands behind each exhibit) lives in the replication package. @tbl-lean-scope summarizes exactly what is and is not formalized.
 
 ```{=latex}
 \begingroup\setlength{\tabcolsep}{4pt}
@@ -84,13 +84,13 @@ Parts of the algebra and single-variable calculus behind Propositions 1 to 3, Le
 | Result | Machine-checked in Lean 4 | Proved on paper or numerical (outside Lean) |
 |:-------|:--------------------------|:--------------------------------------------|
 | HJB / stopping setup | Homogeneous Euler ODE reduction to @eq-beta-H ($X^\beta$ solves iff $Q(\beta)=0$); sign and ordering $\beta_H > 1$, $\beta_L^- < 0$, $\beta_L^+ > \beta_H$ | Stochastic-calculus derivation of @eq-hjb-L and equity/debt ODEs; all optimal-stopping verification arguments (smooth pasting optimality, value-function verification) |
-| Proposition 1 | Part (i): allocation FOC reduction to unique interior root $\phi^*$ and comparative statics (Steps 5--6). Part (ii): trigger/NPV for linear payoff, @eq-foc-K equivalence to @eq-K-H, positivity under (A2), unique global maximizer of reduced objective (Steps 1--4; also pure-power @eq-trigger-phi with $a=g(\phi^*)$), static exercise elasticity monotonicity, endpoint limits, crossing at $K_H^*$, and $Q_H < 0$ below $\beta_H$. Part (iii): particular solutions @eq-particular-C and @eq-option-L-upper, $Q_L(\beta_H) < 0$, FOC equivalence with smooth pasting of @eq-premium and @eq-scale-foc | Inada limits and strict concavity of Step 5 ($\phi^*$ maximum); two-region system of part (iii) as a whole (uniqueness removing other homogeneous roots, matching at $X_H^*$ pinning $(A_1, G_1, G_2)$, existence, numerical single maximum in $K$); pure-power $A_1 = 0$ approximation and its error |
+| Proposition 1 | Part (i): allocation FOC reduction to unique interior root $\phi^*$ and comparative statics (Steps 5--6). Part (ii): trigger/NPV for linear payoff, @eq-foc-K equivalence to @eq-K-H, positivity under (A2), unique global maximizer of reduced objective (Steps 1--4; also pure-power @eq-trigger-phi with $a=g(\phi^*)$), static exercise elasticity monotonicity, endpoint limits, crossing at $K_H^*$, and $Q_H < 0$ below $\beta_H$. Part (iii): particular solutions @eq-particular-C and @eq-option-L-upper, $Q_L(\beta_H) < 0$, FOC equivalence with smooth pasting of @eq-premium and @eq-scale-foc, residual sign persistence, integrated zero uniqueness given shape, upper-moment cancellation | Inada limits and strict concavity of Step 5 ($\phi^*$ maximum); two-region system of part (iii) as a whole (uniqueness removing other homogeneous roots, matching at $X_H^*$ pinning $(A_1, G_1, G_2)$, existence, sufficient condition for a unique trigger); pure-power $A_1 = 0$ approximation and its error |
 | Lemma 1 | Cost normalization, Hölder moment bound, revenue comparison, and baseline polynomial sign test | Conditional stopping-time argument, high-demand tail limit, and baseline root isolation |
 | Lemma 2 | Strict concavity of one-use Tullock revenue with positive rival, strict concavity after allocation (including zero rival), existence and uniqueness of maximizer for continuous objective | Endpoint marginal limits |
 | Proposition 2 & recovery | Smooth pasting on @eq-equity yielding @eq-default-boundary, shutdown boundary at zero coupon and continuity in $\ell$, monotonicity in $\ell$ and $K_j$, $\partial A_{\text{eff}}/\partial \lambda$, faith-based survival condition, @eq-phi-underbar and comparative statics in $\alpha$, $r$, $\mu_H - \mu_L$; markup monotonicity in $\lambda$, net-condition rearrangement, $\tilde{\phi} > \underline{\phi}$ under $m > 0, \lambda \ge 0, r - \mu_L > m\lambda\Delta$, identity $m = 1/[\beta_L^-(\beta_L^--1)\mathcal{R}] > 0$; positive-denominator sign test at $\phi^*$ and power inequality for pure-power trigger turning point. Recovery @eq-recovery at $\phi^*$: $X_I$ equals shutdown boundary and $\Lambda = (1-\phi^*)U$; without shutdown option, positive net value at $X_D$ iff coupon exceeds $(1-M)/M$ times operating cost | Optimality of smooth pasting; single-boundary reduction and sign/size of its bias; leverage-training substitution (part iii); large-hazard limit and baseline root isolation; derivative $\mathrm{d}M/\mathrm{d}\lambda$, $m \to 0$ limit, calibrated magnitudes of $m$ and $\tilde{\phi}$; caps of @eq-recovery, fair coupon, spreads, default probabilities, and recovery levels |
 | Corollary 1 | @eq-installed-lambda, part (i) in full (increasing and strictly concave on $\lambda \ge 0$ iff $\phi > \underline{\phi}$, plus converses), identity and sign of part (ii), $\partial G/\partial \phi > 0$ and semi-elasticity monotonicity in $\phi$ (part iii) | Claims carrying the option to stop (unlevered shutdown, levered equity, installed leader) |
-| Proposition 3 & Remark 4 | Follower's revenue elasticity $\alpha(2 - s_F)$ and strict decrease of log derivative so @eq-follower-foc has at most one root (part i); contest-share scale invariance and derivative factorization behind part (ii); algebra of @eq-values-before-entry in part (iii) given values and $X_L$. Also an IVT lemma and strict-concavity single-crossing lemma for the nested pure-power game only | Existence of a root of @eq-follower-foc; follower with option to stop; entry equilibrium of parts (iii)--(v) and Remark 4 |
-| First passage & numericals | @eq-passage-switch exponent identity, zero-rate reduction, and limiting exponent sign | Hitting density, independence argument, and normal-CDF limits; Numerical Finding 1, pure-power error, and all coupled-ODE, piecewise-stopping, and entry-game computations of Internet Appendix B |
+| Proposition 3 & Remark 4 | Follower's revenue elasticity $\alpha(2 - s_F)$ and strict decrease of log derivative so @eq-follower-foc has at most one root (part i); contest-share scale invariance and derivative factorization behind part (ii); algebra of @eq-values-before-entry in part (iii) given values and $X_L$. Par target ordering, fair timing quadratic and root, support weight, contact ordering and limiting contradiction. Leader bound after optional sampling, timing, coupon and intensity identities. Also an IVT lemma and strict-concavity single-crossing lemma for the nested pure-power game only | Existence of a root of @eq-follower-foc; supporting-plane argument and stopping verification with exit; entry equilibrium of parts (iii)--(v) and Remark 4 |
+| First passage & numericals | @eq-passage-switch exponent identity, zero-rate reduction, and limiting exponent sign. Equal-level comparison given the derivative and weight ordering, log-ratio sign and role-loss identity | Hitting density, independence argument, and normal-CDF limits; Numerical Finding 1, pure-power error, and all coupled-ODE, piecewise-stopping, and entry-game computations of Internet Appendix B |
 
 : Scope of the Lean 4 / Mathlib formalization relative to paper proofs and numerical computations. {#tbl-lean-scope tbl-colwidths="[16,44,40]"}
 
@@ -188,7 +188,7 @@ The coefficients $(A_1, G_1, G_2)$ and the trigger $X^*$ are pinned down by valu
 $$
 F_L(X) = S(X) + \bigl[P(\bar{X}; K) - S(\bar{X})\bigr] \left(\frac{X}{\bar{X}}\right)^{\beta_L^+}, \quad X < \bar{X}.
 $$ {#eq-premium}
-The firm maximizes the coefficient $[P(\bar{X}; K) - S(\bar{X})]\,\bar{X}^{-\beta_L^+}$, which does not depend on the demand level at which it stands. The first-order condition in $\bar{X}$ is $\bar{X}\,[g(\phi^*) K^\alpha - S'(\bar{X})] = \beta_L^+ [P(\bar{X}; K) - S(\bar{X})]$, which is smooth pasting of @eq-premium against the payoff, value matching holding by construction. The first-order condition in $K$ is $\partial P / \partial K = 0$ at $\bar{X}$, which is @eq-scale-foc. Writing out @eq-premium on the two sides of $X_H^*$ gives @eq-option-L-general with $A_1 = A_w + [P - S]\,\bar{X}^{-\beta_L^+}$ and @eq-option-L-upper with $G_1 = [P - S]\,\bar{X}^{-\beta_L^+}$ and $G_2 = G_w$, and the value and slope matching at $X_H^*$ is inherited from $S$. These are the conditions of part (iii). They are necessary for an interior optimum; that the coefficient has a single maximum in $K$ is verified numerically (Internet Appendix B), not proved. At baseline $A_w \approx -1.18 \times 10^4$ and $A_1 \approx -0.85 \times 10^4$. $\square$
+The firm maximizes the coefficient $[P(\bar{X}; K) - S(\bar{X})]\,\bar{X}^{-\beta_L^+}$, which does not depend on the demand level at which it stands. The first-order condition in $\bar{X}$ is $\bar{X}\,[g(\phi^*) K^\alpha - S'(\bar{X})] = \beta_L^+ [P(\bar{X}; K) - S(\bar{X})]$, which is smooth pasting of @eq-premium against the payoff, value matching holding by construction. The first-order condition in $K$ is $\partial P / \partial K = 0$ at $\bar{X}$, which is @eq-scale-foc. Writing out @eq-premium on the two sides of $X_H^*$ gives @eq-option-L-general with $A_1 = A_w + [P - S]\,\bar{X}^{-\beta_L^+}$ and @eq-option-L-upper with $G_1 = [P - S]\,\bar{X}^{-\beta_L^+}$ and $G_2 = G_w$, and the value and slope matching at $X_H^*$ is inherited from $S$. These are the conditions of part (iii). They are necessary for an interior optimum. The argument following Lemma 1 gives a sufficient condition for uniqueness. At baseline $A_w \approx -1.18 \times 10^4$ and $A_1 \approx -0.85 \times 10^4$. $\square$
 
 **Proof of Lemma 1.** Write $d=\delta/r$, $g=g(\phi^*)$, $s=1/(\gamma-\alpha)$ and $\theta=\gamma s=1+\alpha s$. At demand $x$, let $Y=X_\tau/x$ for the independent exponential switch time $\tau$, and put $D[Z]=\mathbb E[e^{-r\tau}Z]$. Conditional on $\tau=t$, the lognormal moment of $Y^j$ is $\exp[(j\mu_L+\sigma^2 j(j-1)/2)t]$. Integration against $\lambda e^{-(r+\lambda)t}$ gives $m_j=D[Y^j]=\lambda/[-Q_L(j)]$ when $Q_L(j)<0$. The two bounds in (A2) give $\theta<\beta_H<1/(1-\alpha)$, and $Q_L(\beta_H)=(\mu_L-\mu_H)\beta_H-\lambda<0$ gives $\beta_H<\beta_L^+$. Thus $m_\theta$ is finite and positive.
 
@@ -196,13 +196,80 @@ Compare immediate investment at any $k>0$ with waiting until the switch and inst
 
 For necessity define $P_a(x)=\max_{k\ge0}(axk^\alpha-dk-ck^\gamma)$. Substituting $k=(ax)^s v$ and dividing by $(ax)^\theta$ gives the objective $v^\alpha-cv^\gamma-d(ax)^{s-\theta}v$. Dropping the last term bounds the maximum by $C=\max_{v\ge0}(v^\alpha-cv^\gamma)>0$. Evaluating at the maximizer defining $C$ gives the matching limit as $x\to\infty$, since $s<\theta$. By Proposition 1(ii), $F_H=P_{A_H}$ above $X_H^*$ and $F_H(x)=B_H x^{\beta_H}$ below. Hence $F_H(z)/z^\theta$ is bounded on the whole half-line. Dominated convergence with integrable majorant proportional to $Y^\theta$ yields $S(x)/P_g(x)\to m_\theta(A_H/g)^\theta$. A margin below one therefore makes $P_g>S$ at some finite demand.
 
-At small $x$, dropping the convex cost gives $P_g(x)=O(x^{1/(1-\alpha)})$, whereas restricting $D[F_H(xY)]$ to $1\le Y\le2$ gives a positive lower bound proportional to $x^{\beta_H}$. Thus $h(x)=[P_g(x)-S(x)]/x^{\beta_L^+}$ is negative near zero, positive somewhere and tends to zero at infinity since $\theta<\beta_L^+$. Continuity gives a finite maximizer $b$ with $h(b)>0$. For any pre-switch stopping rule the gain over waiting is the discounted exercise premium on paths that exercise first, by conditioning at exercise. It is bounded above by $h(b)x^{\beta_L^+}$ by optional sampling of the nonnegative martingale $e^{-rt}X_t^{\beta_L^+}\mathbf1_{\{t<\tau\}}$ (its drift vanishes by $Q_L(\beta_L^+)=0$). From $x\le b$, first passage to $b$ attains the bound because the discounted probability of reaching $b$ before the switch is $(x/b)^{\beta_L^+}$, as in @eq-premium. This argument gives no characterization of the stopping set above $b$.
+At small $x$, dropping the convex cost gives $P_g(x)=O(x^{1/(1-\alpha)})$, whereas restricting $D[F_H(xY)]$ to $1\le Y\le2$ gives a positive lower bound proportional to $x^{\beta_H}$. Thus $h(x)=[P_g(x)-S(x)]/x^{\beta_L^+}$ is negative near zero, positive somewhere and tends to zero at infinity since $\theta<\beta_L^+$. Continuity gives a finite maximizer $b$ with $h(b)>0$. For any pre-switch stopping rule the gain over waiting is the discounted exercise premium on paths that exercise first, by conditioning at exercise. It is bounded above by $h(b)x^{\beta_L^+}$ by optional sampling of the nonnegative martingale $e^{-rt}X_t^{\beta_L^+}\mathbf1_{\{t<\tau\}}$ (its drift vanishes by $Q_L(\beta_L^+)=0$). From $x\le b$, first passage to $b$ attains the bound because the discounted probability of reaching $b$ before the switch is $(x/b)^{\beta_L^+}$, as in @eq-premium. The argument below characterizes the stopping set under an additional sufficient condition.
 
 For the baseline cutoff put $H=r-\mu_H$, $D_0=r-\mu_L$, $B=r-\theta\mu_L-\sigma^2\theta(\theta-1)/2$ and $u=(\lambda/H)^{1/3}$. Substituting the allocation of Proposition 1(i) gives $g=(1+u^5)^{3/5}/(D_0+\lambda)$ and $\theta=15/11$. Raising the margin to the eleventh power and clearing positive denominators shows that its difference from one has the sign of
 $$
 \lambda^{11}(D_0+\lambda)^{15}-(\lambda+B)^{11}H^{15}(1+u^5)^9,\qquad \lambda=Hu^3.
 $$
 With the baseline primitives expressed as rationals, exact real-root isolation gives one positive root of this polynomial, simple and in $(16/15,111/104)$. The polynomial is negative at zero, so the unique positive cutoff is $\lambda\simeq0.072920486615$, with waiting optimal at and above it. $\square$
+
+**Uniqueness and exercise above the trigger (Proposition 1(iii) and Lemma 1).** Write $v=\sigma^2/2$, $D=x\partial_x$, $b=\beta_L^+$, $n=\beta_L^-$, $h=\beta_H$, $d=\delta/r$, $m=\gamma-1$, $u=1-\alpha$, $w=\alpha m/\gamma$, and $g=g(\phi^*)$. Let $P=P_g$ be the optimized immediate payoff in Lemma 1. Use the scale coordinate $t=\gamma c K^m/(d+\gamma c K^m)$, between zero and one. The scale FOC gives the following explicit curve for any coefficient $a$.
+
+$$
+k_0=(d/(\gamma c))^{1/m},\quad K=k_0[t/(1-t)]^{1/m},\quad
+p=u/m,\quad C_a=d k_0^u/(\alpha a),
+$$
+$$
+x_a(t)=C_a t^p(1-t)^{-p-1},\qquad
+P_a(x_a(t))=\frac{dK}{\alpha(1-t)}(u+wt).
+$$
+
+In particular $e=D\log P=1/(u+wt)$ and $Dt=mt(1-t)/(u+mt)$. The H trigger has coordinate $T=(1/h-u)/w$ by smooth fit. Write $H=x_{A_H}(T)$ and let $F$ be the H option, using either the tangent line or the optimized envelope above $H$.
+
+**Sufficient condition.** In addition to A1–A2 suppose
+
+$$
+2\gamma/(\gamma-\alpha)-1+\mu_L/v >
+m/u + m^2/(4u^2)+wm/(2u^2).
+$$
+
+The two sides are about 2.047 and 1.146 at baseline, independently of the arrival rate. Under this condition the precommitted problem has exactly one optimal trigger. With scale chosen at the switch the same conclusion holds whenever Lemma 1 gives finite entry. In both cases immediate exercise is optimal everywhere above the trigger.
+
+**Proof.** First $g<A_H$ since the $\ell^{1/u}$ norm of $(r-\mu_H,\lambda)$ is bounded by its sum, below $r-\mu_L+\lambda$. Hence $P/F$ increases strictly. Below $H$ the elasticity of $P$ exceeds $h$. Above $H$ it exceeds the H envelope elasticity because $x_g(t)>x_{A_H}(t)$ and elasticity decreases with $t$. The tangent line has still lower elasticity than the H envelope because its cost divided by its revenue slope is $\Theta(K_H^*)/(A_H(K_H^*)^\alpha)$, increasing with scale when evaluated at larger capacities.
+
+Put $R=-Q_L(D)P/P=r+\lambda-\mu_L e-v(e^2-e+De)$. Differentiation gives
+
+$$
+DR=(-De)v[2e-1+\mu_L/v+D\log(-De)],
+$$
+$$
+D\log(-De)=\frac{m(1-2t)}{u+mt}
+-\frac{m^2t(1-t)}{(u+mt)^2}-2weDt.
+$$
+
+The displayed condition bounds the bracket strictly above zero using $e\ge\gamma/(\gamma-\alpha)$, $e\le1/u$ and $t(1-t)\le1/4$. Thus $R$ increases. The exercise residual $J=Q_L(D)P+\lambda F$ is positive wherever $R\le0$, and thereafter $J/F=\lambda-RP/F$ decreases strictly. It starts positive since $P/F\to0$. At infinity $R\to-Q_L(\theta)>0$, $\theta=\gamma/(\gamma-\alpha)$. In the tangent case $F/P\to0$. With scale chosen at the switch $\lambda F/P\to\lambda(A_H/g)^\theta<-Q_L(\theta)$ exactly in the finite-entry case. Thus $J$ changes sign once from positive to negative.
+
+Let $S$ be the switching value. Factoring $Q_L(D)=v(D-n)(D-b)$ gives
+
+$$
+(D-b)(P-S)=\frac{x^n}{v}\int_0^x J(y)y^{-n-1}\,dy .
+$$
+
+The lower endpoint contributes zero by the small-demand powers. The integral first increases, then decreases to minus infinity since $J$ is asymptotic to a negative multiple of $x^\theta$. Its unique zero $x_*$ therefore maximizes $(P-S)x^{-b}$, strictly after the residual changes sign. The maximum is positive since the ratio decreases to zero. Below $x_*$ use the premium formula of Step 7, above it use $P$. This function dominates exercise, is continuously differentiable, solves the continuation equation below and has negative residual above. Discounted Itô verification with switch payoff $F$ gives an upper bound on every strategy, attained by first passage or immediate exercise. Localization is justified by growth bounded by a constant times $1+x^\theta$ and $Q_L(\theta)<0$ (one may increase the exponent slightly). This proves uniqueness of the optimal pair, without requiring unimodality of every fixed-scale search objective. $\square$
+
+*Switching value in incomplete beta functions.* Define $M_j(l,z)=\int_l^z F(y)y^{-j-1}dy$. Split at $H$. On the low branch integrate $F(H)y^h/H^h$ directly, and on the precommitted high branch integrate the affine terms. Above $H$ with scale chosen at the switch use $C=C_{A_H}$ and $t_y=x_{A_H}^{-1}(y)$, with $t_\infty=1$. Then
+
+$$
+M_j(l,z)=\frac{d k_0 C^{-j}}{\alpha}
+\sum_{i=0}^2 a_i
+B_{[t_l,t_z]}\left(1/m-pj+i,(p+1)j-1/m-1\right),
+$$
+
+where $(a_0,a_1,a_2)=(up,u+wp,w)$. Here $B_{[s,t]}(a,b)$ integrates $q^{a-1}(1-q)^{b-1}$ directly between the indicated limits. Negative parameters are harmless at interior endpoints. At infinity the required index $j=b>\theta$ guarantees convergence. The formula follows by multiplying the optimized payoff above by $x^{-j}d\log x$, using $d\log x=(p+t)dt/[t(1-t)]$. Thus
+
+$$
+S(x)=\frac{\lambda}{v(b-n)}
+[x^n M_n(0,x)+x^b M_b(x,\infty)].
+$$
+
+At entry the upper integral cancels, leaving
+
+$$
+(b-e)P=\frac{\lambda}{v}x^n M_n(0,x),\qquad x=x_g(t).
+$$
+
+This also proves that the two triggers coincide if the precommitted trigger lies below $H$ under the single-crossing condition. At baseline the inverse scale coordinate is algebraic, since $t^6=(x/C)^5(1-t)^{11}$. The beta formula removes quadrature but does not supply a radical expression for this inverse or an explicit generic trigger.
 
 *Remark on the pure-power form of $F_L$ (approximation).*
 
@@ -342,7 +409,84 @@ $$
 $$
 because $\mathrm{d}\ln a/\mathrm{d}\ln K = \alpha(2 - s_F)$. The share $s_F$ is increasing in $K$ and $K\Theta'/\Theta = (\delta K/r + \gamma c K^\gamma)/(\delta K/r + cK^\gamma)$ rises from $1$ to $\gamma$, so the derivative is strictly decreasing in $K$. It is positive as $K \to 0$ if and only if $2\alpha\beta_H > \beta_H - 1$ and negative as $K \to \infty$ if and only if $\alpha\beta_H < \gamma(\beta_H - 1)$, which are the two conditions of the statement. The coefficient therefore has a unique interior maximizer, the root of @eq-follower-foc. With $T_L = 0$ the share is one and the condition is @eq-foc-K, the single firm's post-switch problem of Proposition 1(ii); the small-capacity condition is weaker than the upper bound of (A2) because the follower's small-capacity elasticity is $2\alpha$.
 
-Three qualifications. First, the statement is for the claim that operates forever. With the option to stop, the entry payoff gains a term proportional to $X^{\beta_H^-}$ and the trigger and capacity are computed numerically; at the baseline equilibrium they are $0.18\%$ and $0.16\%$ lower. Second, the statement concerns entry at the trigger. A follower that finds demand above $X_F^*$ at the switch enters at once, at the capacity that maximizes the entry payoff at that demand; that the exercise region is the upper set $[X_F^*, \infty)$ is checked with a linear complementarity problem and not proved. Third, the comparison with the single firm in the statement (a larger and later entrant) is a property of the solved policies at the baseline calibration.
+Three qualifications. First, the statement is for the claim that operates forever. With the option to stop, the entry payoff gains a term proportional to $X^{\beta_H^-}$ and the trigger and capacity are computed numerically; at the baseline equilibrium they are $0.18\%$ and $0.16\%$ lower. Second, the statement concerns entry at the trigger. A follower that finds demand above $X_F^*$ at the switch enters at once, at the capacity that maximizes the entry payoff at that demand; the argument below establishes the upper exercise region, also checked by a linear complementarity solve. Third, the comparison with the single firm in the statement (a larger and later entrant) is a property of the solved policies at the baseline calibration.
+
+*Part (i), continued. Shutdown and par debt.* Write $h=\beta_H$, $m=\gamma-1$, $d=\delta/r$ and $I=cK^\gamma$. Fix rival training $T_L$, write $a(K)=A_H K^\alpha s_F(K)$ and $\eta=D_K\log a=\alpha(2-s_F)$, where $D_K=K\partial_K$. Let $0\le\ell<1$, $B=r_c\ell/r\ge0$, $Q=dK+B cK^\gamma$, $y=a(K)x/Q$, $j=\beta_H^-<0$, $z_D=j/(j-1)$. Above shutdown the entry payoff is $Q f(y)-(1-\ell)cK^\gamma$ with
+
+$$
+f(y)=y-1+(1-z_D)(y/z_D)^j,\quad Y=y f'(y).
+$$
+
+For perpetual operation substitute $f=y-1$ on $y>1$. The response curve is indexed by $y$.
+
+$$
+z=f-Y/h,\quad
+K=\left[\frac{dz}{c(1-\ell-Bz)}\right]^{1/m},
+$$
+$$
+q=1+\frac{mBz}{1-\ell},\quad
+E=q-\gamma/h+(\gamma-q)f/Y .
+$$
+
+Use $z>0$, $Bz<1-\ell$. Set $s=2-E/\alpha$. For $0<s\le1$ the rival, follower trigger and capacity are given parametrically by
+
+$$
+T_L=K[(1-s)/s]^{1/\alpha},\qquad
+X_F=yQ/(A_H K^\alpha s),\qquad K_F=K.
+$$
+
+**Derivation and uniqueness.** Maximizing the payoff times $x^{-h}$ over demand gives $z=(1-\ell)cK^\gamma/Q$. Differentiating in scale at fixed demand gives $q f+(\eta-q)Y=\gamma z$ with $q=D_K\log Q$, hence $\eta=E$.
+
+The elasticity $Y/f$ decreases strictly from infinity to one. Indeed with $l=\log(y/z_D)>0$, $Y=z_D(e^l-e^{jl})$ has strictly decreasing log derivative. Since $f=\int_0^l Y(s)ds$, $f/Y$ increases strictly by integrating $Y(l-t)/Y(l)$ over $0<t<l$. The perpetual case follows directly. Thus $z=f(1-Y/(hf))$ increases from zero to infinity on its positive branch. For each scale the demand maximum is unique by the sign of $Y-h(f-(1-\ell)cK^\gamma/Q)$. Along that maximum $E$ increases strictly since $q$ is nondecreasing, $q<\gamma$ and $0<f/Y<1$. Its limits are $1-1/h$ and $\gamma(1-1/h)$, the latter also when $B>0$ because $q\to\gamma$. By A2 these straddle $\alpha$. The actual elasticity $\eta$ is nonincreasing from at least $\alpha$ to $\alpha$. Thus the optimized coefficient derivative has sign $\eta-E$ and crosses zero exactly once. This replaces a two-dimensional numerical maximization by a monotone inversion.
+
+**Why exercise above the trigger is optimal.** In log demand and log scale, log installed equity is concave. Indeed $\log Q+\log f(\exp(\log a+\log x-\log Q))$ is concave in the two inputs $\log a+\log x,\log Q$, increasing in the first and decreasing in the second since $Y/f>1$. The first input is concave and the second convex. Restrict to the operating domain, a convex set. Subtracting the equity outlay preserves log concavity on the positive-payoff domain because $\log(e^U-e^V)=U+\log(1-e^{V-U})$ is concave, increasing in $U$ and decreasing in $V$, and log outlay is affine. Maximizing this log payoff over log scale preserves concavity by projection of the hypograph.
+
+Consequently the optimized positive payoff has nonincreasing elasticity, at most $h$ above the trigger and positive by monotonicity. There the H generator less discount applied to the payoff, divided by payoff, is $Q_H(e)+vDe\le0$ since $0\le e\le h$. This inequality holds in distributions too, as any singular curvature of the log payoff is negative. Joining to the maximizing power below the trigger gives a majorant with no upward slope jump. Discounted supermartingale verification (or generalized Itô with the negative curvature measure) gives optimality, with equality by first passage from below. This covers scale chosen at observed demand. The fixed-scale version follows by omitting the projection.
+
+*Fair debt.* Assume $0<\ell<1$ and zero H recovery as in @eq-recovery. Let $a(K)=A_H K^\alpha s_F(K)$, $\eta=\alpha(2-s_F)$, $z_D=j/(j-1)$, and use the normalized demand $y=a(K)x/Q$ with $Q=dK+C/r$. For $y>z_D$ define
+$$
+w=(y/z_D)^j,\quad f=y-1+(1-z_D)w,\quad Y=y-z_Dw,
+$$
+$$
+R=\ell/(1-w),\quad A=-jRw/[(1-w)(1-\ell)].
+$$
+Fair pricing gives $C=rRI$, $Q=dK+RI$ and $x=yQ/a(K)$. Write $U=(1-\ell)I/Q$. The entry payoff is $Q(f-U)$. In these coordinates there is no inner coupon iteration.
+
+At fixed scale $\partial_{\log y}\log Q=-AU$. Differentiating the option coefficient $Q(f-U)x^{-h}$ gives
+$$
+Y-AUf=h(f-U)(1-AU).
+$$
+Consequently, putting $Z=f-Y/h$ and $B=1+A(1-1/h)f$, the relevant solution is
+$$
+\boxed{U=\frac{2Z}{B+\sqrt{B^2-4AZ}},\qquad
+K=\left(\frac{dU}{c(1-\ell-RU)}\right)^{1/(\gamma-1)}.}
+$$
+At fixed $y$ the scale elasticity of $Q$ is $q=1+(\gamma-1)RU/(1-\ell)$. The remaining condition is
+$$
+\eta(K)=q-\gamma/h+(\gamma-q)\frac{f}{h(f-U)}.
+$$
+Thus for a given rival only one scalar inversion remains. Equivalently call the right side $e$, set $s_F=2-e/\alpha$ and recover $T_L=K[(1-s_F)/s_F]^{1/\alpha}$, $X_F=yQ/a(K)$ and the spread $r(R/\ell-1)$. Retain $0<s_F\le1$, $0<U<f$, $RU<1-\ell$ and $AU<1$.
+
+**Proof of branch and global uniqueness.** Maximize over all $K,y$ with positive payoff first. For fixed $K,x$ a higher coupon strictly reduces operating equity while alive, so a maximizer selects the smallest feasible coupon. At fixed $K$, $yQ$ diverges at both ends and has a unique minimum because $AU=(-j)wRI/[(1-w)Q]$ decreases strictly from infinity to zero. The minimum cannot maximize the coefficient since its log-demand-coordinate payoff derivative there is $Q(Y-f)>0$ with $Y-f=1-w$. Hence $AU<1$. The timing equation implies $h(f-U)>f$, so $U<(1-1/h)f$. The quadratic $AU^2-BU+Z$ is negative at $(1-1/h)f$ since $Y>f$. The admissible root must be the smaller one and requires $Z>0$.
+
+Existence follows from the upper bound $Q f<a(K)x$ and $x>z_D(dK+\ell I)/a(K)$. The coefficient is bounded by a constant times $a(K)^h(dK+\ell I)^{1-h}$, tending to zero at both scale extremes by A2. On compact scale intervals it tends uniformly to zero at both demand-coordinate extremes. Positive values are attainable at large finite $y$.
+
+For uniqueness take $k=\log K$, $t=\log y$, $P=\log Q$, $G=\log f$, $J=\log[(1-\ell)I]$. The log coefficient is
+$$
+\log(e^{P+G}-e^J)-hP-ht+h\log a.
+$$
+The first term is concave in its displayed inputs on $P+G>J$ by the log-difference identity. At an admissible stationary point the total coefficient on $P$ in its supporting plane is $f/(f-U)-h<0$. The coefficient on $G$ is positive. Now $P$ is convex in $(k,t)$ by log-sum-exp and convexity of $-\log(1-w)$, $G$ is strictly concave in $t$ by the decreasing elasticity proved above, $J$ is affine, and $\log a$ is concave in $k$. The supporting plane therefore bounds the entire objective above by a strictly concave function tangent at the candidate. Strictness in $k$ follows from the two distinct powers in $Q$. Its gradient vanishes there, proving global uniqueness even if the original positive-payoff domain is not convex. Thus the coefficient has a unique optimum.
+
+**Immediate exercise above the trigger.** Keep the actual H pricing and default exponent $j$ fixed. Replace only the exponent on demand in the coefficient maximization by $\beta\in(\theta,h]$, where $\theta=\gamma/(\gamma-\alpha)$. Throughout this interval A2 holds with $\beta$ in place of $h$. All the existence and uniqueness arguments just given still apply. Write $x_\beta$ for the unique maximizing demand and $B_\beta$ for the maximum coefficient.
+
+The maximizer varies continuously by uniqueness and the uniform bounds on compact exponent intervals in the existence proof. Comparing the two maximizing inequalities for different exponents shows $x_\beta$ increases weakly as $\beta$ falls. In fact $x_\beta\to\infty$ as $\beta\downarrow\theta$. Otherwise along a bounded sequence scale stays bounded above since $x>z_D(dK+\ell I)/a(K)$, and bounded away from zero since the coefficient is bounded below by a fixed positive candidate and $a(K)\to0$. The normalized demand then stays in a compact interior interval and the payoff stays positive. A limiting pair would attain the global maximum at $\theta$ and obey the same first-order conditions. But there
+$$
+\alpha\le\eta=q-\gamma/\theta+(\gamma-q)f/[\theta(f-U)]
+<\gamma(1-1/\theta)=\alpha,
+$$
+an impossibility. Here $q<\gamma$ and $\theta(f-U)>f$ follow as before.
+
+Every $x\ge X_F=x_h$ is therefore touched by some power $B_\beta x^\beta$ dominating the entry payoff everywhere. Since $Q_H(\beta)\le0$, the discounted power is a nonnegative supermartingale. No stopping time can improve on exercise at its point of contact. Below $X_F$ the $h$-power bound is attained by first passage, with strict dominance over immediate entry by uniqueness. Thus the upper exercise set follows analytically also for fair debt when the follower can choose scale at exercise.
 
 *Part (ii): allocation (analytical static allocation; equilibrium allocation numerical).* Consider a firm that enters before the switch against an installed rival. Once both firms are installed no decision remains, so its installed value is $A_{\text{eff},i}X - \delta K_i/r$ with $A_{\text{eff},i}$ given by @eq-a-eff-duopoly, exactly, for the claim that operates forever. Write the Tullock contest payoff over the regime-relevant capacity measure $u$ (with rival measure $\bar{u}$ fixed) as $f(u) = u^{2\alpha} / (u^\alpha + \bar{u}^\alpha)$. Differentiating,
 $$
@@ -367,7 +511,7 @@ V_{\text{follow}}(X) &= W(X) + \bigl[F(X_L) - W(X_L)\bigr]\Bigl(\frac{X}{X_L}\Bi
 $$ {#eq-values-before-entry}
 with $F(X_L)$ the follower's value against the policy the leader installs at $X_L$. The follower's value before the leader's entry is $V_{\text{follow}}$, the value of waiting for that entry or for the switch. It is not $F(X)$, which is what the follower would be worth if the leader invested at $X$.
 
-*The leader's deviations.* Given that the follower never invests first, the leader faces a stopping problem with payoff $L^*(X)$ and waiting value $W$. Investing at a trigger $\bar{X}$ is worth $W(X) + h(\bar{X})X^{\beta_L^+}$ below it, with $h(X) = [L^*(X) - W(X)]X^{-\beta_L^+}$, so among triggers the best is the maximizer of $h$, which is @eq-first-investment. I compute $h$ on a logarithmic scan with ten demand levels per decade, from $0.03$ times the lower of the single firm's triggers $X_H^*$ and $X^*$ to ten times the higher ($32$ levels at baseline), extended by a decade at a time at an end where the maximum lies (at most three decades at each end), and refine its maximum by a bounded search. The scan does not refer to $X_P$, so $X_L$ is located also where the game has no rent-equalization trigger (Internet Appendix E). The equilibria reported in this appendix and in @sec-duopoly are located on this scan; no cell needed an extension. A scan anchored at $X_P$ instead ($26$ demand levels from $0.03$ to $10$ times $X_P$) gives $X_L$ within $2 \times 10^{-4}$ in relative terms in every cell. At each arrival rate $h$ is negative at the bottom of the scan, where leading is worth less than mutual waiting, rises to a single peak at $X_L$ and falls beyond it. A best trigger need not be a best stopping rule, so I also solve the leader's problem without restricting it: with $u = V - W$ and $\mathcal{A}$ the operator of @eq-hjb-L, the linear complementarity problem $\min\{-\mathcal{A}u,\; u - (L^* - W)\} = 0$ is solved by policy iteration on $4{,}001$ log-spaced demand levels over the scanned range, with $L^* - W$ interpolated from the scan and no assumption on the shape of the investment region. In every cell the leader invests at every scanned demand level above a boundary and at none below it, the boundary agrees with $X_L$ to within $0.26\%$, and the value below it agrees with @eq-values-before-entry to within $3 \times 10^{-4}$ in relative terms.
+*The leader's deviations.* Given that the follower never invests first, the leader faces a stopping problem with payoff $L^*(X)$ and waiting value $W$. Investing at a trigger $\bar{X}$ is worth $W(X) + h(\bar{X})X^{\beta_L^+}$ below it, with $h(X) = [L^*(X) - W(X)]X^{-\beta_L^+}$, so among triggers the best is the maximizer of $h$, which is @eq-first-investment. I compute $h$ on a logarithmic scan with ten demand levels per decade, from $0.03$ times the lower of the single firm's triggers $X_H^*$ and $X^*$ to ten times the higher ($32$ levels at baseline), extended by a decade at a time at an end where the maximum lies (at most three decades at each end), and refine its maximum by a bounded search. The scan does not refer to $X_P$, so $X_L$ is located also where the game has no rent-equalization trigger (Internet Appendix E). The equilibria reported in this appendix and in @sec-duopoly are located on this scan; no cell needed an extension. A scan anchored at $X_P$ instead ($26$ demand levels from $0.03$ to $10$ times $X_P$) gives $X_L$ within $2 \times 10^{-4}$ in relative terms in every cell. At each arrival rate $h$ is negative at the bottom of the scan, where leading is worth less than mutual waiting, rises to a single peak at $X_L$ and falls beyond it. To check the stopping set above the trigger I also solve the leader's problem without restricting it: with $u = V - W$ and $\mathcal{A}$ the operator of @eq-hjb-L, the linear complementarity problem $\min\{-\mathcal{A}u,\; u - (L^* - W)\} = 0$ is solved by policy iteration on $4{,}001$ log-spaced demand levels over the scanned range, with $L^* - W$ interpolated from the scan and no assumption on the shape of the investment region. In every cell the leader invests at every scanned demand level above a boundary and at none below it, the boundary agrees with $X_L$ to within $0.26\%$, and the value below it agrees with @eq-values-before-entry to within $3 \times 10^{-4}$ in relative terms.
 
 *The follower's deviations.* Investing first at $X < X_L$ pays the designated follower at most $L^*(X)$, because the other firm then follows. From @eq-values-before-entry, $V_{\text{follow}}(X) - V_{\text{lead}}(X) = [F(X_L) - L^*(X_L)](X/X_L)^{\beta_L^+}$, and $V_{\text{lead}}(X) \geq L^*(X)$ for $X \leq X_L$ is the leader's condition just verified. The follower's condition therefore holds at every demand level up to $X_L$ whenever $F(X_L) \geq L^*(X_L)$, that is, whenever $X_L \leq X_P$, and also wherever the game has no rent-equalization trigger, since $F \geq L^*$ at every scanned demand level there. On the grid $F/L^*$ at $X_L$ is $1.104$ at baseline and lies between $1.004$, at $\lambda = 0.50$, and $1.140$, at $\lambda = 0.03$ (@tbl-duopoly-order). Evaluated directly at the scan points, the follower's value of waiting exceeds the value of investing first by at least $6.9\%$ of the former at baseline and by at least $0.3\%$ in every cell. After the leader has invested, the follower's policy solves its own stopping problem, which is checked against a linear complementarity solve (Internet Appendix B). Off the equilibrium path, if the leader has not invested at a demand level between $X_L$ and $X_P$, the follower still prefers that the leader invest, because $L^* < F$ below $X_P$. Above $X_P$ both firms want to lead and the strategies are not an equilibrium of the subgames that start there; when the game starts below $X_L$, demand cannot reach them before the leader has invested.
 
@@ -384,6 +528,118 @@ Three further facts bear on the role of $X_P$. First, it is an upper bound on th
 
 *Parts (iv) and (v) and Remark 4 (numerical findings).* These have no analytical derivation. The shapes in $\lambda$ of the trigger, the leader's capacity, the distance to the boundary at entry and the spread at entry are read off the solved equilibria in @tbl-duopoly-beliefs and @tbl-spread-entry, and the effects of leverage under the two debt conventions off @tbl-duopoly-leverage. The mechanism behind the spread in part (v) is that two things move with $\lambda$ besides the distance $X_L/X_D$: the root $\beta_L^-$, which becomes more negative as $\lambda$ rises and so lowers the value of the default claim at a given distance, and the level of the boundary relative to the coupon. The spread at entry is therefore not monotone in $\lambda$ (@tbl-spread-entry). $\square$
 
+**Additional results for the strategic leader.** Write $D=x\partial_x$, $v=\sigma^2/2$, $b=\beta_L^+$, $n=\beta_L^-$, $h=\beta_H$, $j=\beta_H^-$ and $I=cK^\gamma$.
+
+*Deviations from low demand.* Let $M$ be either firm's selected H continuation payoff when neither firm has entered and $W$ its pre-switch waiting value. Write $L^*$ for the optimized leader payoff including the sunk contribution. Suppose
+$$
+H_*=\max_{y>0}(L^*(y)-W(y))y^{-b}>0
+$$
+is attained at $a$. Starting at $x\le a$, no stopping time improves on first passage to $a$. Indeed the incremental value over waiting at any stopping time $\tau$ before the switch $\zeta$ is bounded by
+$$
+H_* E_x[e^{-r\tau}X_\tau^b 1_{\tau<\zeta}]\le H_*x^b
+$$
+by optional sampling of the nonnegative killed martingale. Continuity and the first-passage transform give equality at $a$. This applies even if the upper exercise set is disconnected. If the follower payoff at that policy satisfies $F(a)\ge L^*(a)$, its continuation exceeds the leader's by $(F(a)-L^*(a))(x/a)^b$. It cannot gain by leading at any earlier stopping time, by the same bound. This proves the low-demand incentive constraints conditional on global maximization, the stipulated role protocol and correctly solved continuations. A finite scan alone cannot certify the global maximum.
+
+*Timing.* Fix inference $N$, training $T$, $K=N+T$, coupon $C$, lower exit boundary $s$, and any higher pre-switch follower boundary. Put $q=\delta K+C$, $J=(1-\ell)I$ and let $U$ denote installed leader H equity including strategic dilution. Before follower entry, $Q_L(D)E=-G$ with $G(y)=N^\alpha y-q+\lambda U(y)$. Since $E(s)=DE(s)=0$, integrating $v(D-n)(D-b)E=-G$ gives
+$$
+(D-b)E(x)=-\frac{x^n}{v}\int_s^x G(y)y^{-n-1}dy.
+$$
+For $W$ replace $G$ by $\lambda M$ and $s$ by zero. Thus an interior par or unlevered leader optimum satisfies
+$$
+\boxed{vbJ x^{-n}=\int_s^x G(y)y^{-n-1}dy-
+\lambda\int_0^x M(y)y^{-n-1}dy.}
+$$
+This follows by the envelope theorem at a smooth optimum. All multiples of $x^b$ drop out, even when there is a finite upper matching boundary. Upper-tail information still enters through $s$ and the installed H policy. Below the H follower trigger the first integral is elementary since $U$ is piecewise affine plus two powers. Below the H race trigger the second integral is elementary too. Above the race trigger the relevant continuation is the reoptimized H follower payoff.
+
+The H leader boundary is unique for positive training. Let $f$ denote the H follower trigger, $R=A_HT^\alpha$, and $e_f$ the leader equity matched there. Starting from zero value and slope at $z<f$, its value at $f$ is
+$$
+B(z)=\int_z^f\frac{(f/y)^h-(f/y)^j}{v(h-j)}
+[q-(r-\mu_H)Ry]\frac{dy}{y}.
+$$
+This is variation of constants for the H equation. The kernel is positive. Hence $B$ decreases strictly up to $q/[(r-\mu_H)R]$ and increases thereafter to zero if the turning point is below $f$. It diverges positively at zero for $q>0$. For $e_f>0$ there is exactly one solution to $B(z)=e_f$. For zero terminal equity use the interior root if the turning point is below $f$, otherwise exit throughout. The interior solution is nonnegative since it first rises and, beyond the flow sign change, cannot have a negative interior minimum. This establishes uniqueness for this boundary independently of the calibration.
+
+*Allocation.* Suppose the follower waits for the switch in a neighborhood of the policy, as in the baseline computation. Vary $N$ holding $T$ fixed. The H rival sees exactly the same training stock, so its response is unchanged. Let $A$ be the discounted expected time until leader exit, including time in H. Define
+$$
+B_L=\frac{x-s(x/s)^n}{r+\lambda-\mu_L}.
+$$
+This is discounted demand exposure until exit or switching, by subtracting the continuation at first passage to $s$ from the perpetual L integral. Smooth pasting removes exit-time derivatives in equity. Thus $E_N|_C=\alpha N^{\alpha-1}B_L-\delta A$ and $E_C=-A$. For par debt $C=r_c\ell I$, so
+$$
+\boxed{\phi_L=1-\frac1K
+\left[\frac{\alpha B_L}{(\delta+r_c\ell I')A+(1-\ell)I'}\right]^{1/(1-\alpha)}.}
+$$
+With positive coupon the model's zero H recovery gives $A=[D_{\mathrm{debt}}(x)-R_s(x/s)^n]/C$, where $R_s$ is recovery at L exit. With zero coupon use the unit annuity at the same exit policy. The identity is conditional on equilibrium scale and boundaries. It removes the derivative of the follower's capacity from one of the two policy equations. In particular $\phi_L<\phi^*$ iff $\alpha B_L$ exceeds the denominator inside the brackets times $[K(1-\phi^*)]^{1-\alpha}$. The sign remains conditional on the equilibrium policy.
+
+*Fair issuance.* Use $\mathcal D(x,N,T,C)$ for debt value, including recovery and endogenous exit. On a regular smallest-root branch with $\mathcal D_C>0$, eliminate the coupon derivative by imposing $\mathcal D=\ell I$. For the timing equation above add $v x^{-n} A D\mathcal D/\mathcal D_C$ to its left side, since $DC=-D\mathcal D/\mathcal D_C$ and $E_C=-A$. Here $D\mathcal D$ holds coupon fixed. In the allocation condition replace the denominator inside the brackets by
+$$
+\delta A+(1-\ell)I'+A(\ell I'-\mathcal D_N)/\mathcal D_C .
+$$
+Both partials include movements of the recovery and default boundaries. This is why replacing the par rate by the observed fair spread in the par FOC is incorrect. At a debt-capacity fold or a recovery kink this differentiable reduction need not apply. The strategic training condition and coupled pre-switch pricing remain implicit.
+
+*Local mixing condition.* Wherever $F>L^*$ and both players mix with a finite intensity, indifference forces value $L^*$. The opponent's hazard must be
+$$
+\rho(x)=-\frac{Q_L(D)L^*(x)+\lambda M(x)}{F(x)-L^*(x)}.
+$$
+This follows by adding $\rho(F-L^*)$ to the continuation equation. It is nonnegative on any smooth region where immediate leadership solves the assigned stopping problem. With these boundary values, killed Itô verification on compact subintervals proves local indifference. Conditional on the demand path and no switch, the probability neither invests by time $t$ inside that interval is $\exp(-2\int_0^t\rho(X_u)du)$. This does not specify play at rent equalization, simultaneous investment, or continuation in the preemption region. A global symmetric equilibrium needs those choices.
+
+**Analytical comparisons for Numerical Finding 1.** The full finite-error comparisons in Internet Appendix B depend on the policies chosen under each belief. The following results isolate the effects of allocation, the units of the error and the assignment of roles.
+
+*Allocation alone.* Write $p=1/(1-\alpha)$, $t=\lambda_{\mathrm{true}}A_H$, $z=\lambda_{\mathrm{belief}}A_H$. At common entry demand and capacity, the belief chooses $\phi=z^p/(1+z^p)$, so the only belief-dependent revenue factor and its slope are
+$$
+G_t(z)=\frac{1+t z^{p-1}}{(1+z^p)^\alpha},\qquad
+G'_t(z)=(p-1)(t-z)\frac{z^{p-2}}{(1+z^p)^{1+\alpha}}.
+$$
+The following are global comparisons for any finite matched pair with positive arrival rates, in the single-firm going-concern problem.
+
+* **Equal level errors.** If $\alpha\le1/2$, the pessimist loses strictly more. The weight multiplying $t-z$ decreases strictly, so integrating equal distances on each side proves the claim.
+* **Equal errors in expected years.** Under the same condition the optimist loses strictly more. Substitute $z\mapsto1/z$, $t\mapsto1/t$ and use $G_t(z)=tG_{1/t}(1/z)$. This reverses the sides.
+* **Equal log errors.** For any $0<\alpha<1$, the pessimist loses more exactly when $\lambda_{\mathrm{true}}>r-\mu_H$. At equality the losses agree. Indeed at distance $s>0$ the ratio of the optimistic to pessimistic marginal loss magnitudes in log coordinates is
+$$
+\left[\frac{e^{ps}+t^p}{1+t^p e^{ps}}\right]^{1+\alpha}.
+$$
+Its sign relative to one is independent of $s$, which proves the integrated result.
+
+These rankings survive optimizing scale under the truth separately for each imposed allocation at the same demand, since the optimized payoff increases in its revenue coefficient. They do not automatically apply to policies that also choose timing and scale under the mistaken belief, or to the averaged decomposition in Internet Appendix B. At true rate 0.05 the allocation-only log ranking actually favors the pessimist, illustrating the distinction.
+
+*Timing and scale.* For any finite mistaken entry level $x_i\ge x_0$, including immediate entry at its reoptimized scale, put
+$$
+H_i=\frac{x_i K_i^\alpha G_t(z_i)/(r-\mu_L+\lambda_{\mathrm{true}})-\Theta(K_i)-S(x_i)}{x_i^b}.
+$$
+Set $H_i=0$ for a policy of waiting for the switch. Evaluate $S$ and $b=\beta_L^+$ under the true rate. Then
+$$
+\mathcal L_i=\frac{H_*-H_i}{H_*+S(x_0)x_0^{-b}},
+$$
+where $H_*$ denotes the coefficient of the correct policy. This follows by subtracting the common switching claim. In particular pairwise loss ratios are independent of reference demand while it stays below all relevant triggers, provided the denominator loss is nonzero. This holds also for mistaken leaders facing a common waiting continuation and fixed policy choices in that range, replacing the payoff and switching claim by their strategic versions. Immediate investment can break invariance.
+
+For an interior smooth policy write $u=\log(\lambda_{\mathrm{belief}}/\lambda_{\mathrm{true}})$, $a(u)$ for its vector of decisions and $H(a)$ for the true premium coefficient. Let $B=H_*+S(x_0)x_0^{-b}$. At the true interior optimum $H_a=0$. Hence
+$$
+\mathcal L(u)=A_2 u^2+A_3u^3+O(u^4),
+$$
+where
+$$
+A_2=-H_{aa}[a',a']/(2B),\quad
+A_3=-\{H_{aaa}[a',a',a']+3H_{aa}[a',a'']\}/(6B).
+$$
+All derivatives are at zero, assuming four smooth derivatives and no regime change. To obtain them without reoptimizing nearby policies, write the scalar entry equation above as $R(t,u)=0$ in its scale coordinate $t$ (local to this equation). Then
+$$
+t'=-R_u/R_t,\qquad t''=-(R_{uu}+2R_{ut}t'+R_{tt}t'^2)/R_t.
+$$
+The strict residual crossing ensures $R_t\ne0$ there. Substitute the explicit demand, capacity and allocation curves.
+
+For symmetric relative errors $s$ in rates, log rates or expected years, respectively, the optimistic loss minus the pessimistic loss has leading cubic coefficient
+$$
+2(A_3-A_2),\qquad 2A_3,\qquad 2(A_3+A_2).
+$$
+
+This follows by substituting $\log(1\pm s)$, $\pm s$ and $-\log(1\mp s)$ for $u$. In particular, if $-A_2<A_3<0$, pessimism costs more locally in levels and logs, while optimism costs more in years. A vanishing cubic coefficient requires higher orders.
+
+*Role reversal.* When a mistaken follower takes the lead and obtains the same true value as the mistaken leader, write $V_F,V_L$ for correctly informed initial values and $p=1-V_L/V_F$. Then
+$$
+\mathcal L_F=p+(1-p)\mathcal L_L,\qquad
+p=\frac{[F(X_L)-L^*(X_L)](x_0/X_L)^b}{V_F}.
+$$
+
+Here $b=\beta_L^+$. The second equality uses the common waiting claim in @eq-values-before-entry. A follower retaining its role and waiting for the switch under both beliefs loses zero when its continuation policies coincide. The location of the role changes still requires the strategic comparison.
+
 \newpage
 
 @tbl-result-taxonomy summarizes the analytical status of each result.
@@ -392,8 +648,8 @@ Three further facts bear on the role of $X_P$. First, it is an upper bound on th
 |:-------|:-------------------|:-------|:-------|
 | Proposition 1(i) | Optimal $\phi^*$; interiority and uniqueness; comparative statics in $\lambda$ and $\mu_H$ | Closed-form | Assumption 1; every version of the single-firm problem |
 | Proposition 1(ii) | Post-switch trigger $X_H^*$, capacity $K_H^*$ and immediate exercise above the trigger | Closed-form policy, verified by optimal stopping | Assumption 1 |
-| Proposition 1(iii) | Pre-switch $(X^*, K^*)$ with precommitted post-switch scale | Implicit function (system solved numerically); single solution computational | Assumption 1; all parameterizations tested |
-| Single firm, scale chosen at the switch | Waits for the switch at baseline; finite pre-switch trigger when the waiting margin @eq-waiting-margin is below one | Analytical (Lemma 1); Lean checks the cost, moment, revenue and polynomial comparisons; the stopping-time argument is on paper | (A1), (A2), positive arrival rate; finite threshold from low demand |
+| Proposition 1(iii) | Pre-switch $(X^*, K^*)$ with precommitted post-switch scale | Implicit function (system solved numerically); unique under the sufficient condition following Lemma 1 | Assumption 1; all parameterizations tested |
+| Single firm, scale chosen at the switch | Waits for the switch at baseline; finite pre-switch trigger when the waiting margin @eq-waiting-margin is below one | Analytical (Lemma 1); Lean checks the cost, moment, revenue and polynomial comparisons; the stopping-time argument is on paper | (A1), (A2), positive arrival rate; upper exercise set under the additional sufficient condition |
 | First passage from entry | Probability of reaching the L boundary before the switch and by $T$ (@eq-passage-switch) | Closed-form conditional on the boundary | Fixed boundary, independent exponential switch |
 | Proposition 2(i) | Default boundary increasing in leverage and coupon | Closed-form | Assumption 1 |
 | Proposition 2(ii) | Faith-based survival; closed-form thresholds $\underline{\phi}$ ($A_{\text{eff}}$-channel) and $\tilde{\phi}$ (both channels); two baseline crossings at $\phi^*$ | Closed-form thresholds; rational root isolation at baseline | Assumption 1; symmetric shares |
@@ -401,6 +657,7 @@ Three further facts bear on the role of $X_P$. First, it is an upper bound on th
 | Corollary 1 | Installed going-concern value increasing and concave in $\lambda$ if and only if $\phi > \underline{\phi}$; news asymmetry | Closed-form | Assumption 1; single installed firm, any $(X, K, \phi)$ |
 | Corollary 1, with the option to stop | Same shape for unlevered value with shutdown, levered equity, and the installed leader | Computational | Baseline; $\lambda \in [0.02, 0.80]$; away from the boundary; leader at its policy (Internet Appendix A) |
 | Proposition 3(i) | Follower's post-switch capacity and trigger | Scalar condition with a unique root | Assumption 1; claim without the option to stop |
+| Proposition 3(i) with exit | Unique post-switch follower pair and upper exercise set | Analytical, scalar inversion | Assumption 1, Tullock shares, shutdown or par or fair debt, zero H recovery, scale chosen at exercise |
 | Proposition 3(ii) | Unique static best response; $\phi^*$ against a rival at $\phi^*$ | Strict concavity and common-split first-order condition | Fixed capacities, $\lambda>0$, $0<\alpha\leq1/2$ |
 | Proposition 3(ii) | Leader's $\phi_L$ below $\phi^*$ | Numerical | Baseline at ten arrival rates |
 | Proposition 3(iii) | First investment at $X_L$: one firm leads, the other follows, and neither deviates | Numerical (no-deviation conditions on a demand scan and a linear complementarity solve of the leader's problem) | Baseline at ten arrival rates; leverage $0.20$ at baseline; leverage $0.40$ and $0.65$ under both debt conventions at eight |
@@ -408,6 +665,7 @@ Three further facts bear on the role of $X_P$. First, it is an upper bound on th
 | Proposition 3(iii) | Uniqueness among asymmetric equilibria; the symmetric mixed equilibrium; the assignment of roles; the continuation after a switch with neither firm installed; uniqueness of $X_P$ | Not established | n.a. |
 | Proposition 3(iv)--(v) | Shapes in $\lambda$ of $X_L$, $K_L$, $X_L/X_D$ and the spread at entry | Numerical | Same grid |
 | Remark 4 | Effects of leverage under par and fairly priced debt | Numerical | Baseline; leverage $0.20$, $0.40$, $0.65$ |
+| Allocation channel of Numerical Finding 1 | Ranking for equal level, log and expected-time errors | Analytical | Common timing and scale, single firm, $\alpha\le1/2$ for levels and time |
 | Numerical Finding 1 | Dario's dilemma: losses from a pessimistic and an optimistic belief, matched in $\lambda$, in $\log\lambda$ and in $1/\lambda$ | Numerical (exact values of the mismatched policies) | Baseline; eleven beliefs for the single firm in both versions of its problem, three reference demands, true rates $0.05$, $0.10$ and $0.20$; thirteen beliefs and five leverage levels in the entry equilibrium |
 
 : Analytical status of model results. The Method column uses the following labels. "Closed-form" indicates an explicit expression; "implicit function" indicates an analytically characterized equation solved numerically; "analytical (mechanical)" indicates a sign that follows directly from an explicit derivative; "computational" indicates a property verified on a grid across the parameterizations tested; "numerical" indicates optimization-based computation with no closed-form expression; and "not established" marks what the paper does not show. The Proposition 1 and Proposition 3 rows are statements about the exact problem; the Proposition 2 rows are statements about the single-boundary default reduction of @sec-conventions; Numerical Finding 1 is computed in the exact problem and in the exact game, with its pure-power counterpart reported as an approximation. {#tbl-result-taxonomy tbl-colwidths="[20,30,22,28]"}
@@ -647,7 +905,7 @@ At the baseline calibration the policy is $X^* = 0.00926$ and $K^* = 0.01578$ wi
 
 Across the sensitivity ranges used above, the value loss of the approximate policy within the precommitted-scale class stays between $2.2\%$ and $4.7\%$ when $\sigma$, $\alpha$, $\gamma$, and $r$ are varied one at a time, while the trigger displacement ranges from $+41\%$ to $+128\%$ at the approximation's capacity. The arrival rate is the sensitive dimension. The approximation's error changes sign at low $\lambda$: for $\lambda \leq 0.02$ the $\beta_H$ discounting is too generous, so the approximation *overstates* the value of its own policy (by $44\%$ at $\lambda = 0.01$) and delays too long (the exact trigger at its capacity is $32\%$ lower), and the value loss of the approximate policy rises to $19\%$ at $\lambda = 0.02$ and $30\%$ at $\lambda = 0.01$. For $\lambda \geq 0.05$ the sign is the one reported at baseline and the value loss within the class stays below $3.1\%$ over $\lambda \in [0.05, 0.50]$.
 
-**The single firm's exact problem, scale chosen at the switch.** The precommitted scale is a restriction, not a feature of the model: a firm that has not invested when the switch arrives at $X > X_H^*$ chooses its capacity then, and its payoff is the envelope $\max_K [A_H K^\alpha X - \delta K/r - I(K)]$, whose maximizer solves $\alpha A_H X K^{\alpha-1} = \delta/r + c\gamma K^{\gamma-1}$ and equals $K_H^*$ only at $X = X_H^*$. The envelope is tangent to the affine payoff at $X_H^*$ and lies above it beyond, by $13.6\%$ at $X = 2X_H^*$ and $30\%$ at $3X_H^*$ at baseline, and it grows like $X^{\gamma/(\gamma - \alpha)}$ rather than linearly. With this forcing the two-region closed form no longer applies. The problem is solved in two independent ways. The first writes the value of waiting with the Green's function of the L-regime operator and reduces the policy to one scalar equation in capacity, with a quadrature above $X_H^*$; Lemma 1 determines whether a finite trigger is optimal from low demand. The second is the Brennan--Schwartz scheme on a log-demand grid scaled to $X_H^*$, with the asymptotic particular solution as the far-field condition; the scheme reproduces the closed forms of the precommitted-scale problem to a relative error below $10^{-4}$ when run with the affine forcing, and the grid is refined until the reported values move by less than $10^{-5}$ relative. The two agree on the value of waiting to a relative error of $10^{-4}$, and a policy-iteration solve of the complementarity problem on the exercise envelope, which does not presume the shape of the stopping region, returns the same stopping decision. Three objects are priced at $X_0 = X^{\text{pp}}/2$ under the true arrival rate: the pure-power policy (invest at @eq-trigger-phi with $(K_H^*, \phi^*)$), the pure switching strategy (never invest before the switch, then scale to demand), and the best finite-threshold policy over capacity at $\phi = \phi^*$, which is optimal at every scale in every version of the problem. The unrestricted optimum is the larger of the last two.
+**The single firm's exact problem, scale chosen at the switch.** The precommitted scale is a restriction, not a feature of the model: a firm that has not invested when the switch arrives at $X > X_H^*$ chooses its capacity then, and its payoff is the envelope $\max_K [A_H K^\alpha X - \delta K/r - I(K)]$, whose maximizer solves $\alpha A_H X K^{\alpha-1} = \delta/r + c\gamma K^{\gamma-1}$ and equals $K_H^*$ only at $X = X_H^*$. The envelope is tangent to the affine payoff at $X_H^*$ and lies above it beyond, by $13.6\%$ at $X = 2X_H^*$ and $30\%$ at $3X_H^*$ at baseline, and it grows like $X^{\gamma/(\gamma - \alpha)}$ rather than linearly. The affine upper branch no longer applies. Internet Appendix A gives the corresponding incomplete beta integrals. The problem is solved in two independent ways. The first writes the value of waiting with the Green's function of the L-regime operator and reduces the policy to one scalar equation in capacity, with a quadrature above $X_H^*$; Lemma 1 determines whether a finite trigger is optimal from low demand. The second is the Brennan--Schwartz scheme on a log-demand grid scaled to $X_H^*$, with the asymptotic particular solution as the far-field condition; the scheme reproduces the closed forms of the precommitted-scale problem to a relative error below $10^{-4}$ when run with the affine forcing, and the grid is refined until the reported values move by less than $10^{-5}$ relative. The two agree on the value of waiting to a relative error of $10^{-4}$, and a policy-iteration solve of the complementarity problem on the exercise envelope, which does not presume the shape of the stopping region, returns the same stopping decision. Three objects are priced at $X_0 = X^{\text{pp}}/2$ under the true arrival rate: the pure-power policy (invest at @eq-trigger-phi with $(K_H^*, \phi^*)$), the pure switching strategy (never invest before the switch, then scale to demand), and the best finite-threshold policy over capacity at $\phi = \phi^*$, which is optimal at every scale in every version of the problem. The unrestricted optimum is the larger of the last two.
 
 At baseline the answer is qualitatively different from the precommitted-scale problem: the single firm waits. The pure switching strategy is worth $1.741 \times 10^{-3}$ at $X_0$, against $1.703 \times 10^{-3}$ for following the policy of Proposition 1(iii) and $1.621 \times 10^{-3}$ for the pure-power policy, and no finite-threshold policy at any capacity does better than waiting: the linear complementarity problem returns an empty exercise region at $(K_H^*, \phi^*)$ and at every capacity searched, and the value of waiting exceeds the best pre-switch investment at every demand level from $X^{\text{pp}}/2$ to $10^3 X^{\text{pp}}$ (by $28\%$ at $X^{\text{pp}}/2$, narrowing to $8\%$ at $10^3 X^{\text{pp}}$). The pure-power policy therefore delivers $93.1\%$ of the unrestricted optimum, a value loss of $6.9\%$ against the $2.6\%$ within the precommitted class, and the pure-power pricing formula understates the value of its own policy by $15.1\%$. The economics is the one @eq-l-insufficiency describes: once the firm can scale to demand at the switch, pre-switch investment buys only the L-regime inference revenue on $(1-\phi)K$, which cannot pin down an investment on its own, while the H-regime prize is obtained at least as cheaply by waiting.
 
