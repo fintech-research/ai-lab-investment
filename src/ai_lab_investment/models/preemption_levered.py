@@ -53,7 +53,8 @@ Conventions
 1. A firm values its claim as if the rival's capacity stayed in the contest
    forever. What happens to a rival's capacity after its default or shutdown
    is not modelled, as in the reduced model.
-2. Recovery in regime L is eq-recovery with the exact unlevered asset value:
+2. Recovery in regime L follows the recovery rule (`recovery_value`, no longer
+   displayed in the paper since #242) with the exact unlevered asset value:
    (1 - b) times the inference business net of its perpetual operating cost,
    valued with the option to shut it down at its own boundary (the default
    rule "net_with_shutdown", issue #179; "net" omits that option), at most
@@ -886,7 +887,8 @@ class LeveredPreemptionGame(ExactPreemptionGame):
     def _recovery(
         self, flow: float, N_i: float, X_D: float, coupon: float, unlevered
     ) -> float:
-        """eq-recovery at X_D; ``unlevered`` returns the unlevered claims."""
+        """Recovery rule (`recovery_value`, no longer displayed in the paper
+        since #242) at X_D; ``unlevered`` returns the unlevered claims."""
         p = self.params
         if coupon <= 0.0:
             return 0.0

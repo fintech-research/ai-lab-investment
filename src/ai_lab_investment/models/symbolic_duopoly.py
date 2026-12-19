@@ -204,7 +204,7 @@ def h_regime_option_value(syms):
 
 
 def post_switch_capacity_closed_form(syms):
-    """Closed-form post-switch capacity K_H*, eq-K-H (Proposition 1(ii)).
+    """Closed-form post-switch capacity K_H*, eq-K-H (Lemma 1(i)).
 
     Steps 1 to 4 of the Proof of Proposition 1: with payoff a K^alpha X -
     Theta(K), Theta(K) = c K^gamma + delta K / r, the option coefficient is
@@ -378,7 +378,7 @@ def l_regime_upper_particular(syms):
 
 
 def two_region_conditions(syms):
-    """Matching conditions of the two-region system (Proposition 1(iii)).
+    """Matching conditions of the two-region system (Proposition IA.1).
 
     Lower branch A1 X^{b+} + Gamma X^{h} on (0, X_H*), upper branch
     G1 X^{b+} + G2 X^{b-} + g X + k on (X_H*, X*), exercise payoff
@@ -829,7 +829,7 @@ def installed_value_in_lambda(syms):
 
 
 # =====================================================================
-# 6. Optimal training fraction (Proposition 1(i))
+# 6. Optimal training fraction (Proposition 1)
 # =====================================================================
 
 
@@ -935,7 +935,7 @@ def phi_star_closed_form(syms):
 
 
 def allocation_only_loss_identities(syms):
-    """Algebraic identities behind the allocation-only dilemma (Proposition A.1).
+    """Algebraic identities behind the allocation-only dilemma (Proposition 3).
 
     In the single-firm going-concern problem at fixed entry demand and
     capacity, write p = 1/(1 - alpha), t = lambda_true * A_H, and
@@ -1239,7 +1239,7 @@ def exact_faith_threshold(syms):
 
 
 # =====================================================================
-# 8. Recovery rule (eq-recovery)
+# 8. Recovery rule (`recovery_value`, no longer displayed in the paper since #242)
 # =====================================================================
 
 
@@ -1258,8 +1258,9 @@ def recovery_split(syms):
        so Lambda(X_D) < 0 iff C_D < delta K (1 - M)/M.
 
     Returns residuals for 1 and 3 (zero) and the coupon bound of 3. The caps
-    of eq-recovery (at U(X_D) and at C_D/r) are definitions, not identities,
-    and are not checked here.
+    of the recovery rule (`recovery_value`, no longer displayed in the paper
+    since #242; capped at U(X_D) and at C_D/r) are definitions, not
+    identities, and are not checked here.
     """
     r, mu_L, mu_H = syms["r"], syms["mu_L"], syms["mu_H"]
     lam, alpha, phi, K, X = (
@@ -1296,7 +1297,7 @@ def recovery_split(syms):
 
 
 # =====================================================================
-# 9. Proposition 3: Tullock contest and the follower after the switch
+# 9. Proposition 4: Tullock contest and the follower after the switch
 # =====================================================================
 
 
@@ -1312,7 +1313,7 @@ def tullock_factorization(syms):
                                                        + w_H phi^{alpha-1}],
 
     the single firm's condition times a positive multiplier: phi is a
-    critical point iff phi = phi* (Proposition 3(ii), first statement). It
+    critical point iff phi = phi* (Proposition 4(ii), first statement). It
     says nothing about the leader's allocation in the solved game, where
     the rival is not at the leader's allocation.
     """

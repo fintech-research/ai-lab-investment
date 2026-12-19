@@ -10,9 +10,9 @@ Sections: `_introduction.qmd`, `_model.qmd`, `_calibration.qmd`, `_results.qmd`,
 
 ## Figures
 
-- Slides use **PNG** figures (not PDF), symlinked from `paper/figures/`.
-- To update a figure: edit in `src/ai_lab_investment/figures/paper.py`, regenerate with `uv run python paper/generate_figures.py` (creates both PDF and PNG), then the symlink picks up the new PNG automatically.
-- Do not copy figure files; the symlink is intentional.
+- Slides use **PNG** figures (not PDF). `slides/long-form/figures/` currently holds tracked PNG copies last refreshed on 2026-10-04, and the slide deck itself predates the model-of-record and #240 revisions.
+- **Do not overwrite** the PNGs in `slides/long-form/figures/` until the slide deck text and numbers are updated to match the current paper.
+- When updating the slides in a future pass, edit figures in `src/ai_lab_investment/figures/paper.py`, regenerate with `uv run python paper/generate_figures.py` (which writes PDF and PNG to `paper/figures/`), and refresh the slide figures alongside the slide text.
 
 ## Slide Writing Style
 

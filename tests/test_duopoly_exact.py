@@ -1052,7 +1052,7 @@ class TestFirstInvestment:
         assert fresh["equilibrium"] == 1.0
 
     def test_trigger_and_capacity_hump_shaped(self):
-        """Proposition 3(iv) at the benchmark: the peak is at lambda = 0.15."""
+        """Numerical Finding 1(iii) at the benchmark: the peak is at lambda = 0.15."""
         lams = TestBeliefs.LAMS
         for key in ("X_L", "K_L"):
             values = np.array([_record(lam)[key] for lam in lams])

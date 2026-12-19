@@ -64,10 +64,12 @@ Some commonly used commands include:
 Parts of the paper's closed-form algebra are machine-checked in [Lean 4](https://lean-lang.org/) against [Mathlib](https://github.com/leanprover-community/mathlib4). The Lean package lives in [`lean/`](lean/README.md) and proves, with kernel-checked, `sorry`-free proofs, identities and inequalities under stated hypotheses, conditional on the value functions and boundary conditions the paper derives:
 
 - **The Euler ODE and characteristic roots**: `X^β` solves the homogeneous HJB equation iff `Q(β) = 0`; `β_H > 1`, `β_L⁺ > β_H`, `β_L⁻ < 0`; the Leland markup in `(0,1)`.
-- **Proposition 1**: the closed-form training fraction `φ*` as the unique interior critical point, with its comparative statics; the post-switch trigger and NPV; the closed-form post-switch capacity `K_H*`, positive under (A2) and the unique global maximiser of its reduced objective; the particular solutions and first-order conditions of the pre-switch problem.
-- **Proposition 2 and credit**: smooth pasting equivalent to the closed-form default boundary, the shutdown boundary, the faith-based survival threshold `φ̲` and its comparative statics, the boundary's monotonicity in leverage and rival capacity, and identities of the recovery rule at `φ*`.
-- **Corollary 1**: installed value increasing and strictly concave in `λ` iff `φ > φ̲`, and the news identity.
-- **Proposition 3**: the contest algebra behind the critical-point statement on the allocation, the fact that the follower's capacity condition has at most one root, and the algebra of the values before the first investment.
+- **Proposition 1**: the closed-form training fraction `φ*` as the unique interior critical point, with its comparative statics.
+- **Proposition 2 and Proposition 4(iii)**: smooth pasting equivalent to the closed-form shutdown boundary, the zero-coupon boundary and continuity in fixed commitments, the faith-based survival threshold `φ̲` and its comparative statics, the net-threshold comparison `φ̃ > φ̲`, and boundary monotonicity in fixed claims and rival capacity.
+- **Corollary 1**: installed going-concern value increasing and strictly concave in `λ` iff `φ > φ̲`, and the timeline-news identity.
+- **Proposition 3**: the closed-form allocation-only belief-mismatch loss and its global level, expected-years, and log rankings with sharpness conditions.
+- **Lemma 1 and Proposition IA.1**: the post-switch trigger and NPV, the closed-form post-switch capacity `K_H*` (positive under (A2) and the unique global maximiser of its reduced objective), the waiting-margin algebraic steps, and the particular solutions and first-order conditions of the auxiliary pre-switch problem.
+- **Proposition 4 and Lemma 2**: strict concavity of the static Tullock allocation problem, the contest algebra behind the critical-point statement on the allocation, the fact that the follower's capacity condition has at most one root, and the algebra of the values before the first investment.
 
 No theorem proves optimality of a stopping rule, existence or uniqueness of an equilibrium, or any number; `lean/README.md` lists what is not formalized. Each theorem holds for all admissible parameter values (not just the baseline calibration) and depends only on Lean's standard axioms. To reproduce:
 

@@ -1094,7 +1094,7 @@ class TestEquityConvention:
     liability floors the *going-concern* claim E, and the object the
     entry decision uses is E(X) - (1 - ell) I(K), which is negative near
     the origin. That negativity is the L(0) < 0 = F(0) endpoint of the
-    Proposition 3(i) existence argument."""
+    nested game's existence argument (Internet Appendix B)."""
 
     def test_levered_entry_npv_below_default_boundary(self, levered_model):
         """Below X_D the going concern is worthless and the sunk equity
@@ -1201,7 +1201,8 @@ class TestLeaderScaleConvention:
 
 class TestLeaderDefaultBoundary:
     """The levered leader's pre-entry claim satisfies the boundary conditions
-    the paper attributes to it (Internet Appendix A, Proposition 3(i))."""
+    attributed to it in the nested game's existence argument (Internet
+    Appendix B)."""
 
     @pytest.fixture(scope="class", params=[0.20, 0.40, 0.70])
     def levered_eq(self, request):
@@ -1520,9 +1521,9 @@ class TestUnleveredFirm:
         assert option / V < 1e-6
 
     def test_entry_npv_is_minus_cost_at_and_below_shutdown(self, model):
-        """The L(0) < 0 endpoint of the Proposition 3 existence argument:
-        the firm that has stopped operating has lost I(K), not
-        delta K / r + I(K) as before the shutdown option."""
+        """The L(0) < 0 endpoint of the nested game's existence argument
+        (Internet Appendix B): the firm that has stopped operating has lost
+        I(K), not delta K / r + I(K) as before the shutdown option."""
         phi, K = 0.70, 0.0067
         X_A = model.shutdown_boundary(phi, K)
         for X in [0.0, 1e-12, 0.5 * X_A, X_A]:

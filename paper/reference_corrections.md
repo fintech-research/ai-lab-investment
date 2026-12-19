@@ -325,3 +325,17 @@ included `"*.md"`. The list in `_quarto-identified.yml` is now `"*.qmd"` minus
 `index-blind.qmd`, and the stale outputs were deleted from `paper/_output/`. The
 blind profile (`_quarto-blind.yml`) renders only `index-blind.qmd` and was never
 affected.
+
+---
+---
+
+# Third Audit — Final Sync (issue #245)
+
+**Date:** 2026-12-19
+
+### 1. `amodei2026dwarkesh` — Stale `howpublished` annotation removed
+
+**Before:** `howpublished={Interview on the Dwarkesh Patel Podcast, February 13, 2026. Discussed training-inference equilibrium (``roughly 50/50''), 90\% probability of transformative AI within 10 years, and compute cost constraints}`
+**After:** `howpublished={Interview on the Dwarkesh Patel Podcast, February 13, 2026}`
+
+The citation key `amodei2026dwarkesh` and URL were left unchanged. The editorial note embedded in `howpublished` contained the stale ``"roughly 50/50"`` paraphrase (dropped from the manuscript in #243 in favor of the transcript's stylized-fact phrasing) and was stripped so the bibliography entry prints only the venue and date. **Note:** sync the Zotero record before any future BibTeX re-export so the old annotation is not restored (tracked in `TO_VERIFY.md`).

@@ -834,7 +834,8 @@ class ValuationAnalysis:
 
         Args:
             version: ``"precommitted"`` (post-switch scale precommitted, the
-                problem of Proposition 1(iii) and the main-text version) or
+                problem of Proposition IA.1, the auxiliary single-firm version
+                of Internet Appendix B) or
                 ``"unrestricted"`` (scale chosen at the switch, in which a
                 firm may wait for the switch).
         """
@@ -936,7 +937,7 @@ class ValuationAnalysis:
     def allocation_only_dilemma(
         self, lambda_true: float, lambda_invest: float
     ) -> dict[str, Any]:
-        """Closed-form allocation-only belief mismatch (Proposition A.1).
+        """Closed-form allocation-only belief mismatch (Proposition 3).
 
         Delegates to `belief_mismatch.allocation_only_dilemma` using
         ``self.params`` (ignoring ``self.params.lam``).
@@ -946,7 +947,7 @@ class ValuationAnalysis:
     def allocation_only_matched(
         self, lambda_true: float = 0.10, additive: float = 0.08
     ) -> dict[str, dict[str, Any]]:
-        """Allocation-only losses across matched error pairs (Proposition A.1).
+        """Allocation-only losses across matched error pairs (Proposition 3).
 
         Delegates to `belief_mismatch.allocation_only_matched` using
         ``self.params`` (ignoring ``self.params.lam``).
@@ -1410,7 +1411,7 @@ class ValuationAnalysis:
         firm value.
 
         The policy (X*, K*, phi*) is the precommitted-scale policy of the
-        model of record (Proposition 1(iii), `optimal_trigger_capacity_phi`);
+        model of record (Proposition IA.1, `optimal_trigger_capacity_phi`);
         ``pure_power=True`` uses the pure-power approximation instead, the
         earlier draft's version of the diagnostic. The installed values are
         the same closed form (eq-installed-value-L) in both.

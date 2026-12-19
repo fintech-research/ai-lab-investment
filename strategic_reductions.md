@@ -1,5 +1,7 @@
 # Strategic entry, fair financing and belief errors
 
+> *Note on numbering:* Result labels in this historical working note follow the pre-#244 manuscript numbering (Prop 1(i) -> Prop 1, Prop 1(ii) -> Lemma 1(i), Prop 1(iii) -> Prop IA.1, Lemma 1 -> Lemma 1(ii), Prop A.1 -> Prop 3, Prop 3(i)--(ii) -> Prop 4(i)--(ii), Prop 3(iii)--(v) -> Numerical Finding 1, Numerical Finding 1 -> Numerical Finding 2 / Internet Appendix B).
+
 This note continues [the single-firm and follower derivations](analytical_reductions.md). It uses the same primitives, Tullock shares and irreversible entry. Write $v=\sigma^2/2$, $D=x\partial_x$, $b=\beta_L^+$, $n=\beta_L^-$, $h=\beta_H$, $j=\beta_H^-$, $d=\delta/r$, $I=cK^\gamma$. A demand derivative holds the installed policy fixed unless specified. The calculations below use the existing equilibrium and dilemma caches as checks. They do not change the model or the caches.
 
 ## 1. Strategic leader

@@ -625,8 +625,8 @@ class TestDarioDilemma:
         ],
     )
     def test_precommitted_losses(self, exact_va, belief, loss):
-        """Numerical Finding 1, tbl-dilemma: losses in percent of the
-        informed firm's value at X_0 = X*/2."""
+        """Single-firm dilemma (Internet Appendix B, tbl-dilemma): losses in
+        percent of the informed firm's value at X_0 = X*/2."""
         result = exact_va.dario_dilemma(0.10, belief)
         assert result["value_loss_pct"] * 100 == pytest.approx(loss, abs=0.02)
         assert result["is_conservative"] is (belief < 0.10)
@@ -852,7 +852,7 @@ class TestDilemmaMatchedErrors:
 
 
 class TestAllocationOnlyDilemma:
-    """Closed-form allocation-only belief mismatch (Proposition A.1)."""
+    """Closed-form allocation-only belief mismatch (Proposition 3)."""
 
     def test_baseline_fractions_and_losses(self, exact_va):
         """Pin baseline optimal training fractions and percentage losses."""
@@ -947,7 +947,7 @@ class TestAllocationOnlyDilemma:
     @pytest.mark.parametrize("lam_true", [0.05, 0.10, 0.20])
     @pytest.mark.parametrize("alpha", [0.3, 0.4, 0.5])
     def test_sign_theorems_across_grid(self, lam_true, alpha):
-        """Parts (i)-(iii) of Proposition A.1 across true rates and alpha <= 1/2."""
+        """Parts (i)-(iii) of Proposition 3 across true rates and alpha <= 1/2."""
         from ai_lab_investment.models.belief_mismatch import allocation_only_loss
 
         p = ModelParameters().with_param(alpha=alpha)
@@ -1737,8 +1737,9 @@ class TestPurePowerDilemmaLeveraged:
 
 class TestPurePowerDilemmaAsymmetry:
     def test_underinvestment_costlier_for_equal_mismatch(self, va):
-        """Numerical Finding 1: for the same |lambda_invest - lambda_true|,
-        the conservative loss exceeds the aggressive loss."""
+        """In the pure-power version of the dilemma, for the same
+        |lambda_invest - lambda_true|, the conservative loss exceeds the
+        aggressive loss."""
         for delta in [0.05, 0.08]:
             r_cons = va.pure_power_dilemma(0.10, 0.10 - delta)
             r_aggr = va.pure_power_dilemma(0.10, 0.10 + delta)
@@ -2339,8 +2340,9 @@ class TestAppendixERobustness:
 
 
 class TestPurePowerDilemmaCurvature:
-    """Numerical Finding 1 at equal additive errors, and the W''' sign the
-    appendix's Taylor argument rests on, at a fixed reference demand."""
+    """The pure-power version of the dilemma at equal additive errors, and the
+    W''' sign the appendix's Taylor argument rests on, at a fixed reference
+    demand."""
 
     @pytest.fixture(scope="class")
     def va(self):
