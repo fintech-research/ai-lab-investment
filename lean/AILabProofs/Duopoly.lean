@@ -295,7 +295,7 @@ theorem followerFoc_unique {α β γ c δ r T K₁ K₂ : ℝ} (hα : 0 < α) (h
 
 end Follower
 
-/-! ## Values before the first investment (Verification of Numerical Finding 1(i), eq-values-before-entry)
+/-! ## Values before the first investment (Numerical Finding 1(i), eq-values-before-entry)
 
 Below the first investment both values are the mutual-waiting value `W` plus a
 multiple of `X^β` (`β = β_L^+`), pinned at `X_L`.  The two facts used in the
