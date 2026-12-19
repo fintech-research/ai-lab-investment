@@ -312,14 +312,6 @@ def _pct(x: float, digits: int = 2) -> str:
     return f"{100.0 * x:.{digits}f}"
 
 
-def _sig(x: float, digits: int = 2) -> str:
-    """Fixed-point string with ``digits`` significant figures."""
-    if x == 0.0 or not math.isfinite(x):
-        return f"{x}"
-    places = max(digits - 1 - math.floor(math.log10(abs(x))), 0)
-    return f"{x:.{places}f}"
-
-
 def format_implied_belief_map(rows: Sequence[dict[str, float]]) -> str:
     """Markdown body (header and rows) of `@tbl-belief-map`."""
     lines = [
