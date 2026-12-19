@@ -263,7 +263,7 @@ class TestInstalledClaims:
         claims = g.installed_claims(K, phi, 0.0, 0.0, coupon)
         x = np.geomspace(claims.X_D, 1.0, 100)
         assert np.all(claims.debt(x) <= coupon / P.r + 1e-15)
-        # eq-recovery: (1 - b) min{Lambda+, U}, capped at the default-free claim,
+        # Historical recovery rule: (1 - b) min{Lambda+, U}, capped at C_D/r,
         # with Lambda the inference business and its owner's option to stop.
         flow = ((1 - phi) * K) ** P.alpha
         a, c = flow * g.w_L, P.delta * (1 - phi) * K / P.r
@@ -1679,7 +1679,7 @@ class TestCreditAtFirstInvestment:
                 assert fair["distance_to_default"] < par["distance_to_default"]
 
     def test_par_debt_raises_scale_triggers_and_boundary(self):
-        """C15, Remark 4: the subsidy."""
+        """C15: par-debt financing subsidy in the levered entry game."""
         keys = ("K_L", "K_F", "X_L", "X_F", "X_D_leader")
         for key in keys:
             assert np.all(np.diff(self._path("par", key)) > 0), key

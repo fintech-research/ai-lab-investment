@@ -1,6 +1,7 @@
 """Tests for valuation analysis."""
 
 import itertools
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -244,15 +245,17 @@ def _select(rows, role, debt):
 
 
 class TestPublishedCreditLevels:
-    """The on-policy credit table and fig-credit-risk (issue #179).
+    """On-policy shutdown and financing sensitivity objects (issues #179, #242).
 
     Debt issued at each role's own entry: the single firm's
     precommitted-scale policy, the duopoly's first investment X_L (leader's
     policy held at the unlevered equilibrium) and the follower's
     post-switch entry; exact claims; default recovery rule
     ("net_with_shutdown"); leverage grid ON_POLICY_LEVERAGES; both debt
-    conventions. `_valuation.qmd`, Credit Risk Analysis, and Internet
-    Appendix H quote these numbers.
+    conventions. `_valuation.qmd` ("Shutdown Risk at Entry") and Internet
+    Appendix H (`tbl-financing`) quote the unlevered and fair-debt
+    sensitivity numbers, while the full grid and slide figure
+    `fig_credit_risk` stay pinned below.
     """
 
     def test_grid(self, on_policy_rows):
@@ -358,9 +361,62 @@ class TestPublishedCreditLevels:
         par = cached_equilibrium(leverage=0.40, debt="par")
         assert par["X_L"] > 1.3 * fair[0.40]["X"]
 
+    def test_financing_table_is_generated(self, on_policy_rows):
+        """The body of @tbl-financing in Internet Appendix H is the output
+        of `format_financing_table`."""
+        from ai_lab_investment.models.valuation import format_financing_table
+
+        table = format_financing_table(on_policy_rows)
+        appendix = (
+            Path(__file__).resolve().parents[1] / "paper" / "_appendix.qmd"
+        ).read_text(encoding="utf-8")
+        assert table in appendix
+
+    def test_financing_shift(self, on_policy_rows):
+        """Issue #242: coupon-to-operating-cost ratios, boundary shifts,
+        and <1% equilibrium policy shift under fairly priced debt at 0.40."""
+        from ai_lab_investment.models.duopoly import cached_equilibrium
+        from ai_lab_investment.models.valuation import FINANCING_LEVERAGE
+
+        p = ModelParameters()
+        expected_ratios = {
+            "single_firm": 0.207,
+            "leader": 0.108,
+            "follower": 0.652,
+        }
+        ratios = {}
+        for role, want in expected_ratios.items():
+            fair = {r["leverage"]: r for r in _select(on_policy_rows, role, "fair")}
+            r40 = fair[FINANCING_LEVERAGE]
+            K = r40["K"]
+            ratio = (
+                r40["coupon_rate"]
+                * FINANCING_LEVERAGE
+                * p.c
+                * K**p.gamma
+                / (p.delta * K)
+            )
+            assert ratio == pytest.approx(want, abs=5e-4)
+            ratios[role] = ratio
+
+        sf = {r["leverage"]: r for r in _select(on_policy_rows, "single_firm", "fair")}
+        assert sf[FINANCING_LEVERAGE]["X_D"] / sf[0.0]["X_D"] == pytest.approx(
+            1.0 + ratios["single_firm"], rel=1e-3
+        )
+        lead = {r["leverage"]: r for r in _select(on_policy_rows, "leader", "fair")}
+        assert lead[FINANCING_LEVERAGE]["X_D"] / lead[0.0]["X_D"] == pytest.approx(
+            1.114, abs=1e-3
+        )
+
+        unlev = cached_equilibrium(leverage=0.0)
+        fair_eq = cached_equilibrium(leverage=FINANCING_LEVERAGE, debt="fair")
+        assert fair_eq["equilibrium"] == 1.0
+        for key in ("X_L", "K_L", "X_F", "K_F"):
+            assert abs(fair_eq[key] / unlev[key] - 1.0) < 0.01, key
+
 
 class TestCreditPhiProfile:
-    """fig-credit-risk panels (c) and (d): phi varied at a fixed scale."""
+    """Slide figure `fig_credit_risk` panels (c)-(d): phi varied at fixed scale."""
 
     @pytest.fixture(scope="class")
     def profiles(self):
@@ -397,7 +453,7 @@ class TestCreditPhiProfile:
 
 
 class TestOffPolicyStressPoint:
-    """The evaluation point of the earlier drafts' fig-credit-risk,
+    """The evaluation point of an earlier draft's `fig_credit_risk`,
     (X, K, phi) = (0.10, 1, 0.5), kept so its numbers stay reproducible:
     no firm of the model is there (X is 11 times X*, K 63 times K*). The
     paper no longer quotes it (issue #179)."""
@@ -1168,7 +1224,7 @@ class TestDarioDilemmaLeveraged:
         assert got == pytest.approx(probabilities, abs=0.003)
 
     def test_informed_firm_matches_the_credit_table(self, rows):
-        """The informed firm's rows are those of tbl-credit-pd."""
+        """The informed firm's rows match tbl-financing."""
         assert rows[0.0, 0.18]["default_prob_optimal"] * 100 == pytest.approx(
             0.16, abs=0.005
         )
@@ -1406,7 +1462,7 @@ class TestDuopolyDilemma:
     def test_leader_default_probabilities(self, exact_va, leverage, probabilities):
         """tbl-dilemma-tail: the informed leader, then beliefs 0.02, 0.18
         and 0.50, five-year first passage in percent, fairly priced debt.
-        The informed leader's entries are those of tbl-credit-pd."""
+        The informed leader's entries match tbl-financing."""
         cells = [
             exact_va.dario_dilemma_duopoly(0.10, b, "leader", leverage)
             for b in (0.02, 0.18, 0.50)

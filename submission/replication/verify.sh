@@ -31,7 +31,7 @@ THEOREMS=(
   AILab.premium_foc_iff                # PreSwitch.lean      (eq-premium)
   AILab.alloc_foc_closed_form          # Proposition1Phi.lean (eq-phi-star)
   AILab.default_smooth_pasting_iff     # Proposition2.lean   (eq-default-boundary)
-  AILab.inference_share_iff_foc        # Credit.lean         (eq-recovery)
+  AILab.killed_passage_exponent        # Credit.lean         (eq-passage-switch)
   AILab.corollary1_i                   # Corollary1.lean     (eq-installed-lambda)
   AILab.followerFoc_unique             # Duopoly.lean        (eq-follower-foc)
   AILab.waiting_cost                  # WaitingMargin.lean (Lemma 1)

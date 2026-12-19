@@ -58,7 +58,7 @@ value is the shareholders' entry value E - (1 - l) I, which under fairly
 priced debt is firm value less the outlay. The tail risk is the distance of
 the entry demand to the boundary at which the firm stops operating, and the
 five-year first-passage probability of that boundary under the L-regime
-drift with the switch omitted (the convention of `tbl-credit-pd`).
+drift with the switch omitted (the convention of `tbl-financing`).
 
 Duopoly (`DuopolyMismatch`). The benchmark is the equilibrium of the entry
 game in which one firm leads at X_L and the other follows

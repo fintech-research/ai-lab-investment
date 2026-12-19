@@ -1859,7 +1859,7 @@ class TestFairCoupon:
         assert pytest.approx(0.40 * m.investment_cost(K), rel=1e-9) == D
 
     def test_proceeds_above_debt_capacity_raise(self):
-        """At the off-policy evaluation point of fig-credit-risk no
+        """At the off-policy evaluation point (0.10, 0.5, 1.0) no
         coupon raises 70% of I(K): debt capacity is exhausted."""
         m = credit_model(0.70)
         with pytest.raises(ValueError, match="debt capacity"):
