@@ -4,13 +4,14 @@ import AILabProofs.Reductions
 set_option linter.style.header false
 
 /-!
-# Allocation alone in Dario's dilemma (Proposition A.1)
+# Allocation alone in Dario's dilemma (Proposition 3)
 
-Formalizes the $z$-coordinate closed form and global rankings of Proposition A.1
-in Internet Appendix A (`eq-allocation-loss`, `eq-allocation-G`). Both policies
-earn revenue at the true weight t = λ_true A_H; only the argument
-z = λ_invest A_H of the split changes. The comparison is conditional on common
-entry demand and capacity and uses the going-concern payoff of Proposition 1.
+Formalizes the $z$-coordinate closed form and global rankings of Proposition 3
+(`paper/_model.qmd`, `eq-allocation-loss`, and `paper/_appendix.qmd`,
+`eq-allocation-G`). Both policies earn revenue at the true weight
+t = λ_true A_H; only the argument z = λ_invest A_H of the split changes.
+The comparison is conditional on common entry demand and capacity and uses
+the going-concern payoff of Section 2 and Proposition 1.
 -/
 
 namespace AILab.AllocationDilemma
@@ -49,7 +50,7 @@ theorem G_pos (α : ℝ) (ht : 0 < t) (hz : 0 < z) : 0 < G α t z := by
   unfold G score
   positivity
 
-/-- Substitute Proposition 1(i)'s split into the true allocation objective. -/
+/-- Substitute Proposition 1's split into the true allocation objective. -/
 theorem allocation (h1 : α < 1) (t : ℝ) (hz : 0 < z) :
     (1 - phiStar (1 - α) z) ^ α + t * phiStar (1 - α) z ^ α = G α t z := by
   have hp : 0 < z ^ p α := by positivity

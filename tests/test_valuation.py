@@ -252,7 +252,7 @@ class TestPublishedCreditLevels:
     policy held at the unlevered equilibrium) and the follower's
     post-switch entry; exact claims; default recovery rule
     ("net_with_shutdown"); leverage grid ON_POLICY_LEVERAGES; both debt
-    conventions. `_valuation.qmd` ("Shutdown Risk at Entry") and Internet
+    conventions. `_entry.qmd` (Section 3.4) and Internet
     Appendix H (`tbl-financing`) quote the unlevered and fair-debt
     sensitivity numbers, while the full grid and slide figure
     `fig_credit_risk` stay pinned below.
@@ -1475,6 +1475,26 @@ class TestDuopolyDilemma:
             c["distance_mismatch"] for c in cells
         ]
         assert distances[0] > distances[1] > distances[3]
+
+    def test_leader_pre_switch_probabilities(self, exact_va):
+        """Numerical Finding 2(ii) and tbl-dilemma-tail: leader five-year
+        first-passage probabilities requiring the hit to precede the switch
+        at l = 0 (0.553% informed vs. 6.058% at 0.50, ratio 10.95) and at
+        fairly priced l = 0.40."""
+        for lev, expected in (
+            (0.0, (0.5531, 1.0455, 1.0983, 6.0584)),
+            (0.40, (0.9626, 1.7731, 1.9740, 8.5853)),
+        ):
+            cells = [
+                exact_va.dario_dilemma_duopoly(0.10, b, "leader", lev)
+                for b in (0.02, 0.18, 0.50)
+            ]
+            got = [100 * cells[0]["pre_switch_prob_optimal"]] + [
+                100 * c["pre_switch_prob_mismatch"] for c in cells
+            ]
+            assert got == pytest.approx(expected, abs=0.005)
+            if lev == 0.0:
+                assert got[3] / got[0] == pytest.approx(10.95, abs=0.02)
 
     def test_cached_cell_reproduces_from_its_policy(self, grid):
         """Valuation under the true rate, re-done from the cached policy."""

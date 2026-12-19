@@ -3,10 +3,11 @@ import AILabProofs.Basic
 set_option linter.style.header false
 
 /-!
-# Proposition 1(i) — optimal training fraction `φ*`
+# Proposition 1 — optimal training fraction `φ*`
 
-This file verifies Proposition 1(i), the allocation result (`paper/_appendix.qmd`,
-"Proof of Proposition 1", Steps 5--6, and `paper/_model.qmd`, eq-phi-star).  Factoring `K^α` out of
+This file verifies Proposition 1, the allocation result (`paper/_appendix.qmd`,
+"Proofs of Proposition 1, Lemma 1(i), and Proposition IA.1", Steps 5--6, and
+`paper/_model.qmd`, eq-phi-star).  Factoring `K^α` out of
 the effective revenue coefficient, the firm chooses `φ` to maximise
 
 `g(φ) = w_L (1-φ)^α + w_H φ^α`,   `w_L, w_H > 0`,  `α ∈ (0,1)`,
@@ -126,19 +127,19 @@ theorem phiStar_lt_phiStar {β t₁ t₂ : ℝ} (hβ : 0 < β) (ht₁ : 0 < t₁
 
 /-- **The revenue ratio is `λ/(r-μ_H)`, independent of `μ_L`.**  Writing
 `w_L = 1/(r-μ_L+λ)` and `w_H = λ/((r-μ_H)(r-μ_L+λ))`, the common factor cancels.
-This is why `φ*` does not depend on `μ_L` (Proposition 1(i)). -/
+This is why `φ*` does not depend on `μ_L` (Proposition 1). -/
 theorem weight_ratio {r μL μH lam : ℝ}
     (hd : r - μL + lam ≠ 0) (hH : r - μH ≠ 0) :
     lam / ((r - μH) * (r - μL + lam)) / (1 / (r - μL + lam)) = lam / (r - μH) := by
   field_simp
 
-/-- **`φ*` is increasing in optimism `λ`** (Proposition 1(i)). -/
+/-- **`φ*` is increasing in optimism `λ`** (Proposition 1). -/
 theorem phiStar_increasing_lam {r μH β lam₁ lam₂ : ℝ}
     (hβ : 0 < β) (hH : 0 < r - μH) (hlam₁ : 0 < lam₁) (hlt : lam₁ < lam₂) :
     phiStar β (lam₁ / (r - μH)) < phiStar β (lam₂ / (r - μH)) :=
   phiStar_lt_phiStar hβ (div_pos hlam₁ hH) (by gcongr)
 
-/-- **`φ*` is increasing in the H-regime growth rate `μ_H`** (Proposition 1(i)). -/
+/-- **`φ*` is increasing in the H-regime growth rate `μ_H`** (Proposition 1). -/
 theorem phiStar_increasing_muH {r β lam μH₁ μH₂ : ℝ}
     (hβ : 0 < β) (hlam : 0 < lam) (hH₂ : 0 < r - μH₂) (hlt : μH₁ < μH₂) :
     phiStar β (lam / (r - μH₁)) < phiStar β (lam / (r - μH₂)) :=

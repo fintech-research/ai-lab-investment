@@ -100,7 +100,7 @@ theorem faith_threshold {φ α q : ℝ}
     constructor <;> intro h <;> nlinarith [h]
   rw [step1, step2]
 
-/-! ## Default-boundary monotonicities (Proposition 2(i),(iv)) -/
+/-! ## Default-boundary monotonicities (Proposition 2(i) and Proposition 4(iii)) -/
 
 /-- **The default boundary is increasing in leverage** (Proposition 2(i)).
 `X_D = M·(coef·ℓ + base)/A` with markup `M>0`, coefficient `coef = r_c·I(K)/r > 0`,
@@ -113,7 +113,7 @@ theorem XD_increasing_leverage {M A coef base ℓ₁ ℓ₂ : ℝ}
   rw [div_lt_div_iff₀ hA hA]
   nlinarith [mul_pos (mul_pos hM hA) hcoef, hℓ]
 
-/-- **The Tullock contest share is decreasing in rival capacity** (Proposition 2(iv)).
+/-- **The Tullock contest share is decreasing in rival capacity** (Proposition 4(iii)).
 `s_i = K_i^α/(K_i^α + K_j^α)` falls as `K_j` rises; since `A_eff` is increasing in the
 shares and `X_D = N/A_eff`, stronger rivals raise the default boundary. -/
 theorem share_decreasing_rival {Ki α Kj₁ Kj₂ : ℝ}

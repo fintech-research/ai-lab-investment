@@ -16,7 +16,7 @@ Status key:
 
 No theorem was false; none was deleted. No theorem needed new hypotheses: where the previous statement was weaker than the paper's use (`K_foc` does not show that its right-hand side is positive), the missing step is a new theorem.
 
-### Proposition 1 (single firm)
+### Proposition 1, Lemma 1, and Proposition IA.1 (single firm)
 
 | File | Theorem | Paper result | Status |
 |:-----|:--------|:-------------|:-------|
@@ -25,25 +25,25 @@ No theorem was false; none was deleted. No theorem needed new hypotheses: where 
 | `CharacteristicRoots.lean` | `charPoly_betaPlus`, `charPoly_betaMinus` | the quadratic-formula roots solve `½σ²β(β-1)+μβ-ρ=0` | current |
 | | `betaPlus_gt_one`, `betaMinus_neg` | `β_H > 1`, `β_L⁺ > 1`, `β_L⁻ < 0` | current |
 | | `lt_betaPlus_of_charPoly_neg`, `betaH_lt_betaPlus_L` | `β_L⁺ > β_H` (remark on the pure-power form) | current |
-| `Proposition1Phi.lean` | `hasDerivAt_alloc`, `alloc_foc_ratio`, `ratio_eq_closed_form`, `alloc_foc_closed_form` | Prop 1(i): the allocation first-order condition has the unique interior root `φ* = ρ/(1+ρ)` (eq-phi-star) | current |
-| | `phiStar_lt_phiStar`, `weight_ratio`, `phiStar_increasing_lam`, `phiStar_increasing_muH` | Prop 1(i): `φ*` increasing in `λ` and `μ_H`, independent of `μ_L` | current |
-| `Proposition1.lean` | `trigger_from_boundary_conditions` | Prop 1(ii), Step 1: value matching and smooth pasting give `X = β/(β-1)·Θ/(aK^α)` (eq-trigger-H) | current, restated (was "Prop 1"; it is the post-switch trigger, not the pre-switch `X*`) |
-| | `npv_at_trigger` | Prop 1(ii), Step 2: NPV at the trigger is `Θ/(β-1)` | current, restated |
-| | `hasDerivAt_A_eff_K` | Prop 1(ii), Step 4: the revenue coefficient drops out of the capacity condition | current, restated (was "`K*` does not depend on `φ`"; that holds for `K_H*`, not for the pre-switch `K*`) |
-| | `K_foc_reduced`, `K_foc` | Prop 1(ii): eq-foc-K is equivalent to the closed form for `K^{γ-1}` (eq-K-H) | current, restated (an equivalence only; positivity and optimality are below) |
-| `Capacity.lean` | `capRoot_pos`, `KHstar_pos`, `KHstar_rpow`, `KHstar_foc` | Prop 1(ii): under (A2) the right-hand side of eq-K-H is positive, so `K_H* > 0` is well defined and solves eq-foc-K | new |
-| | `foc_numerator_eq`, `foc_numerator_pos_iff`, `foc_numerator_neg_iff`, `hasDerivAt_logCapObj` | Prop 1(ii), Step 4: the log-derivative of the capacity objective is positive below `K_H*` and negative above | new |
-| | `logCapObj_lt_KHstar`, `capObj_lt_capObj_KHstar` | Prop 1(ii), Step 4: `K_H*` is the unique global maximiser of the reduced objective `h(K) = (aK^α)^β/Θ(K)^{β-1}` on `(0, ∞)` | new |
-| | `exerciseElasticity_formula`, `exerciseElasticity_strictAntiOn`, `exerciseElasticity_zero`, `exerciseElasticity_atTop`, `exerciseElasticity_eq_beta_iff` | Prop 1(ii), Step 4: elasticity at the static optimum given the envelope and scale FOC, strict decrease in capacity, endpoint limits and unique crossing at the entry scale. `charPoly_nonpos_below_root` checks the polynomial sign used above the trigger. The stochastic verification is outside Lean. | new |
+| `Proposition1Phi.lean` | `hasDerivAt_alloc`, `alloc_foc_ratio`, `ratio_eq_closed_form`, `alloc_foc_closed_form` | Prop 1: the allocation first-order condition has the unique interior root `φ* = ρ/(1+ρ)` (eq-phi-star) | current |
+| | `phiStar_lt_phiStar`, `weight_ratio`, `phiStar_increasing_lam`, `phiStar_increasing_muH` | Prop 1: `φ*` increasing in `λ` and `μ_H`, independent of `μ_L` | current |
+| `Proposition1.lean` | `trigger_from_boundary_conditions` | Lemma 1(i), Step 1: value matching and smooth pasting give `X = β/(β-1)·Θ/(aK^α)` (eq-trigger-H) | current, restated (it is the post-switch trigger, not the pre-switch `X*`) |
+| | `npv_at_trigger` | Lemma 1(i), Step 2: NPV at the trigger is `Θ/(β-1)` | current, restated |
+| | `hasDerivAt_A_eff_K` | Lemma 1(i), Step 4: the revenue coefficient drops out of the capacity condition | current, restated (holds for `K_H*`, not for the pre-switch `K*`) |
+| | `K_foc_reduced`, `K_foc` | Lemma 1(i): eq-foc-K is equivalent to the closed form for `K^{γ-1}` (eq-K-H) | current, restated (an equivalence only; positivity and optimality are below) |
+| `Capacity.lean` | `capRoot_pos`, `KHstar_pos`, `KHstar_rpow`, `KHstar_foc` | Lemma 1(i): under (A2) the right-hand side of eq-K-H is positive, so `K_H* > 0` is well defined and solves eq-foc-K | new |
+| | `foc_numerator_eq`, `foc_numerator_pos_iff`, `foc_numerator_neg_iff`, `hasDerivAt_logCapObj` | Lemma 1(i), Step 4: the log-derivative of the capacity objective is positive below `K_H*` and negative above | new |
+| | `logCapObj_lt_KHstar`, `capObj_lt_capObj_KHstar` | Lemma 1(i), Step 4: `K_H*` is the unique global maximiser of the reduced objective `h(K) = (aK^α)^β/Θ(K)^{β-1}` on `(0, ∞)` | new |
+| | `exerciseElasticity_formula`, `exerciseElasticity_strictAntiOn`, `exerciseElasticity_zero`, `exerciseElasticity_atTop`, `exerciseElasticity_eq_beta_iff` | Lemma 1(i), Step 4: elasticity at the static optimum given the envelope and scale FOC, strict decrease in capacity, endpoint limits and unique crossing at the entry scale. `charPoly_nonpos_below_root` checks the polynomial sign used above the trigger. The stochastic verification is outside Lean. | new |
 | `PreSwitch.lean` | `particular_power_iff` | eq-particular-C: `ΓX^{β_H}` solves the forced L-regime equation iff `Γ = -λB_H/Q_L(β_H)` | new |
 | | `charPoly_L_at_H_root`, `charPoly_L_at_H_root_neg`, `particular_coeff_pos` | `Q_L(β_H) = (μ_L-μ_H)β_H - λ < 0`, so `Γ > 0` (remark on the pure-power form) | new |
 | | `particular_affine` | eq-option-L-upper: the affine particular solution `λp_H X/(r+λ-μ_L) - λq_H/(r+λ)` | new |
-| | `premium_value_matching`, `hasDerivAt_premium_coeff`, `premium_foc_iff` | Prop 1(iii), Step 7, eq-premium: value matching by construction; the first-order condition in the trigger is smooth pasting | new |
-| | `hasDerivAt_payoff_K`, `scale_foc_iff` | Prop 1(iii): the first-order condition in capacity is eq-scale-foc | new |
+| | `premium_value_matching`, `hasDerivAt_premium_coeff`, `premium_foc_iff` | Prop IA.1, Step 7, eq-premium: value matching by construction; the first-order condition in the trigger is smooth pasting | new |
+| | `hasDerivAt_payoff_K`, `scale_foc_iff` | Prop IA.1: the first-order condition in capacity is eq-scale-foc | new |
 
-The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `waiting_moment` and `waiting_revenue` establish the convex-cost normalization, Hölder bound for a finite discounted measure and equivalence of the revenue comparison to the margin condition. After substituting the baseline allocation, `waiting_polynomial` clears the fractional powers and gives the polynomial sign test.
+The accompanying Lemma 1(ii) uses `WaitingMargin.lean`. Theorems `waiting_cost`, `waiting_moment` and `waiting_revenue` establish the convex-cost normalization, Hölder bound for a finite discounted measure and equivalence of the revenue comparison to the margin condition. After substituting the baseline allocation, `waiting_polynomial` clears the fractional powers and gives the polynomial sign test.
 
-### Proposition 2 and first-passage / historical credit identities
+### Proposition 2, Proposition 4(iii), Corollary 1, and first-passage / historical credit identities
 
 | File | Theorem | Paper result | Status |
 |:-----|:--------|:-------------|:-------|
@@ -51,7 +51,7 @@ The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `wa
 | | `revenue_at_boundary` | at `X_D` revenue covers `β_L⁻/(β_L⁻-1)` of the fixed claims | no current use (prose cut with recovery section, #242) |
 | | `shutdown_boundary_pos`, `boundary_continuous_coupon` | the zero-coupon boundary is the positive shutdown boundary, and the boundary is continuous in the coupon | new |
 | | `XD_increasing_leverage` | Prop 2(i): `X_D` strictly increasing in the linear fixed-claim numerator (e.g., an exogenous coupon `C_D ≥ 0` at a given `A_eff`) | current, restated (#242) |
-| | `share_decreasing_rival`, `XD_decreasing_in_Aeff` | Prop 2(iv): `X_D` increasing in rival capacity | current |
+| | `share_decreasing_rival`, `XD_decreasing_in_Aeff` | Prop 4(iii): `X_D` increasing in rival capacity | current |
 | | `hasDerivAt_A_eff` | Prop 2(ii) and Corollary 1: `∂A_eff/∂λ = (b(r-μ_L)-a)/(r-μ_L+λ)²` | current |
 | | `A_eff_deriv_pos` | eq-faith-condition makes the derivative positive | current |
 | | `faith_threshold` | eq-phi-underbar: `(φ/(1-φ))^α > q ⟺ φ > φ̲` | current |
@@ -72,33 +72,33 @@ The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `wa
 | | `news_asymmetry`, `news_asymmetry_pos_iff` | Corollary 1(ii): the news identity `2h²XG/(Δ(Δ-h)(Δ+h))` and its sign | new |
 | | `hasDerivAt_faithGap_phi`, `faithGap_deriv_pos`, `faithGap_strictMonoOn`, `semiElasticity_eq`, `semiElasticity_lt`, `ratio_strictMonoOn` | Corollary 1(iii): `∂G/∂φ > 0`, and the semi-elasticity of `A_eff` in `λ` increases in `φ` at a common belief | new |
 
-### Proposition 3 (duopoly)
+### Proposition 3: allocation-only belief mismatch (issues #241, #244)
 
-Lemma 2 in Internet Appendix A uses `StaticAllocation.lean`. Theorems `tullock_strictConcave`, `staticAllocation_strictConcave` and `staticAllocation_max_unique` with `staticAllocation_existsUnique` prove strict concavity on the nonnegative quantity domain with positive rival quantity, strict concavity of the weighted allocation on the closed unit interval, and existence and uniqueness of the maximizer for a continuous objective. The combined theorem `installedAllocation_strictConcave` includes zero rival quantities via Mathlib’s real-power theorem.
-
-| File | Theorem | Paper result | Status |
-|:-----|:--------|:-------------|:-------|
-| `Duopoly.lean` | `contest_share_scale_invariant`, `share_role_invariant`, `hasDerivAt_tullock` | Prop 3(ii): at a common allocation the shares coincide across regimes and the contest derivative factors as `αu^{α-1}s(2-s)`, so a common allocation is a critical point iff it is `φ*` | current, restated (this derivative supplies the common-split first-order condition of Lemma 2; the equilibrium `φ_L < φ*` is numerical) |
-| | `tullock_elasticity`, `followerFoc_iff`, `followerShare_strictMonoOn`, `costElasticity_strictMonoOn`, `followerFocD_strictAntiOn`, `followerFoc_unique` | Prop 3(i), eq-follower-foc: the follower's revenue elasticity is `α(2-s_F)`, the log-derivative of its option coefficient is strictly decreasing, so the condition has at most one root (also the nested game's follower condition, with the leverage-adjusted cost) | new |
-| | `follow_sub_lead`, `follower_condition_of_leader`, `lead_value_ge_payoff` | Proof of Prop 3(iii), eq-values-before-entry: `V_follow - V_lead = [F(X_L) - L*(X_L)](X/X_L)^β`; the follower's condition follows from the leader's when `F(X_L) ≥ L*(X_L)`; if `X_L` maximizes `h` then `V_lead ≥ L*` | new |
-| | `A_eff_follower_separable` | Internet Appendix B, nested game: separable follower coefficient at a common allocation | nested approximation |
-| | `preemption_exists` | Internet Appendix B, nested game: existence of its rent-equalization trigger by the intermediate value theorem, given the endpoint signs (the upper one computed) | nested approximation (does not apply to `X_L` or `X_P` of Prop 3(iii)) |
-| | `unique_crossing` | generic: a strictly concave `G` with `G(a) < 0 < G(b)` has a unique zero | no current use (written for the nested game at `ℓ = 0` without the option to stop) |
-
-### Proposition A.1: allocation-only belief mismatch (issue #241)
-
-[`AllocationDilemma.lean`](AILabProofs/AllocationDilemma.lean) uses namespace `AILab.AllocationDilemma` and formalizes the $z$-coordinate results of Proposition A.1 in Internet Appendix A (`@eq-allocation-loss` and `@eq-allocation-G`). In the single-firm going-concern problem write `p = 1/(1-α)`, `t = λ_true A_H` and `z = λ_invest A_H`. Both policies are valued at the truth. The gross revenue value is `C G α t z` with common `C = X K^α / (r-μ_L+λ_true) > 0`. The definition `loss α t z = 1 - G α t z / G α t t` holds demand and capacity fixed.
+[`AllocationDilemma.lean`](AILabProofs/AllocationDilemma.lean) uses namespace `AILab.AllocationDilemma` and formalizes the $z$-coordinate results of Proposition 3 in Section 2.4 (`@eq-allocation-loss` and `@eq-allocation-G` in Internet Appendix A). In the single-firm going-concern problem write `p = 1/(1-α)`, `t = λ_true A_H` and `z = λ_invest A_H`. Both policies are valued at the truth. The gross revenue value is `C G α t z` with common `C = X K^α / (r-μ_L+λ_true) > 0`. The definition `loss α t z = 1 - G α t z / G α t t` holds demand and capacity fixed.
 
 | Theorems | Kernel-checked scope |
 |---|---|
-| `G_pos`, `allocation`, `informed`, `efficiency` | Positivity, substitution of Proposition 1(i)'s `phiStar`, informed score `(1+t^p)^(1-α)`, and closed-form efficiency after cancellation of any common positive factor. |
+| `G_pos`, `allocation`, `informed`, `efficiency` | Positivity, substitution of Proposition 1's `phiStar`, informed score `(1+t^p)^(1-α)`, and closed-form efficiency after cancellation of any common positive factor. |
 | `net_loss`, `loss_lt_iff`, `loss_bounds` | A common cost gives the positive multiplier `C G(t)/(C G(t)-D)` when informed net value is positive. Gross loss reverses the ordering of revenues and lies strictly between zero and one for positive mistaken weights. |
 | `hasDerivAt_score`, `hasDerivAt_G`, `weight_strictAntiOn`, `level_errors` | The derivative of the two-coefficient score and its specialization `G'(z) = (t-z)w(z)`. For `0 < α ≤ 1/2` the weight strictly decreases, so the pessimist loses more at every common level distance `0 < d = A_H h < t`. Uses `Reductions.level_ranking`. |
 | `reciprocal`, `year_errors` | `G_t(1/z) = t G_{1/t}(z)`. For `0 < α ≤ 1/2` the optimist loses more at every common horizon distance `0 < d = ΔT/A_H < 1/t`. |
 | `hasDerivAt_weight`, `level_reversal`, `year_reversal` | Exact weight derivative and sufficient conditions for the opposite strict rankings when `(p+1)(u+d)^p ≤ p-2`, with `u=t` for levels and `u=1/t` for years. No classification of intervals straddling the maximum of the weight is assumed or proved. |
 | `factor_scores`, `score_swap`, `proportional_errors`, `log_errors` | Exchange the two score coefficients at reciprocal factors and compare the resulting derivatives. For every `0 < α < 1` and factor `x > 1` (including `x = exp s`, `s > 0`), the pessimist loses more iff `t > 1`, equally iff `t = 1`, and less iff `t < 1`. |
 
-The conversion from arrival rates to these dimensionless weights is by substitution; equivalence with the $\phi$-form of `@eq-allocation-loss` is checked symbolically in `symbolic_duopoly.allocation_only_loss_identities`. The proofs take the going-concern payoff and the split of Proposition 1(i) as inputs. They do not optimize capacity, model a stopping decision, or verify the averaged decomposition of policy losses.
+The conversion from arrival rates to these dimensionless weights is by substitution; equivalence with the $\phi$-form of `@eq-allocation-loss` is checked symbolically in `symbolic_duopoly.allocation_only_loss_identities`. The proofs take the going-concern payoff and the split of Proposition 1 as inputs. They do not optimize capacity, model a stopping decision, or verify the averaged decomposition of policy losses.
+
+### Proposition 4 and Numerical Finding 1 (duopoly)
+
+Lemma 2 in Internet Appendix A uses `StaticAllocation.lean`. Theorems `tullock_strictConcave`, `staticAllocation_strictConcave` and `staticAllocation_max_unique` with `staticAllocation_existsUnique` prove strict concavity on the nonnegative quantity domain with positive rival quantity, strict concavity of the weighted allocation on the closed unit interval, and existence and uniqueness of the maximizer for a continuous objective. The combined theorem `installedAllocation_strictConcave` includes zero rival quantities via Mathlib’s real-power theorem.
+
+| File | Theorem | Paper result | Status |
+|:-----|:--------|:-------------|:-------|
+| `Duopoly.lean` | `contest_share_scale_invariant`, `share_role_invariant`, `hasDerivAt_tullock` | Prop 4(ii): at a common allocation the shares coincide across regimes and the contest derivative factors as `αu^{α-1}s(2-s)`, so a common allocation is a critical point iff it is `φ*` | current, restated (this derivative supplies the common-split first-order condition of Lemma 2; the equilibrium `φ_L < φ*` is Numerical Finding 1(ii)) |
+| | `tullock_elasticity`, `followerFoc_iff`, `followerShare_strictMonoOn`, `costElasticity_strictMonoOn`, `followerFocD_strictAntiOn`, `followerFoc_unique` | Prop 4(i), eq-follower-foc: the follower's revenue elasticity is `α(2-s_F)`, the log-derivative of its option coefficient is strictly decreasing, so the condition has at most one root (also the nested game's follower condition, with the leverage-adjusted cost) | new |
+| | `follow_sub_lead`, `follower_condition_of_leader`, `lead_value_ge_payoff` | Verification of Numerical Finding 1(i), eq-values-before-entry: `V_follow - V_lead = [F(X_L) - L*(X_L)](X/X_L)^β`; the follower's condition follows from the leader's when `F(X_L) ≥ L*(X_L)`; if `X_L` maximizes `h` then `V_lead ≥ L*` | new |
+| | `A_eff_follower_separable` | Internet Appendix B, nested game: separable follower coefficient at a common allocation | nested approximation |
+| | `preemption_exists` | Internet Appendix B, nested game: existence of its rent-equalization trigger by the intermediate value theorem, given the endpoint signs (the upper one computed) | nested approximation (does not apply to `X_L` or `X_P` of Numerical Finding 1) |
+| | `unique_crossing` | generic: a strictly concave `G` with `G(a) < 0 < G(b)` has a unique zero | no current use (written for the nested game at `ℓ = 0` without the option to stop) |
 
 `Basic.lean` holds the shared `ModelParams` structure and elementary positivity lemmas.
 
@@ -107,16 +107,16 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 ## What is not formalized
 
 - The stochastic-calculus derivation of the HJB equations (eq-hjb-L and the equity and debt equations), and every optimal-stopping verification argument: that smooth pasting characterizes the optimal investment or default rule, and that a candidate value function is the value function. Value matching, smooth pasting and the functional forms of the value functions are inputs.
-- Proposition 1(i): that `φ*` is the maximiser of `g` (the Inada limits and strict concavity of Step 5). The package proves that `φ*` is the unique interior critical point.
-- Proposition 1(iii) as a whole: ODE uniqueness (that a solution of the homogeneous equation vanishing at the origin is a multiple of `X^{β_L⁺}`), the value and slope matching at `X_H*` that pin `(A_1, G_1, G_2)`, existence or uniqueness of a solution of the two-region system, and the single maximum in capacity. The package proves the particular solutions and that the first-order conditions are smooth pasting and eq-scale-foc.
-- The stochastic stopping-time comparison, tail limit, threshold optimality and rational root isolation in Lemma 1.
-- Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the continuation ODE, the reduced stopping verification, the commitment-training substitution of part (iii), the large-hazard asymptotics, the baseline root isolation, the derivative dM/dλ itself, the limit as m → 0, and the calibrated magnitudes of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
+- Proposition 1: that `φ*` is the maximiser of `g` (the Inada limits and strict concavity of Step 5). The package proves that `φ*` is the unique interior critical point.
+- Proposition IA.1 as a whole: ODE uniqueness (that a solution of the homogeneous equation vanishing at the origin is a multiple of `X^{β_L⁺}`), the value and slope matching at `X_H*` that pin `(A_1, G_1, G_2)`, existence or uniqueness of a solution of the two-region system, and the single maximum in capacity. The package proves the particular solutions and that the first-order conditions are smooth pasting and eq-scale-foc.
+- The stochastic stopping-time comparison, tail limit, threshold optimality and rational root isolation in Lemma 1(ii).
+- Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the continuation ODE, the reduced stopping verification, the commitment-training substitution remark, the large-hazard asymptotics, the baseline root isolation, the derivative dM/dλ itself, the limit as m → 0, and the calibrated magnitudes of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
 - Financing sensitivity and first-passage probabilities: the fair-coupon solver, all first-passage hitting probabilities, and the hitting-density / independent-killing derivation behind `eq-passage-switch`.
-- Proposition 3(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the global optimization with the option to stop. The conditional algebra for the latter is listed under additional reductions.
-- Lemma 2: the endpoint marginal limits and numerical static best responses. The equilibrium leader's allocation in Proposition 3(ii) is numerical.
-- Proposition 3(iii) to (v): `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
+- Proposition 4(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the global optimization with the option to stop. The conditional algebra for the latter (including fair debt in Internet Appendix H) is listed under additional reductions.
+- Lemma 2: the endpoint marginal limits and numerical static best responses. The equilibrium leader's allocation in Numerical Finding 1(ii) is numerical.
+- Numerical Finding 1: `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
 - Corollary 1 with the option to stop: unlevered value with the shutdown option, equity with a coupon, and the duopoly leader, all numerical in the paper.
-- The full finite-error policy comparisons with endogenous timing and scale in Numerical Finding 1 (Dario’s dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the calibration, and every robustness exercise.
+- The full finite-error policy comparisons with endogenous timing and scale in Numerical Finding 2 (Dario’s dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the calibration, and every robustness exercise.
 
 ## Building
 
@@ -135,18 +135,18 @@ printf 'import AILabProofs\n#print axioms AILab.capObj_lt_capObj_KHstar\n' | lak
 # 'AILab.capObj_lt_capObj_KHstar' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-### Additional reductions in Internet Appendix A
+### Additional reductions in Internet Appendices A and H
 
 `Reductions.lean` (namespace `AILab.Reductions`) uses local scalar notation.
 The following map gives the precise scope of the additional checks.
 
 | Theorems | Checked step and inputs |
 |---|---|
-| `residual_crossing`, `integrated_unique`, `green_cancel` | Proposition 1(iii) and Lemma 1. Sign persistence given increasing R and P/F, uniqueness given positivity then strict decrease of the integrated residual, and upper-moment cancellation given the Green value and derivative. |
-| `scale_inversion`, `par_target`, `fair_scale`, `fair_quadratic`, `fair_support`, `fair_cutoff`, `fair_root` | Proposition 3(i). Scale inversion, fair scale condition, monotone target comparison at par, fair timing FOC equivalence, negative support weight, sign at the cutoff, and discriminant and smaller-root formula. |
-| `support_unique`, `scale_limit`, `contact_order` | Uniqueness under a strict upper support, contradiction at the limiting elasticity given the scale condition and bounds, and ordering of contact demands given the two maximizing inequalities in log coordinates. |
-| `deviation_bound`, `leader_timing`, `leader_share`, `fair_marginal`, `hazard` | Proposition 3(iii). Bound after optional sampling, timing identity given integrated equations and smooth fit, inversion of the inference condition for the training share, elimination of the fair coupon derivative, local intensity given indifference. |
-| `level_ranking`, `log_error`, `loss_ratio`, `role_loss` | Numerical Finding 1. Equal-level ranking from a specified derivative and decreasing weight, comparison of the base of the log-error ratio with one, cancellation of the common loss denominator, and role-switch loss identity for a common realized value. |
+| `residual_crossing`, `integrated_unique`, `green_cancel` | Proposition IA.1 and Lemma 1(ii). Sign persistence given increasing R and P/F, uniqueness given positivity then strict decrease of the integrated residual, and upper-moment cancellation given the Green value and derivative. |
+| `scale_inversion`, `par_target`, `fair_scale`, `fair_quadratic`, `fair_support`, `fair_cutoff`, `fair_root` | Proposition 4(i) (with exit) and Internet Appendix H (fair-debt follower). Scale inversion, fair scale condition, monotone target comparison at par, fair timing FOC equivalence, negative support weight, sign at the cutoff, and discriminant and smaller-root formula. |
+| `support_unique`, `scale_limit`, `contact_order` | Uniqueness under a strict upper support, contradiction at the limiting elasticity given the scale condition and bounds, and ordering of contact demands given the two maximizing inequalities in log coordinates (Internet Appendix H). |
+| `deviation_bound`, `leader_timing`, `leader_share`, `fair_marginal`, `hazard` | Numerical Finding 1 (Internet Appendix A). Bound after optional sampling, timing identity given integrated equations and smooth fit, inversion of the inference condition for the training share, elimination of the fair coupon derivative, local intensity given indifference. |
+| `level_ranking`, `log_error`, `loss_ratio`, `role_loss` | Analytical comparisons for Dario's dilemma (Internet Appendix A). Equal-level ranking from a specified derivative and decreasing weight, comparison of the base of the log-error ratio with one, cancellation of the common loss denominator, and role-switch loss identity for a common realized value. |
 
 The paper derives the inputs, including the beta integrals, other derivative formulas,
 shape bounds and stochastic inequalities. The supporting-plane and stopping

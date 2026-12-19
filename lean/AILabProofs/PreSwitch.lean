@@ -3,12 +3,12 @@ import AILabProofs.EulerODE
 set_option linter.style.header false
 
 /-!
-# Proposition 1(iii) — the pre-switch policy: ODE pieces and first-order conditions
+# Proposition IA.1 — the pre-switch policy: ODE pieces and first-order conditions
 
-This file verifies the closed-form ingredients of the pre-switch problem with the
-post-switch scale precommitted (`paper/_model.qmd`, eq-scale-foc;
-`paper/_appendix.qmd`, Proof of Proposition 1, Step 7, eq-particular-C,
-eq-option-L-upper, eq-premium, and the remark on the pure-power form).
+This file verifies the closed-form ingredients of the auxiliary pre-switch problem
+with the post-switch scale precommitted (`paper/_appendix.qmd`, Proposition IA.1,
+Step 7, eq-hjb-L, eq-scale-foc, eq-particular-C, eq-option-L-upper, eq-premium,
+and the remark on the pure-power form).
 
 * `particular_power_iff` : `Γ X^{β_H}` solves the forced L-regime equation
   `½σ²X²F'' + μ_L X F' - (r+λ)F + λ B_H X^{β_H} = 0` iff `Γ = -λB_H/Q_L(β_H)`

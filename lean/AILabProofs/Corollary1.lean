@@ -5,8 +5,8 @@ set_option linter.style.header false
 /-!
 # Corollary 1 — installed value in the arrival rate
 
-This file verifies Corollary 1 (`paper/_appendix.qmd`, "Installed value in the arrival
-rate (Corollary 1)", eq-installed-lambda).  A single installed firm holds capacity
+This file verifies Corollary 1 (`paper/_model.qmd`, Section 2.3, eq-installed-lambda,
+and `paper/_appendix.qmd`, "Proof of Corollary 1").  A single installed firm holds capacity
 `K`, allocation `φ`, coupon `C_D` and demand `X` fixed while `λ` varies.  Its
 going-concern value is
 

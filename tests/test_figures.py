@@ -43,14 +43,14 @@ EXPECTED_N_FIGURES = 11
 # not counted.
 CURVE_POINTS = {
     "create_comparative_statics": {40: 8},
-    "create_competition_effect": {30: 2, 10: 2},
+    "create_competition_effect": {30: 1, 10: 2},
     "create_credit_risk": {29: 12, 66: 8},
     "create_default_boundaries": {4: 8},
     "create_growth_decomposition": {40: 1},
     # The mistaken leader on 14 points; the mistaken follower broken at its
     # changes of role into runs of 5 (it leads), 7 (it follows, with the
     # truth) and 2 (it leads, not counted) points.
-    "create_investment_dilemma": {121: 2, 14: 1, 5: 1, 7: 1},
+    "create_investment_dilemma": {121: 1, 14: 1, 5: 1, 7: 1},
     "create_lambda_option_value": {80: 2},
     "create_lambda_timeline": {100: 2},
     "create_option_value": {300: 2},

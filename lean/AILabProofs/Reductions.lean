@@ -2,8 +2,10 @@ import Mathlib
 
 set_option linter.style.header false
 
-/-! Conditional reductions in Internet Appendix A. All integrals, installed payoffs,
-and envelope derivatives used as inputs are derived on paper. -/
+/-! Conditional reductions in Internet Appendix A (Proposition IA.1, Lemma 1(ii),
+Proposition 4(i), Numerical Finding 1, and analytical dilemma comparisons) and
+Internet Appendix H (the follower under fairly priced debt). All integrals,
+installed payoffs, and envelope derivatives used as inputs are derived on paper. -/
 
 namespace AILab.Reductions
 
