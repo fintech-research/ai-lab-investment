@@ -20,7 +20,7 @@
 \noindent\emph{Each display equation from the paper and the Internet Appendix
 appears below in source order, preceded by the sentence(s) that introduce it
 and followed by the immediate explanation of its symbols. Bracketed monospace
-tags (e.g.\ {[\texttt{eq-trigger-phi}]}) are the paper's equation labels; the
+tags (e.g.\ {[\texttt{eq-phi-star}]}) are the paper's equation labels; the
 Lean formalization references these labels. Cross-references and citation keys
 from the manuscript are kept as monospace tokens.}
 \bigskip
@@ -260,16 +260,20 @@ The rent-equalization trigger $X_P$ is the lowest demand level at which $L^*(X) 
 
 
 
-\subsection*{Approximations and Operating Assumptions}
+\section*{Quantitative Calibration}
 
-\textbf{A closed-form pure-power benchmark.} Replacing the forcing term in \texttt{eq-hjb-L} by $\lambda B_H X^{\beta_H}$ at every demand level and dropping the homogeneous term gives the pure power $F_L(X) \propto X^{\beta_H}$ on the whole continuation region, yielding an explicit trigger and capacity:
+\subsection*{Baseline Parameters}
+
+\subsection*{Implied-Belief Map}
+
+Because labs do not disclose training-inference compute breakdowns, I invert the closed-form allocation rule of Proposition 1(i) directly into a sensitivity map from any training share $\phi \in (0, 1)$ to the constant arrival rate that rationalizes it:
 
 \begin{equation*}
-\tag*{[\texttt{eq-trigger-phi}]}
-X^{\text{pp}} = \frac{\beta_H}{\beta_H - 1} \cdot \frac{\delta K_H^*/r + c(K_H^*)^\gamma}{A_{\text{eff}}(\phi^*, K_H^*)}, \qquad K^{\text{pp}} = K_H^*,
+\tag*{[\texttt{eq-belief-map}]}
+\lambda(\phi) = \left(\frac{\phi}{1-\phi}\right)^{1-\alpha}(r - \mu_H).
 \end{equation*}
 
-which is \texttt{eq-trigger-H} with $A_H$ replaced by $A_{\text{eff}}$. This \emph{pure-power approximation} is a decision rule rather than a solution of \texttt{eq-hjb-L} (Internet Appendix A). Its allocation is the exact $\phi^*$ and its capacity is $K_H^*$, but at baseline its trigger ($X^{\text{pp}} \approx 0.0047$) and capacity ($0.0067$) sit $49\%$ and $57\%$ below $(X^*, K^*)$, while its value loss is modest ($2.6\%$ against Proposition 1(iii) and $6.9\%$ against waiting when scale is chosen at the switch). Two of its properties, belief-invariant capacity and a trigger falling in $\lambda$ over most of the range, do not carry over to the exact problem (\texttt{tbl-beliefs} in Internet Appendix B). Applied to the duopoly, it defines the \emph{nested pure-power game} (Internet Appendix B). Neither enters any reported result except where explicitly labelled beside the exact solution. Throughout the paper, $X^*$ and $K^*$ denote the exact precommitted-scale policy of Proposition 1(iii), $(X^{\text{pp}}, K^{\text{pp}})$ denote \texttt{eq-trigger-phi}, and $X_L$, $X_P$, $K_L$, $\phi_L$, $X_F^*$, and $K_F$ denote objects of the exact entry game (evaluated for a leader entering at $X_L$ unless stated otherwise).
+\texttt{tbl-belief-map} evaluates \texttt{eq-belief-map} at the baseline parameters across training shares from $0.20$ to $0.95$, reporting the implied arrival rate $\lambda$, the expected waiting time $1/\lambda$, the ten-year switch probability $P(\tau \le 10) = 1 - e^{-10\lambda}$, and the exact faith-based survival threshold $\tilde{\phi}(\lambda)$ of Proposition 2(ii).
 
 
 
@@ -330,7 +334,7 @@ where $\mathcal{C} = \frac{1}{\beta_H - 1}\left(\frac{(\beta_H - 1) X_0}{\beta_H
 \frac{\alpha \beta_H}{K} = \frac{(\beta_H - 1)(c\gamma K^{\gamma - 1} + \delta / r)}{cK^\gamma + \delta K / r}.
 \end{equation*}
 
-The coefficient $a$ has dropped out, so the solution depends only on the cost and technology parameters $(\alpha, \beta_H, \gamma, \delta, r, c)$. Solving for $K$ yields the closed form \texttt{eq-K-H.} The critical point is the global maximum. The function $h \propto K^{\alpha\beta_H} / (cK^\gamma + \delta K/r)^{\beta_H - 1}$ is continuous and strictly positive on $(0, \infty)$. As $K \to 0$ the linear term dominates the denominator and $h \sim K^{\alpha\beta_H - (\beta_H - 1)} \to 0$, because the upper bound in (A2) gives $\alpha\beta_H > \beta_H - 1$. As $K \to \infty$ the convex term dominates and $h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)} \to 0$, because the lower bound in (A2) gives $\alpha\beta_H < \gamma(\beta_H - 1)$. A positive continuous function vanishing at both ends attains an interior maximum, and \texttt{eq-foc-K} is linear in $K^{\gamma - 1}$ with a single root, so that root is the global maximizer. Only the limit as $K \to 0$ requires $\delta > 0$. At $\delta = 0$ the denominator is $cK^\gamma$ alone, $h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)}$ is monotonically decreasing on the whole half-line, and no interior optimum exists (the closed form returns zero), which is why (A1) imposes $\delta > 0$. The same four steps with $a = g(\phi)$, the coefficient of $A_{\text{eff}} = g(\phi) K^\alpha$, are the pure-power approximation of \texttt{sec-single-firm}, which is why its capacity is $K_H^*$ whatever the allocation and the arrival rate, and why its trigger \texttt{eq-trigger-phi} is $X_H^* A_H / g(\phi^*)$.
+The coefficient $a$ has dropped out, so the solution depends only on the cost and technology parameters $(\alpha, \beta_H, \gamma, \delta, r, c)$. Solving for $K$ yields the closed form \texttt{eq-K-H.} The critical point is the global maximum. The function $h \propto K^{\alpha\beta_H} / (cK^\gamma + \delta K/r)^{\beta_H - 1}$ is continuous and strictly positive on $(0, \infty)$. As $K \to 0$ the linear term dominates the denominator and $h \sim K^{\alpha\beta_H - (\beta_H - 1)} \to 0$, because the upper bound in (A2) gives $\alpha\beta_H > \beta_H - 1$. As $K \to \infty$ the convex term dominates and $h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)} \to 0$, because the lower bound in (A2) gives $\alpha\beta_H < \gamma(\beta_H - 1)$. A positive continuous function vanishing at both ends attains an interior maximum, and \texttt{eq-foc-K} is linear in $K^{\gamma - 1}$ with a single root, so that root is the global maximizer. Only the limit as $K \to 0$ requires $\delta > 0$. At $\delta = 0$ the denominator is $cK^\gamma$ alone, $h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)}$ is monotonically decreasing on the whole half-line, and no interior optimum exists (the closed form returns zero), which is why (A1) imposes $\delta > 0$. The same four steps with $a = g(\phi)$, the coefficient of $A_{\text{eff}} = g(\phi) K^\alpha$, are the pure-power approximation of the remark below, which is why its capacity is $K_H^*$ whatever the allocation and the arrival rate, and why its trigger \texttt{eq-trigger-phi} is $X_H^* A_H / g(\phi^*)$.
 
 
 
@@ -493,13 +497,14 @@ S(x)=\frac{\lambda}{v(b-n)}
 
 
 
-\emph{The approximation.} Imposing $A_1 = 0$ and pricing the pre-investment option with the pure power form $F_L(X) \propto X^{\beta_H}$ on the whole continuation region gives the pure-power approximation. It is the unconditional-$A_{\text{eff}}$ convention of \texttt{sec-conventions} applied to the single firm: option-like L-regime payoffs are discounted with the H-regime exponent $\beta_H$ in place of a regime-switching first-passage factor mixing $X^{\beta_L^+}$ and $X^{\beta_H}$, and the exercise payoff is the unconditional L-regime installed value. With a single power in the continuation region, dividing value-matching by smooth pasting at the trigger eliminates the coefficient and yields:
+\emph{The approximation.} Imposing $A_1 = 0$ and pricing the pre-investment option with the pure power form $F_L(X) \propto X^{\beta_H}$ on the whole continuation region gives the pure-power approximation (the unconditional-$A_{\text{eff}}$ convention applied to the single firm: option-like L-regime payoffs are discounted with the H-regime exponent $\beta_H$ in place of a regime-switching first-passage factor mixing $X^{\beta_L^+}$ and $X^{\beta_H}$, and the exercise payoff is the unconditional L-regime installed value). With a single power in the continuation region, dividing value-matching by smooth pasting at the trigger eliminates the coefficient and yields (Steps 1--4 with $a = g(\phi^*)$):
 
 \begin{equation*}
-X^{\text{pp}} = \frac{\beta_H}{\beta_H - 1} \cdot \frac{\delta K_H^*/r + I(K_H^*)}{A_{\text{eff}}(\phi^*, K_H^*)},
+\tag*{[\texttt{eq-trigger-phi}]}
+X^{\text{pp}} = \frac{\beta_H}{\beta_H - 1} \cdot \frac{\delta K_H^*/r + I(K_H^*)}{A_{\text{eff}}(\phi^*, K_H^*)}, \qquad K^{\text{pp}} = K_H^*.
 \end{equation*}
 
-which is \texttt{eq-trigger-phi} (Steps 1--4 with $a = g(\phi^*)$). The trigger depends only on the value-matching/smooth-pasting ratio, not on the level of the coefficient, which value-matching then determines; the two boundary conditions pin down the trigger and the level jointly. The price is that this smooth-fit level differs from the forced-ODE value $\Gamma$ of \texttt{eq-particular-C}: at the baseline calibration the smooth-fit coefficient is $[V(X^{\text{pp}}, K_H^*, \phi^*) - I(K_H^*)]/(X^{\text{pp}})^{\beta_H} \approx 16.5$ against $\Gamma \approx 21.1$, so the candidate does not solve \texttt{eq-hjb-L} on any interval and is a decision rule, not a value function. The direction of the resulting error is not implied by that comparison; Internet Appendix B measures it against the exact solution. At the baseline calibration and at the approximate policy, the precommitted-scale continuation value exceeds the smooth-fit value at every demand level while remaining below $\Gamma X^{\beta_H}$, so the approximation understates the pre-investment option value, by 15\\% at $X_0 = X^{\text{pp}}/2$. The ordering is not general: it reverses for $\lambda \leq 0.02$. The comparison shows what the approximation preserves and what it does not. Its levels $X^{\text{pp}}$ and $K^{\text{pp}}$ are not estimates of the exact policy, whose trigger and capacity are about twice as large. The training fraction $\phi^*$ is identical in the two. And the value delivered by the approximate policy is within about 3\\% of the value of the exact policy of Proposition 1(iii) and within about 7\\% of the unrestricted optimum, which at baseline is to wait for the switch (Internet Appendix B).
+The trigger depends only on the value-matching/smooth-pasting ratio, not on the level of the coefficient, which value-matching then determines; the two boundary conditions pin down the trigger and the level jointly. The price is that this smooth-fit level differs from the forced-ODE value $\Gamma$ of \texttt{eq-particular-C}: at the baseline calibration the smooth-fit coefficient is $[V(X^{\text{pp}}, K_H^*, \phi^*) - I(K_H^*)]/(X^{\text{pp}})^{\beta_H} \approx 16.5$ against $\Gamma \approx 21.1$, so the candidate does not solve \texttt{eq-hjb-L} on any interval and is a decision rule, not a value function. The direction of the resulting error is not implied by that comparison; Internet Appendix B measures it against the exact solution. At the baseline calibration and at the approximate policy, the precommitted-scale continuation value exceeds the smooth-fit value at every demand level while remaining below $\Gamma X^{\beta_H}$, so the approximation understates the pre-investment option value, by 15\\% at $X_0 = X^{\text{pp}}/2$. The ordering is not general: it reverses for $\lambda \leq 0.02$. The comparison shows what the approximation preserves and what it does not. Its levels $X^{\text{pp}}$ and $K^{\text{pp}}$ are not estimates of the exact policy, whose trigger and capacity are about twice as large. The training fraction $\phi^*$ is identical in the two. And the value delivered by the approximate policy is within about 3\\% of the value of the exact policy of Proposition 1(iii) and within about 7\\% of the unrestricted optimum, which at baseline is to wait for the switch (Internet Appendix B).
 
 
 
@@ -862,7 +867,7 @@ B_L=\frac{x-s(x/s)^n}{r+\lambda-\mu_L}.
 
 
 
-This is discounted demand exposure until exit or switching, by subtracting the continuation at first passage to $s$ from the perpetual L integral. Smooth pasting removes exit-time derivatives in equity. Thus $E_N|_C=\alpha N^{\alpha-1}B_L-\delta A$ and $E_C=-A$. For par debt $C=r_c\ell I$, so
+This is discounted demand exposure until exit or switching, by subtracting the continuation at first passage to $s$ from the perpetual L integral. Smooth pasting removes exit-time derivatives in equity. Thus $E_N|_C=\alpha N^{\alpha-1}B_L-\delta A$ and $E_C=-A$. For par debt $C=r_c\ell I$ (with exogenous par coupon rate $r_c$), so
 
 \begin{equation*}
 \boxed{\phi_L=1-\frac1K
@@ -1005,7 +1010,7 @@ to which multiples of $X^{\beta_L^-}$ and $X^{\beta_L^+}$ are added as boundary 
 
 
 
-\textbf{The nested pure-power game: leader scale.} The nested game holds the leader's $(K_L, \phi_L)$ at the single-firm pure-power policy of \texttt{sec-single-firm.} Because $X_P$ equalizes rents against an $L(\cdot)$ evaluated at that fixed scale, the preemption discount inherits the convention, and this block reports how much inside the nested game. The alternative solved here lets the leader choose scale and allocation \emph{for entry at the entry point itself}: the leader's value of entering at $X$ is the upper envelope
+\textbf{The nested pure-power game: leader scale.} The nested game holds the leader's $(K_L, \phi_L)$ at the single-firm pure-power policy \texttt{eq-trigger-phi.} Because $X_P$ equalizes rents against an $L(\cdot)$ evaluated at that fixed scale, the preemption discount inherits the convention, and this block reports how much inside the nested game. The alternative solved here lets the leader choose scale and allocation \emph{for entry at the entry point itself}: the leader's value of entering at $X$ is the upper envelope
 
 \begin{equation*}
 L^{\text{re}}(X) = \max_{K, \phi}\, L(X; K, \phi),
@@ -1059,7 +1064,7 @@ with $g(\phi) = w_L (1-\phi)^\alpha + w_H \phi^\alpha$. The allocation FOC is th
 \alpha \beta_H\,\bigl(2 - s_F(K_F)\bigr)\, \Theta_\ell(K_F) = (\beta_H - 1)\, K_F\, \Theta_\ell'(K_F),
 \end{equation*}
 
-where $\Theta_\ell(K) = \delta K / r + c[1 - \ell(1 - r_c/r)]K^\gamma$ is the leverage-adjusted total cost. The left-hand bracket $\alpha\beta_H(2 - s_F) - (\beta_H - 1)K\Theta_\ell'/\Theta_\ell$ is strictly decreasing in $K$ ($s_F$ is increasing and $K\Theta_\ell'/\Theta_\ell$ rises from 1 to $\gamma$), so the interior optimum is \emph{unique} whenever $(\beta_H - 1)/(2\alpha\beta_H) < 1$ and $(\beta_H - 1)/(\alpha\beta_H) > 1/\gamma$. The first condition is weaker than (A2)'s upper bound because the follower's small-$K$ elasticity is $2\alpha$ (share gains compound the standalone revenue gain), so the follower's problem remains well-posed in part of the region where the single-firm problem degenerates. The scalar solution agrees with the two-dimensional Nelder--Mead optimizer to a relative tolerance of $10^{-6}$ at baseline (with and without leverage), which the test suite of the replication package enforces as an automated check; the elasticity wedge $\alpha(2 - s_F) > \alpha$ is the analytical source of the large follower scale ($K_F \gg K_L$) in the nested game, and the same wedge appears in the exact follower's condition of Proposition 3(i).
+where $\Theta_\ell(K) = \delta K / r + c[1 - \ell(1 - r_c/r)]K^\gamma$ is the leverage-adjusted total cost (with exogenous par coupon rate $r_c$). The left-hand bracket $\alpha\beta_H(2 - s_F) - (\beta_H - 1)K\Theta_\ell'/\Theta_\ell$ is strictly decreasing in $K$ ($s_F$ is increasing and $K\Theta_\ell'/\Theta_\ell$ rises from 1 to $\gamma$), so the interior optimum is \emph{unique} whenever $(\beta_H - 1)/(2\alpha\beta_H) < 1$ and $(\beta_H - 1)/(\alpha\beta_H) > 1/\gamma$. The first condition is weaker than (A2)'s upper bound because the follower's small-$K$ elasticity is $2\alpha$ (share gains compound the standalone revenue gain), so the follower's problem remains well-posed in part of the region where the single-firm problem degenerates. The scalar solution agrees with the two-dimensional Nelder--Mead optimizer to a relative tolerance of $10^{-6}$ at baseline (with and without leverage), which the test suite of the replication package enforces as an automated check; the elasticity wedge $\alpha(2 - s_F) > \alpha$ is the analytical source of the large follower scale ($K_F \gg K_L$) in the nested game, and the same wedge appears in the exact follower's condition of Proposition 3(i).
 
 
 

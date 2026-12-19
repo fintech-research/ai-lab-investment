@@ -16,8 +16,8 @@ Extended methodology with training-inference allocation:
 
 Scope notes:
   - The closed-form phi inversion (infer_lambda_from_phi) is the only
-    moment the paper relies on; `archetypes.archetype_outputs` builds the
-    archetype exhibit on it. The capex-intensity inversions are
+    moment the paper relies on; `belief_map.implied_belief_map` builds the
+    implied-belief map on it. The capex-intensity inversions are
     exploratory (pipeline phase 4 only): sensitive to the X_ref
     normalization and not monotone in lambda. The phi-aware one
     (`infer_lambda_with_phi`) is at the model of record; the H-regime one

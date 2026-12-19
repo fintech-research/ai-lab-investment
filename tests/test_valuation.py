@@ -1527,13 +1527,13 @@ class TestDuopolyDilemma:
 
 
 # ------------------------------------------------------------------
-# Dario's dilemma under the pure-power approximation (earlier draft)
+# Dario's dilemma under the historical pure-power approximation
 # ------------------------------------------------------------------
 
 
 class TestPurePowerDilemmaRecheck:
-    """The pure-power losses against the exact ones at the reference demand
-    of the earlier re-check, X^pp / 2 (moved from test_piecewise_option)."""
+    """Historical pure-power losses against the exact ones at X^pp / 2
+    (kept as regression coverage; retired from paper tables in #243)."""
 
     @pytest.fixture(scope="class")
     def baseline_dilemma(self):
@@ -2145,7 +2145,7 @@ class TestCapacityGapDecomposition:
 
 
 class TestCapacityGapPurePower:
-    """The earlier draft's diagnostic, at the pure-power policy."""
+    """Historical pure-power diagnostic (retired from Internet Appendix G in #243)."""
 
     def test_earlier_draft_values(self, va):
         d = va.capacity_gap_decomposition(np.array([0.1, 0.3]), pure_power=True)

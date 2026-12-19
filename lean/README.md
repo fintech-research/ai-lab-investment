@@ -27,9 +27,9 @@ No theorem was false; none was deleted. No theorem needed new hypotheses: where 
 | | `lt_betaPlus_of_charPoly_neg`, `betaH_lt_betaPlus_L` | `β_L⁺ > β_H` (remark on the pure-power form) | current |
 | `Proposition1Phi.lean` | `hasDerivAt_alloc`, `alloc_foc_ratio`, `ratio_eq_closed_form`, `alloc_foc_closed_form` | Prop 1(i): the allocation first-order condition has the unique interior root `φ* = ρ/(1+ρ)` (eq-phi-star) | current |
 | | `phiStar_lt_phiStar`, `weight_ratio`, `phiStar_increasing_lam`, `phiStar_increasing_muH` | Prop 1(i): `φ*` increasing in `λ` and `μ_H`, independent of `μ_L` | current |
-| `Proposition1.lean` | `trigger_from_boundary_conditions` | Prop 1(ii), Step 1: value matching and smooth pasting give `X = β/(β-1)·Θ/(aK^α)` (eq-trigger-H; with `a = g(φ*)`, the pure-power eq-trigger-phi) | current, restated (was "Prop 1"; it is the post-switch trigger and the approximation, not the pre-switch `X*`) |
+| `Proposition1.lean` | `trigger_from_boundary_conditions` | Prop 1(ii), Step 1: value matching and smooth pasting give `X = β/(β-1)·Θ/(aK^α)` (eq-trigger-H) | current, restated (was "Prop 1"; it is the post-switch trigger, not the pre-switch `X*`) |
 | | `npv_at_trigger` | Prop 1(ii), Step 2: NPV at the trigger is `Θ/(β-1)` | current, restated |
-| | `hasDerivAt_A_eff_K` | Prop 1(ii), Step 4: the revenue coefficient drops out of the capacity condition | current, restated (was "`K*` does not depend on `φ`"; that holds for `K_H*` and the pure-power capacity, not for the pre-switch `K*`) |
+| | `hasDerivAt_A_eff_K` | Prop 1(ii), Step 4: the revenue coefficient drops out of the capacity condition | current, restated (was "`K*` does not depend on `φ`"; that holds for `K_H*`, not for the pre-switch `K*`) |
 | | `K_foc_reduced`, `K_foc` | Prop 1(ii): eq-foc-K is equivalent to the closed form for `K^{γ-1}` (eq-K-H) | current, restated (an equivalence only; positivity and optimality are below) |
 | `Capacity.lean` | `capRoot_pos`, `KHstar_pos`, `KHstar_rpow`, `KHstar_foc` | Prop 1(ii): under (A2) the right-hand side of eq-K-H is positive, so `K_H* > 0` is well defined and solves eq-foc-K | new |
 | | `foc_numerator_eq`, `foc_numerator_pos_iff`, `foc_numerator_neg_iff`, `hasDerivAt_logCapObj` | Prop 1(ii), Step 4: the log-derivative of the capacity objective is positive below `K_H*` and negative above | new |
@@ -59,7 +59,7 @@ The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `wa
 | | `oddsPow_strictMonoOn`, `phiUnder_mem`, `oddsPow_phiUnder` | `φ̲ ∈ (0,1)` and `(φ/(1-φ))^α` increasing, equal to `q` at `φ̲` | new |
 | | `net_threshold_rearrange`, `net_threshold_gt_faith` | Prop 2(ii), eq-phi-tilde: net-condition rearrangement and strict ordering φ̃ > φ̲ when the denominator is positive. Apply `faith_threshold` at q̃ for the odds equivalence | current |
 | | `faith_scalar_identity` | Prop 2(ii): clearing the positive denominator of the log derivative gives the scalar sign test at the optimal revenue ratio | current |
-| | `pure_power_hazard_cutoff` | At the optimal weights the revenue-channel inequality is equivalent to the pure-power direction cutoff | current |
+| | `pure_power_hazard_cutoff` | Prop 2(ii): power inequality for the revenue-channel cutoff at `φ*` | current |
 | `CharacteristicRoots.lean` | `markup_mem_Ioo`, `betaMinus_strictAnti_rho`, `markup_strictAnti`, `markup_betaMinus_increasing_lam` | Prop 2(ii) markup channel: `β_L⁻/(β_L⁻-1) ∈ (0,1)` and increasing in `λ` | current |
 | | `markup_semiElasticity`, `markup_semiElasticity_pos` | Prop 2(ii), eq-phi-tilde: given the paper’s expression for dM/dλ, division by M yields 1/[β(β−1)R] > 0 for β < 0 and R > 0 | current |
 | `Credit.lean` | `killed_passage_exponent`, `passage_zero_rate`, `passage_zero_rate_cdf`, `passage_limit_exponent_nonpos` | Internet Appendix H (`eq-passage-switch`): completing the square, the zero-rate square root and CDF reduction, and sign of the infinite-horizon exponent. The hitting density, independent killing argument and CDF limits are outside Lean. | current |
@@ -116,7 +116,7 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 - Lemma 2: the endpoint marginal limits and numerical static best responses. The equilibrium leader's allocation in Proposition 3(ii) is numerical.
 - Proposition 3(iii) to (v): `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
 - Corollary 1 with the option to stop: unlevered value with the shutdown option, equity with a coupon, and the duopoly leader, all numerical in the paper.
-- The full finite-error policy comparisons with endogenous timing and scale in Numerical Finding 1 (Dario’s dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the pure-power approximation's error, the calibration, and every robustness exercise.
+- The full finite-error policy comparisons with endogenous timing and scale in Numerical Finding 1 (Dario’s dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the calibration, and every robustness exercise.
 
 ## Building
 

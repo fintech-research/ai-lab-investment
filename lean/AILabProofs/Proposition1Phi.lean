@@ -126,7 +126,7 @@ theorem phiStar_lt_phiStar {β t₁ t₂ : ℝ} (hβ : 0 < β) (ht₁ : 0 < t₁
 
 /-- **The revenue ratio is `λ/(r-μ_H)`, independent of `μ_L`.**  Writing
 `w_L = 1/(r-μ_L+λ)` and `w_H = λ/((r-μ_H)(r-μ_L+λ))`, the common factor cancels.
-This is why `φ*` does not depend on `μ_L` (Proposition 1(ii)). -/
+This is why `φ*` does not depend on `μ_L` (Proposition 1(i)). -/
 theorem weight_ratio {r μL μH lam : ℝ}
     (hd : r - μL + lam ≠ 0) (hH : r - μH ≠ 0) :
     lam / ((r - μH) * (r - μL + lam)) / (1 / (r - μL + lam)) = lam / (r - μH) := by
@@ -138,7 +138,7 @@ theorem phiStar_increasing_lam {r μH β lam₁ lam₂ : ℝ}
     phiStar β (lam₁ / (r - μH)) < phiStar β (lam₂ / (r - μH)) :=
   phiStar_lt_phiStar hβ (div_pos hlam₁ hH) (by gcongr)
 
-/-- **`φ*` is increasing in the H-regime growth rate `μ_H`** (Proposition 1(ii)). -/
+/-- **`φ*` is increasing in the H-regime growth rate `μ_H`** (Proposition 1(i)). -/
 theorem phiStar_increasing_muH {r β lam μH₁ μH₂ : ℝ}
     (hβ : 0 < β) (hlam : 0 < lam) (hH₂ : 0 < r - μH₂) (hlt : μH₁ < μH₂) :
     phiStar β (lam / (r - μH₁)) < phiStar β (lam / (r - μH₂)) :=

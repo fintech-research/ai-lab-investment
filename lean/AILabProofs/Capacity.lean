@@ -27,7 +27,7 @@ The objective `h` is taken as given (it is Steps 1--3, which rest on value
 matching and smooth pasting for a payoff linear in demand); the file says nothing
 about the optimality of the stopping rule itself.  Here `β` plays the role of
 `β_H > 1` and `a > 0` that of `A_H` (Proposition 1(ii)) or `g(φ)` (the pure-power
-approximation).
+approximation of Internet Appendix A).
 -/
 
 namespace AILab
