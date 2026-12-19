@@ -87,14 +87,7 @@ Lemma 2 in Internet Appendix A uses `StaticAllocation.lean`. Theorems `tullock_s
 
 ### Proposition A.1: allocation-only belief mismatch (issue #241)
 
-[`AllocationDilemma.lean`](AILabProofs/AllocationDilemma.lean) uses namespace
-`AILab.AllocationDilemma` and formalizes the $z$-coordinate results of
-Proposition A.1 in Internet Appendix A (`@eq-allocation-loss` and
-`@eq-allocation-G`). In the single-firm going-concern problem write
-`p = 1/(1-α)`, `t = λ_true A_H` and `z = λ_invest A_H`.
-Both policies are valued at the truth. The gross revenue value is `C G α t z`
-with common `C = X K^α / (r-μ_L+λ_true) > 0`. The definition
-`loss α t z = 1 - G α t z / G α t t` holds demand and capacity fixed.
+[`AllocationDilemma.lean`](AILabProofs/AllocationDilemma.lean) uses namespace `AILab.AllocationDilemma` and formalizes the $z$-coordinate results of Proposition A.1 in Internet Appendix A (`@eq-allocation-loss` and `@eq-allocation-G`). In the single-firm going-concern problem write `p = 1/(1-α)`, `t = λ_true A_H` and `z = λ_invest A_H`. Both policies are valued at the truth. The gross revenue value is `C G α t z` with common `C = X K^α / (r-μ_L+λ_true) > 0`. The definition `loss α t z = 1 - G α t z / G α t t` holds demand and capacity fixed.
 
 | Theorems | Kernel-checked scope |
 |---|---|
@@ -105,12 +98,7 @@ with common `C = X K^α / (r-μ_L+λ_true) > 0`. The definition
 | `hasDerivAt_weight`, `level_reversal`, `year_reversal` | Exact weight derivative and sufficient conditions for the opposite strict rankings when `(p+1)(u+d)^p ≤ p-2`, with `u=t` for levels and `u=1/t` for years. No classification of intervals straddling the maximum of the weight is assumed or proved. |
 | `factor_scores`, `score_swap`, `proportional_errors`, `log_errors` | Exchange the two score coefficients at reciprocal factors and compare the resulting derivatives. For every `0 < α < 1` and factor `x > 1` (including `x = exp s`, `s > 0`), the pessimist loses more iff `t > 1`, equally iff `t = 1`, and less iff `t < 1`. |
 
-The conversion from arrival rates to these dimensionless weights is by substitution;
-equivalence with the $\phi$-form of `@eq-allocation-loss` is checked symbolically
-in `symbolic_duopoly.allocation_only_loss_identities`.
-The proofs take the going-concern payoff and the split of Proposition 1(i) as
-inputs. They do not optimize capacity, model a stopping decision, or verify the
-averaged decomposition of policy losses.
+The conversion from arrival rates to these dimensionless weights is by substitution; equivalence with the $\phi$-form of `@eq-allocation-loss` is checked symbolically in `symbolic_duopoly.allocation_only_loss_identities`. The proofs take the going-concern payoff and the split of Proposition 1(i) as inputs. They do not optimize capacity, model a stopping decision, or verify the averaged decomposition of policy losses.
 
 `Basic.lean` holds the shared `ModelParams` structure and elementary positivity lemmas.
 

@@ -6,7 +6,7 @@ This package lets a referee check closed-form steps of the paper without redoing
 
 | Path | What it is |
 |:-----|:-----------|
-| `lean/` | The Lean 4 project (`AILabProofs`). Fourteen source files under `lean/AILabProofs/`, one per cluster of results. |
+| `lean/` | The Lean 4 project (`AILabProofs`). Fifteen source files under `lean/AILabProofs/`, one per cluster of results. |
 | `lean/README.md` | The complete theorem-by-theorem map from Lean names to paper propositions and equation labels, plus the precise scope (what is and is not formalized). |
 | `equations.tex` | Every display equation of the paper and the Internet Appendix, in source order, each with its introducing prose and its equation label (e.g. `eq-trigger-phi`). Auto-generated from the manuscript source, so it cannot drift from the paper. |
 | `Dockerfile`, `verify.sh` | A self-contained verification environment: build the image and it installs Lean, downloads the prebuilt Mathlib, and kernel-checks every proof; running it prints the axiom report. Needs only Docker on the host (see [How to execute it](#how-to-execute-it)). |
@@ -24,6 +24,7 @@ Identities and inequalities under stated hypotheses, conditional on the function
 - Proposition 2: smooth pasting on the equity value equivalent to the closed-form default boundary, the shutdown boundary and continuity in leverage, the faith-based survival threshold and its comparative statics, and the default-boundary monotonicities (`Proposition2.lean`); identities of the recovery rule at the optimal allocation (`Credit.lean`);
 - Corollary 1: the first and second derivatives of installed value in the arrival rate, monotonicity and strict concavity iff `φ > φ̲`, and the news identity (`Corollary1.lean`);
 - Proposition 3: the contest algebra behind the critical-point statement on the allocation, the fact that the follower's capacity condition has at most one root, and the algebra of the values before the first investment; plus two generic lemmas about the nested pure-power game (`Duopoly.lean`).
+- Proposition A.1 (allocation-only belief mismatch): the closed-form efficiency ratio in $z$-coordinates, net-value multiplier, strict loss bounds, global level/horizon/log rankings, and $\alpha > 1/2$ reversal regions (`AllocationDilemma.lean`).
 - Additional results in Internet Appendix A include the integrated residual and Green cancellation, conditional steps in the par and fair follower problems, leader timing and the comparisons for belief errors (`Reductions.lean`). See the theorem map for the precise hypotheses.
 
 No theorem proves that a policy is optimal in its stopping problem, that an equilibrium exists or is unique, or any number in the paper.

@@ -303,6 +303,9 @@ def allocation_only_matched(
 ) -> dict[str, dict[str, Any]]:
     """Allocation-only losses across the matched error pairs of `matched_pairs`.
 
+    Requires ``0 < additive < lambda_true`` (otherwise the lower additive
+    belief is non-positive and raises ``ValueError``).
+
     Returns one dict per error metric (``additive``, ``proportional_low``,
     ``proportional_high``, ``horizon``) with ``pessimistic_lambda``,
     ``optimistic_lambda``, ``pessimistic_loss_pct`` (percent),

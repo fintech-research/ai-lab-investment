@@ -4,9 +4,11 @@ import AILabProofs.Reductions
 set_option linter.style.header false
 
 /-!
-# Allocation alone in Dario's dilemma
+# Allocation alone in Dario's dilemma (Proposition A.1)
 
-Both policies earn revenue at the true weight t = λ_true A_H. Only the argument
+Formalizes the $z$-coordinate closed form and global rankings of Proposition A.1
+in Internet Appendix A (`eq-allocation-loss`, `eq-allocation-G`). Both policies
+earn revenue at the true weight t = λ_true A_H; only the argument
 z = λ_invest A_H of the split changes. The comparison is conditional on common
 entry demand and capacity and uses the going-concern payoff of Proposition 1.
 -/

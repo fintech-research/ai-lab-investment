@@ -1073,8 +1073,9 @@ class TestAllocationOnlyDilemma:
         assert res["allocation_pct"] == pytest.approx(bridge, rel=1e-9)
 
     def test_scope_pin_vs_full_precommitted_policy(self):
-        """At lambda_true = 0.05, factor-5 log ranking differs between fixed-(X, K)
-        allocation-only loss and the full precommitted-scale policy."""
+        """Off-baseline scope contrasts: at lambda_true = 0.05 (factor 5) and
+        lambda_true = 0.20 (factor 1.8), fixed-(X, K) allocation-only rankings
+        differ from the full precommitted-scale policy."""
         from ai_lab_investment.models.belief_mismatch import (
             SingleFirmMismatch,
             allocation_only_dilemma,
@@ -1093,6 +1094,19 @@ class TestAllocationOnlyDilemma:
         assert full_low == pytest.approx(21.85, abs=0.02)
         assert full_high == pytest.approx(10.03, abs=0.02)
         assert full_low > full_high
+
+        alloc_20_low = allocation_only_dilemma(p, 0.20, 0.20 / 1.8)["revenue_loss_pct"]
+        alloc_20_high = allocation_only_dilemma(p, 0.20, 0.20 * 1.8)["revenue_loss_pct"]
+        assert alloc_20_low == pytest.approx(1.65, abs=0.02)
+        assert alloc_20_high == pytest.approx(0.84, abs=0.02)
+        assert alloc_20_low > alloc_20_high
+
+        full_20 = SingleFirmMismatch(p, 0.20, version="precommitted")
+        full_20_low = 100.0 * full_20.loss(0.20 / 1.8)["value_loss_pct"]
+        full_20_high = 100.0 * full_20.loss(0.20 * 1.8)["value_loss_pct"]
+        assert full_20_low == pytest.approx(0.62, abs=0.02)
+        assert full_20_high == pytest.approx(1.03, abs=0.02)
+        assert full_20_high > full_20_low
 
 
 class TestDarioDilemmaLeveraged:

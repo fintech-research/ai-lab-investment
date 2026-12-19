@@ -36,6 +36,7 @@ THEOREMS=(
   AILab.followerFoc_unique             # Duopoly.lean        (eq-follower-foc)
   AILab.waiting_cost                  # WaitingMargin.lean (Lemma 1)
   AILab.staticAllocation_existsUnique  # StaticAllocation.lean (Lemma 2)
+  AILab.AllocationDilemma.log_errors   # AllocationDilemma.lean (Proposition A.1)
   AILab.Reductions.fair_root          # Reductions.lean (fair H follower)
 )
 {
