@@ -27,7 +27,7 @@ dependence.
 Single firm, two versions (`SingleFirmMismatch`):
 
 - ``"precommitted"``: post-switch scale precommitted to K_H*, the problem of
-  Proposition 1(iii). Every belief has a finite pre-switch trigger.
+  Proposition IA.1. Every belief has a finite pre-switch trigger.
 - ``"unrestricted"``: scale chosen at the switch. A belief at or above about
   0.073 says to wait for the switch, and so does the truth at baseline; such
   a belief costs nothing. A belief below it invests before the switch.
@@ -39,7 +39,7 @@ allocation that are best there under the truth; the remainder is split
 between *capacity* and *allocation* by averaging the two orders in which K
 and phi can be moved to their mistaken values. The three sum to the loss.
 
-Allocation only (Proposition A.1). Holding entry demand X and capacity K
+Allocation only (Proposition 3). Holding entry demand X and capacity K
 fixed in the single-firm going-concern problem, the pure-function helpers
 `allocation_only_loss`, `allocation_only_dilemma` and `allocation_only_matched`
 evaluate the closed-form capitalized-revenue loss from using the mistaken
@@ -189,14 +189,14 @@ def first_passage_probability(
 
 
 # ----------------------------------------------------------------------
-# Allocation-only closed form (Proposition A.1)
+# Allocation-only closed form (Proposition 3)
 # ----------------------------------------------------------------------
 
 
 def _training_split(params: ModelParameters, lam: float) -> tuple[float, float]:
     """Optimal training and inference shares ``(phi*, 1 - phi*)`` at ``lam``.
 
-    Evaluates Proposition 1(i) directly from ``(params.r, params.mu_H,
+    Evaluates Proposition 1 directly from ``(params.r, params.mu_H,
     params.alpha)``, ignoring ``params.lam``. Handles the boundary beliefs
     ``lam == 0`` (all inference) and ``lam == inf`` (all training).
     """
@@ -217,7 +217,7 @@ def allocation_only_loss(
 ) -> float:
     """Fractional capitalized-revenue loss from a mistaken training allocation.
 
-    Implements the closed form of Proposition A.1 for the single-firm
+    Implements the closed form of Proposition 3 for the single-firm
     going-concern problem at common entry demand X and capacity K:
 
         L_phi = 1 - [a^(1-alpha) b^alpha + (1-a)^(1-alpha) (1-b)^alpha],
@@ -263,7 +263,7 @@ def allocation_only_loss(
 def allocation_only_dilemma(
     params: ModelParameters, lambda_true: float, lambda_invest: float
 ) -> dict[str, Any]:
-    """Closed-form allocation-only belief mismatch summary (Proposition A.1).
+    """Closed-form allocation-only belief mismatch summary (Proposition 3).
 
     Measures the loss as a percentage of capitalized revenue ``A_eff * X`` at
     common entry demand and capacity — not of going-concern value net of the

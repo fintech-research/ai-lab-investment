@@ -863,14 +863,14 @@ class TestCalibrationSectionClaims:
                 m.optimal_trigger_capacity_phi()
 
     def test_admissible_r_window(self):
-        """The (A2) window for r quoted in Section 4 is (0.097, 0.135)."""
+        """The (A2) window for r quoted in @sec-calibration is (0.097, 0.135)."""
         assert self._premium_ratio(ModelParameters(r=0.098)) > 1.0 / 1.5
         assert self._premium_ratio(ModelParameters(r=0.097)) < 1.0 / 1.5
         assert self._premium_ratio(ModelParameters(r=0.134)) < 1.0
         assert self._premium_ratio(ModelParameters(r=0.135)) > 1.0
 
     def test_admissible_alpha_window(self):
-        """The (A2) window for alpha quoted in Section 4 is (0.356, 0.534)."""
+        """The (A2) window for alpha quoted in @sec-calibration is (0.356, 0.534)."""
         assert self._premium_ratio(ModelParameters(alpha=0.357)) < 1.0
         assert self._premium_ratio(ModelParameters(alpha=0.355)) > 1.0
         assert self._premium_ratio(ModelParameters(alpha=0.533)) > 1.0 / 1.5
@@ -893,8 +893,8 @@ class TestCalibrationSectionClaims:
         assert triggers[2] == pytest.approx(0.0827, abs=1e-4)
 
     def test_delta_is_a_capacity_normalization(self):
-        """Section 4's delta = 0.10 check: delta enters only through
-        b(K) = delta*K/r + c*K^gamma, so raising it is exactly a rescaling
+        """Internet Appendix C's delta = 0.10 check: delta enters only through
+        Theta(K) = delta*K/r + c*K^gamma, so raising it is exactly a rescaling
         of the capacity unit. That is a property of the primitives, so it
         holds in the model of record: levels move by the closed-form
         exponents, phi* and the waiting decision are unchanged."""

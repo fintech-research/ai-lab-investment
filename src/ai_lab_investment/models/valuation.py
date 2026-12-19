@@ -834,7 +834,8 @@ class ValuationAnalysis:
 
         Args:
             version: ``"precommitted"`` (post-switch scale precommitted, the
-                problem of Proposition 1(iii) and the main-text version) or
+                problem of Proposition IA.1, the auxiliary single-firm version
+                of Internet Appendix B) or
                 ``"unrestricted"`` (scale chosen at the switch, in which a
                 firm may wait for the switch).
         """
@@ -936,7 +937,7 @@ class ValuationAnalysis:
     def allocation_only_dilemma(
         self, lambda_true: float, lambda_invest: float
     ) -> dict[str, Any]:
-        """Closed-form allocation-only belief mismatch (Proposition A.1).
+        """Closed-form allocation-only belief mismatch (Proposition 3).
 
         Delegates to `belief_mismatch.allocation_only_dilemma` using
         ``self.params`` (ignoring ``self.params.lam``).
@@ -946,7 +947,7 @@ class ValuationAnalysis:
     def allocation_only_matched(
         self, lambda_true: float = 0.10, additive: float = 0.08
     ) -> dict[str, dict[str, Any]]:
-        """Allocation-only losses across matched error pairs (Proposition A.1).
+        """Allocation-only losses across matched error pairs (Proposition 3).
 
         Delegates to `belief_mismatch.allocation_only_matched` using
         ``self.params`` (ignoring ``self.params.lam``).
@@ -1161,10 +1162,10 @@ class ValuationAnalysis:
         so deadweight bankruptcy costs (b * V(X_D)) are captured. In the
         total-claim metric the shareholders' default option is worth
         *more* to the overinvesting firm (it enters closer to its default
-        boundary), so the levered percentage loss from overinvestment is
-        slightly *smaller* than the unlevered one at baseline (Internet
-        Appendix A); what leverage raises is default risk, not the
-        expected-value loss.
+        boundary), so in this legacy pure-power calculation the levered
+        percentage loss from overinvestment is slightly *smaller* than the
+        unlevered one at baseline; what leverage raises is default risk, not
+        the expected-value loss.
 
         Important: both the benchmark and the mismatched operating
         policies (X*, K*, phi*) come from the *unleveraged*
@@ -1181,9 +1182,9 @@ class ValuationAnalysis:
         is not re-optimized against the levered objective. Numerically
         the gap is negligible -- at baseline with leverage 0.40 the
         levered objective peaks at lambda_invest ~ 0.101 and the value
-        shortfall at lambda_true is ~1.3e-5 in relative terms -- so the
-        second-order expansion in Internet Appendix A is stated exactly
-        for the unleveraged case and used as an approximation here.
+        shortfall at lambda_true is ~1.3e-5 in relative terms -- so a
+        second-order expansion around lambda_true is exact only for the
+        unleveraged case and an approximation here.
         """
         # Optimal policy under true lambda
         p_true = self.params.with_param(lam=lambda_true)
@@ -1410,7 +1411,7 @@ class ValuationAnalysis:
         firm value.
 
         The policy (X*, K*, phi*) is the precommitted-scale policy of the
-        model of record (Proposition 1(iii), `optimal_trigger_capacity_phi`);
+        model of record (Proposition IA.1, `optimal_trigger_capacity_phi`);
         ``pure_power=True`` uses the pure-power approximation instead, the
         earlier draft's version of the diagnostic. The installed values are
         the same closed form (eq-installed-value-L) in both.

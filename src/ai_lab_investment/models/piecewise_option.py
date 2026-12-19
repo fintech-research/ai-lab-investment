@@ -1081,7 +1081,7 @@ def waiting_margin_cutoff(
     params: ModelParameters | None = None,
     lam_range: tuple[float, float] = (0.005, 0.50),
 ) -> float:
-    """Arrival rate at which the waiting margin crosses one (Lemma 1).
+    """Arrival rate at which the waiting margin crosses one (Lemma 1(ii)).
 
     The firm that chooses its scale at the switch has a finite pre-switch
     trigger for lambda below the cutoff and waits for the switch at or above

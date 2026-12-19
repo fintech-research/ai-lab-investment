@@ -3,7 +3,7 @@
 Two exhibits of the calibration section are computed here.
 
 Implied-belief map (`implied_belief_map`). Inverting the closed-form allocation
-rule of Proposition 1(i), lambda(phi) = (phi / (1 - phi))^(1 - alpha) (r - mu_H),
+rule of Proposition 1, lambda(phi) = (phi / (1 - phi))^(1 - alpha) (r - mu_H),
 maps any training share phi in (0, 1) into the constant arrival rate lambda that
 rationalizes it, together with the implied expected waiting time 1/lambda, the
 horizon switch probability P(tau <= T) = 1 - exp(-lambda T), and the exact
@@ -54,7 +54,7 @@ def phi_star_closed_form(lam: float, r: float, mu_H: float, alpha: float) -> flo
 
 
 def lambda_from_phi(phi: float, r: float, mu_H: float, alpha: float) -> float:
-    """Closed-form inverse of Proposition 1(i): arrival rate rationalizing phi.
+    """Closed-form inverse of Proposition 1: arrival rate rationalizing phi.
 
     lambda(phi) = (phi / (1 - phi))^(1 - alpha) (r - mu_H).
     Requires 0 < phi < 1, r > mu_H, and 0 < alpha < 1; does not require (A2).
@@ -233,7 +233,7 @@ def stated_beliefs(
     """Each statement's lambda, the allocation phi*(lambda) it implies, and
     the baseline arrival rate implied by an even split of compute.
 
-    phi* is the closed form of Proposition 1(i) at the baseline parameters.
+    phi* is the closed form of Proposition 1 at the baseline parameters.
     ``lambda_reported_share`` inverts ``REPORTED_TRAINING_SHARE`` at the
     baseline parameters (r - mu_H = 0.06).
     """

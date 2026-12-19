@@ -378,7 +378,7 @@ def allocation_thresholds(params: ModelParameters) -> dict[str, float]:
     """phi*, phi_underbar and phi_tilde in closed form at ``params``.
 
     None of the three involves the capacity problem, so they are defined
-    outside (A2) too (Proposition 1(i), Proposition 2(ii)).
+    outside (A2) too (Proposition 1, Proposition 2(ii)).
     """
     duopoly = DuopolyModel(params, leverage=0.0)
     return {

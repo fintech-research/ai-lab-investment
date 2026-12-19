@@ -64,4 +64,4 @@ uv run python -m ai_lab_investment tasks.phase1_base_model=true
 
 The `notebooks/` directory contains interactive derivations:
 
-- **`model_derivation.ipynb`**: SymPy checks of the identities behind Propositions 1 to 3 (characteristic equations, the piecewise pre-switch solution, the training-inference allocation, the default boundary and its thresholds, the recovery rule), with numerical cross-checks against the model code. It covers symbolic identities only, not the levels of the entry equilibrium.
+- **`model_derivation.ipynb`**: SymPy checks of the identities behind Propositions 1 to 4, Corollary 1, Lemma 1, and Proposition IA.1 (characteristic equations, the piecewise pre-switch solution, the training-inference allocation, the shutdown boundary and its thresholds, the allocation-only belief-mismatch identities, the historical recovery rule, and the Tullock contest), with numerical cross-checks against the model code. It covers symbolic identities only, not the equilibrium levels of Numerical Finding 1.

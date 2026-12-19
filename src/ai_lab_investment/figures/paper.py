@@ -294,7 +294,7 @@ def create_lambda_option_value() -> plt.Figure:
         color="0.5",
         linestyle="--",
         linewidth=1.0,
-        label=r"faith threshold $\underset{-}{\phi}$ (Prop. 2)",
+        label=r"faith threshold $\underset{\mathrm{\_\!\_}}{\phi}$ (Prop. 2)",
     )
     ax2.axvline(lam_turn, color="0.5", linestyle=":", linewidth=1.0)
     ax2.set_xlabel(r"Arrival rate $\lambda$ (yr$^{-1}$)")
