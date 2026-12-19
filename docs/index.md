@@ -20,9 +20,9 @@ src/ai_lab_investment/
 │   ├── capability_stock.py  # Capability-stock research prototype (not in the pipeline)
 │   ├── valuation.py         # ValuationAnalysis (decomposition, credit risk)
 │   └── symbolic_duopoly.py  # SymPy symbolic derivation and verification
-├── calibration/             # Calibration to AI firm archetypes
+├── calibration/             # Baseline calibration and implied-belief map
 │   ├── data.py              # FirmData, CalibrationData dataclasses
-│   ├── archetypes.py        # Archetype-level outputs at the assigned allocations
+│   ├── belief_map.py        # Implied-belief sensitivity map and stated beliefs
 │   └── revealed_beliefs.py  # RevealedBeliefs inversion algorithm
 ├── figures/                 # Publication-quality figure generation
 │   ├── paper.py             # All paper figures (source of truth)
@@ -44,7 +44,7 @@ The analysis runs as a Hydra-managed pipeline. Each phase can be toggled indepen
 |-------|-------------|-------------|
 | 1 | `tasks.phase1_base_model` | Single-firm investment triggers and comparative statics |
 | 2 | `tasks.phase2_duopoly` | Duopoly entry game with default risk |
-| 4 | `tasks.phase4_calibration` | Calibration to AI firm archetypes, revealed beliefs |
+| 4 | `tasks.phase4_calibration` | Calibration and exploratory revealed-beliefs inversions |
 | 5 | `tasks.phase5_valuation` | Growth option decomposition, credit risk, Dario's dilemma |
 | - | `tasks.robustness_sweep` | Robustness sweeps of Internet Appendix D and E |
 

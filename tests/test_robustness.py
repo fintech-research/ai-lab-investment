@@ -27,6 +27,7 @@ from ai_lab_investment.robustness import (
     duopoly_objects,
     evaluate_draw,
     faith_ordering,
+    format_baseline_table,
     format_joint_report,
     format_joint_sweep_table,
     format_sweep_report,
@@ -43,6 +44,7 @@ from ai_lab_investment.robustness import (
 )
 
 PAPER_DIR = Path(__file__).resolve().parents[1] / "paper"
+CALIBRATION_QMD = PAPER_DIR / "_calibration.qmd"
 
 
 @pytest.fixture
@@ -113,6 +115,15 @@ class TestAdmissibility:
                 outside = params.with_param(**{name: edge * (1.0 - 1e-6 * inward)})
                 assert admissibility_failure(inside) is None
                 assert admissibility_failure(outside) is not None
+
+    def test_baseline_table_is_generated(self, params):
+        """The body of @tbl-calibration is the verbatim output of
+        `format_baseline_table`."""
+        table = format_baseline_table(params)
+        lines = table.splitlines()
+        assert len(lines) == 11  # header + separator + 9 calibrated parameters
+        assert table.count("does not enter") == 4
+        assert table in CALIBRATION_QMD.read_text()
 
 
 class TestSingleFirmObjects:
@@ -487,8 +498,9 @@ class TestJointSweep:
 
     def test_paper_table_is_generated(self, rows):
         """The body of @tbl-joint-sweep in Internet Appendix E is the output
-        of `format_joint_sweep_table`."""
+        of `format_joint_sweep_table` (without retired pure-power rows)."""
         table = format_joint_sweep_table(rows)
+        assert "Pure-power" not in table
         appendix = (PAPER_DIR / "_appendix.qmd").read_text()
         assert table in appendix
 

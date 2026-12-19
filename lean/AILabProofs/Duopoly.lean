@@ -23,12 +23,13 @@ about the nested pure-power game of Internet Appendix B.
   Proposition 3(iii).  The values themselves, the maximization defining `X_L` and
   every number are numerical.
 * `A_eff_follower_separable` : the separable reduction of the follower's coefficient
-  at a common allocation (nested pure-power game, Internet Appendix B).
+  at a common allocation (nested pure-power game, Internet Appendix B; not part of
+  Proposition 3's exact equilibrium).
 * `preemption_exists`, `unique_crossing` : generic intermediate-value and
-  strict-concavity lemmas.  They concern only the rent-equalization trigger of the
-  nested pure-power game, whose leader scale is fixed (`unique_crossing` only at zero
-  leverage and without the option to stop, a case no current paper statement uses).
-  Neither applies to `X_L` or `X_P` of Proposition 3(iii), which are numerical findings.
+  strict-concavity lemmas kept for the nested pure-power game of Internet Appendix B,
+  whose leader scale is fixed (`unique_crossing` only at zero leverage and without
+  the option to stop, a case no current paper statement uses). Neither applies to
+  `X_L` or `X_P` of Proposition 3(iii), which are numerical findings.
 -/
 
 namespace AILab

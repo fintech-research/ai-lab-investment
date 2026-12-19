@@ -850,10 +850,10 @@ class TestCalibrationSectionClaims:
     def _premium_ratio(p: ModelParameters) -> float:
         return (p.beta_H - 1.0) / (p.alpha * p.beta_H)
 
-    def test_A2_status_at_archetype_waccs(self):
-        """Section 4 states that only the hyperscaler (r = 0.10) and the
-        baseline (r = 0.12) satisfy (A2); the platform (0.14), frontier
-        lab (0.15), and compute racer (0.18) violate its upper bound."""
+    def test_A2_status_across_discount_rates(self):
+        """Internet Appendix B notes that r = 0.10 and baseline r = 0.12
+        satisfy (A2), while higher rates (0.14, 0.15, 0.18) violate its
+        upper bound."""
         for r in [0.10, 0.12]:
             SingleFirmModel(ModelParameters(r=r)).optimal_trigger_capacity_phi()
             SingleFirmModel(ModelParameters(r=r)).pure_power_trigger_capacity_phi()

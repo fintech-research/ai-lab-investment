@@ -268,34 +268,22 @@ def lambda_option_value_curve(
 def create_lambda_option_value() -> plt.Figure:
     """Two-panel: full-model value of the uninvested firm and phi* against lambda.
 
-    Unlike the H-regime illustrations, this figure uses the full model: the
-    solid curve is the exact value of the model of record and the dashed
-    curve the pure-power approximation. The vertical line marks the arrival
-    rate at which phi*(lambda) crosses phi_underbar, the minimum of the
-    value in lambda.
+    Unlike the H-regime illustrations, this figure uses the full model of
+    record. The vertical line marks the arrival rate at which phi*(lambda)
+    crosses phi_underbar, the minimum of the value in lambda.
     """
     lam_vals = np.linspace(0.005, 0.80, 80)
     X_ref = 0.002
     values, phis, phi_underbar = lambda_option_value_curve(lam_vals, X_ref)
-    approx, _, _ = lambda_option_value_curve(lam_vals, X_ref, pure_power=True)
     valid = ~np.isnan(values)
     lam_turn = float(np.interp(phi_underbar, phis[valid], lam_vals[valid]))
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL_W, 3.2))
 
-    ax1.plot(lam_vals[valid], values[valid], "k-", linewidth=1.5, label="Exact")
-    ax1.plot(
-        lam_vals[valid],
-        approx[valid],
-        color="0.4",
-        linestyle="--",
-        linewidth=1.0,
-        label="Pure-power approximation",
-    )
+    ax1.plot(lam_vals[valid], values[valid], "k-", linewidth=1.5)
     ax1.axvline(lam_turn, color="0.5", linestyle=":", linewidth=1.0)
     ax1.set_xlabel(r"Arrival rate $\lambda$ (yr$^{-1}$)")
     ax1.set_ylabel(f"Value $F(X)$ at $X={X_ref}$")
-    ax1.legend(loc="lower right", fontsize="x-small", frameon=False)
     ax1.set_title("(a)", loc="left", fontweight="bold")
 
     ax2.plot(
@@ -772,8 +760,7 @@ def create_investment_dilemma() -> plt.Figure:
     """Value loss from a belief mismatch in the model of record.
 
     Panel (a): the single firm, with precommitted post-switch scale (solid)
-    and with scale chosen at the switch (dashed), and the pure-power
-    approximation of the earlier draft (dotted). Panel (b): the duopoly,
+    and with scale chosen at the switch (dashed). Panel (b): the duopoly,
     with the mistaken firm as the leader and as the follower of the
     equilibrium in which one firm leads and the other follows. The belief
     axis is logarithmic, so equal proportional errors are equidistant from
@@ -793,16 +780,6 @@ def create_investment_dilemma() -> plt.Figure:
             for b in beliefs
         ])
 
-    def pure_power_loss(belief: float) -> float:
-        result = va.pure_power_dilemma(truth, belief)
-        if "error" in result:
-            # The solver reports failures in the result; fail loudly (C19j).
-            logger.error("Pure-power dilemma at %.4f: %s", belief, result["error"])
-            msg = f"pure_power_dilemma failed at lambda_invest = {belief:.4f}"
-            raise RuntimeError(msg)
-        return 100.0 * result["value_loss_pct"]
-
-    pure_power = np.array([pure_power_loss(float(b)) for b in beliefs])
     pairs = matched_pairs(truth)
     # The 0.18 member is shared by three pairs: concentric hollow markers of
     # decreasing size keep each one visible.
@@ -834,7 +811,6 @@ def create_investment_dilemma() -> plt.Figure:
         lw=1.5,
         label="Scale chosen at the switch",
     )
-    ax1.plot(beliefs, pure_power, color="0.55", ls=":", lw=1.2, label="Pure power")
 
     def mark(ax, loss_at) -> None:
         for name, marker, size, label in marks:
@@ -904,7 +880,7 @@ def create_investment_dilemma() -> plt.Figure:
     ax1.set_ylim(-1.5, 54)
 
     handles, labels = ax1.get_legend_handles_labels()
-    ax1.legend(handles[:3], labels[:3], loc="upper center", fontsize="x-small")
+    ax1.legend(handles[:2], labels[:2], loc="upper center", fontsize="x-small")
     lead_handles, lead_labels = ax2.get_legend_handles_labels()
     ax2.legend(
         lead_handles[:2], lead_labels[:2], loc="upper center", fontsize="x-small"
@@ -915,8 +891,8 @@ def create_investment_dilemma() -> plt.Figure:
     boxes = [ax.get_tightbbox() for ax in (ax1, ax2)]
     bottom = min(box.y0 for box in boxes if box is not None)
     fig.legend(
-        handles[3:],
-        labels[3:],
+        handles[2:],
+        labels[2:],
         loc="upper center",
         bbox_to_anchor=(0.5, fig.transFigure.inverted().transform((0, bottom))[1]),
         ncol=2,

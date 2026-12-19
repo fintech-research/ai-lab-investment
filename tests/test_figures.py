@@ -50,8 +50,8 @@ CURVE_POINTS = {
     # The mistaken leader on 14 points; the mistaken follower broken at its
     # changes of role into runs of 5 (it leads), 7 (it follows, with the
     # truth) and 2 (it leads, not counted) points.
-    "create_investment_dilemma": {121: 3, 14: 1, 5: 1, 7: 1},
-    "create_lambda_option_value": {80: 3},
+    "create_investment_dilemma": {121: 2, 14: 1, 5: 1, 7: 1},
+    "create_lambda_option_value": {80: 2},
     "create_lambda_timeline": {100: 2},
     "create_option_value": {300: 2},
 }
@@ -144,15 +144,3 @@ def test_comparative_statics_raises_on_an_unsolved_point(monkeypatch):
     monkeypatch.setattr(SingleFirmModel, "comparative_statics", thinned)
     with pytest.raises(RuntimeError, match="points unsolved"):
         paper_figures.create_comparative_statics()
-
-
-def test_pure_power_dilemma_error_raises(monkeypatch):
-    from ai_lab_investment.models.valuation import ValuationAnalysis
-
-    monkeypatch.setattr(
-        ValuationAnalysis,
-        "pure_power_dilemma",
-        lambda self, truth, belief: {"error": "No solution at invest lambda"},
-    )
-    with pytest.raises(RuntimeError, match="pure_power_dilemma failed"):
-        paper_figures.create_investment_dilemma()

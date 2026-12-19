@@ -343,7 +343,8 @@ theorem faith_scalar_identity {B L z lam Δ : ℝ} (hB : 0 < B) (hd : 0 < Δ)
   ring
 
 /-- At optimal allocation, the revenue channel is positive above this hazard.
-Here p = α/(1-α); the pure-power trigger has the opposite derivative sign. -/
+Here p = α/(1-α); this is the power inequality for the revenue-channel cutoff
+at `φ*` (Internet Appendix A). -/
 theorem pure_power_hazard_cutoff {H L lam p : ℝ} (hH : 0 < H) (hL : 0 < L)
     (hlam : 0 ≤ lam) (hp : 0 < p) :
     H / L < (lam / H) ^ p ↔ H * (H / L) ^ p⁻¹ < lam := by

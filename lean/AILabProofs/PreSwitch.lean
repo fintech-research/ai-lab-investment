@@ -6,9 +6,9 @@ set_option linter.style.header false
 # Proposition 1(iii) — the pre-switch policy: ODE pieces and first-order conditions
 
 This file verifies the closed-form ingredients of the pre-switch problem with the
-post-switch scale precommitted (`paper/_model.qmd`, eq-particular-C,
-eq-option-L-upper, eq-scale-foc; `paper/_appendix.qmd`, Proof of Proposition 1,
-Step 7, eq-premium, and the remark on the pure-power form).
+post-switch scale precommitted (`paper/_model.qmd`, eq-scale-foc;
+`paper/_appendix.qmd`, Proof of Proposition 1, Step 7, eq-particular-C,
+eq-option-L-upper, eq-premium, and the remark on the pure-power form).
 
 * `particular_power_iff` : `Γ X^{β_H}` solves the forced L-regime equation
   `½σ²X²F'' + μ_L X F' - (r+λ)F + λ B_H X^{β_H} = 0` iff `Γ = -λB_H/Q_L(β_H)`
