@@ -17,6 +17,7 @@ import sympy as sp
 
 from ai_lab_investment.models.parameters import ModelParameters
 from ai_lab_investment.models.symbolic_duopoly import (
+    allocation_only_loss_identities,
     characteristic_equation_H,
     characteristic_equation_L,
     default_boundary_derivation,
@@ -447,6 +448,22 @@ class TestModelOfRecordIdentities:
                     "inference_share_residual",
                 ),
             ),
+            (
+                allocation_only_loss_identities,
+                (
+                    "reduced_residual",
+                    "optimum_residual",
+                    "phi_form_training_residual",
+                    "phi_form_inference_residual",
+                    "derivative_residual",
+                    "weight_elasticity_residual",
+                    "inversion_residual",
+                    "log_ratio_residual",
+                    "log_base_residual",
+                    "quadratic_residual",
+                    "local_threshold_residual",
+                ),
+            ),
             (markup_channel, ("root_residual", "dM_dlam_residual", "m_residual")),
             (
                 exact_faith_threshold,
@@ -511,6 +528,15 @@ class TestModelOfRecordIdentities:
         ]
         assert lo == 1
         assert hi == sp.Rational(3, 2)
+
+    def test_allocation_weight_elasticity_at_alpha_half(self, syms):
+        """At alpha = 1/2 the weight elasticity reduces to -3 u / (1 + u)."""
+        res = allocation_only_loss_identities(syms)
+        u = res["u"]
+        got = sp.simplify(
+            res["weight_elasticity"].subs(syms["alpha"], sp.Rational(1, 2))
+        )
+        assert sp.simplify(got + 3 * u / (1 + u)) == 0
 
 
 # =====================================================================
@@ -698,3 +724,25 @@ class TestModelOfRecordNumerics:
         M = beta_neg / (beta_neg - 1.0)
         assert pytest.approx(0.70, abs=0.005) == M
         assert pytest.approx(0.43, abs=0.005) == (1 - M) / M
+
+    def test_allocation_only_loss_matches_code(self, syms, default_params):
+        """Symbolic z-coordinate loss matches belief_mismatch.allocation_only_loss."""
+        from ai_lab_investment.models.belief_mismatch import allocation_only_loss
+
+        p = default_params
+        res = allocation_only_loss_identities(syms)
+        for lam_true, lam_inv in (
+            (0.10, 0.02),
+            (0.10, 0.18),
+            (0.10, 0.50),
+            (0.05, 0.25),
+        ):
+            sym_val = float(
+                res["loss"].subs({
+                    syms["alpha"]: p.alpha,
+                    res["t"]: lam_true * p.A_H,
+                    res["z"]: lam_inv * p.A_H,
+                })
+            )
+            code_val = allocation_only_loss(p, lam_true, lam_inv)
+            assert sym_val == pytest.approx(code_val, rel=1e-12)

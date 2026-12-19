@@ -18,6 +18,8 @@ from .base_model import SingleFirmModel
 from .belief_mismatch import (
     DuopolyMismatch,
     SingleFirmMismatch,
+    allocation_only_dilemma,
+    allocation_only_matched,
     cached_dilemma_cell,
     matched_pairs,
 )
@@ -871,6 +873,26 @@ class ValuationAnalysis:
         more on the pessimistic side."""
         model = self._single_firm_mismatch(lambda_true, version, X_0)
         return model.third_derivative(step)
+
+    def allocation_only_dilemma(
+        self, lambda_true: float, lambda_invest: float
+    ) -> dict[str, Any]:
+        """Closed-form allocation-only belief mismatch (Proposition A.1).
+
+        Delegates to `belief_mismatch.allocation_only_dilemma` using
+        ``self.params`` (ignoring ``self.params.lam``).
+        """
+        return allocation_only_dilemma(self.params, lambda_true, lambda_invest)
+
+    def allocation_only_matched(
+        self, lambda_true: float = 0.10, additive: float = 0.08
+    ) -> dict[str, dict[str, Any]]:
+        """Allocation-only losses across matched error pairs (Proposition A.1).
+
+        Delegates to `belief_mismatch.allocation_only_matched` using
+        ``self.params`` (ignoring ``self.params.lam``).
+        """
+        return allocation_only_matched(self.params, lambda_true, additive=additive)
 
     def dario_dilemma_duopoly(
         self,

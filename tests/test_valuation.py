@@ -795,6 +795,306 @@ class TestDilemmaMatchedErrors:
             assert got[0] > got[3] > got[2] > got[1]
 
 
+class TestAllocationOnlyDilemma:
+    """Closed-form allocation-only belief mismatch (Proposition A.1)."""
+
+    def test_baseline_fractions_and_losses(self, exact_va):
+        """Pin baseline optimal training fractions and percentage losses."""
+        p = ModelParameters()
+        expected = [
+            (0.10, 0.700856, 0.0),
+            (0.02, 0.138117, 17.7224),
+            (0.10 / 1.8, 0.467977, 2.7079),
+            (9.0 / 130.0, 0.559344, 1.0328),
+            (0.18, 0.861883, 1.9101),
+            (0.50, 0.971634, 8.4723),
+        ]
+        for lam_inv, phi_want, loss_want in expected:
+            res = exact_va.allocation_only_dilemma(0.10, lam_inv)
+            assert res["lambda_true"] == 0.10
+            assert res["lambda_invest"] == pytest.approx(lam_inv)
+            assert res["phi_optimal"] == pytest.approx(0.700856, abs=1e-6)
+            assert res["phi_mismatch"] == pytest.approx(phi_want, abs=1e-6)
+            assert res["revenue_loss_pct"] == pytest.approx(loss_want, abs=5e-4)
+            assert res["is_conservative"] is (lam_inv < 0.10)
+            assert res["retained_training"] == pytest.approx(
+                (res["phi_mismatch"] / res["phi_optimal"]) ** p.alpha, rel=1e-12
+            )
+            assert res["retained_inference"] == pytest.approx(
+                ((1.0 - res["phi_mismatch"]) / (1.0 - res["phi_optimal"])) ** p.alpha,
+                rel=1e-12,
+            )
+
+    @pytest.mark.parametrize("K", [0.0158, 2.5])
+    @pytest.mark.parametrize("lam_inv", [0.02, 0.05, 0.18, 0.50])
+    def test_agrees_with_single_firm_revenue_coeff(self, K, lam_inv):
+        """Matches closed_form_phi_star and 1 - A_eff(phi_mis, K) / A_eff(phi*, K)."""
+        from ai_lab_investment.models.belief_mismatch import (
+            allocation_only_dilemma,
+            allocation_only_loss,
+        )
+
+        p = ModelParameters()
+        sf_true = SingleFirmModel(p.with_param(lam=0.10))
+        sf_inv = SingleFirmModel(p.with_param(lam=lam_inv))
+        phi_opt = sf_true.closed_form_phi_star()
+        phi_mis = sf_inv.closed_form_phi_star()
+        g_opt = sf_true._effective_revenue_coeff_single(phi_opt, K)
+        g_mis = sf_true._effective_revenue_coeff_single(phi_mis, K)
+
+        res = allocation_only_dilemma(p, 0.10, lam_inv)
+        assert res["phi_optimal"] == pytest.approx(phi_opt, rel=1e-13)
+        assert res["phi_mismatch"] == pytest.approx(phi_mis, rel=1e-13)
+        assert allocation_only_loss(p, 0.10, lam_inv) == pytest.approx(
+            1.0 - g_mis / g_opt, rel=1e-13
+        )
+
+    def test_invariance_to_non_entering_parameters(self):
+        """Loss depends only on (r, mu_H, alpha) and ignores params.lam."""
+        from ai_lab_investment.models.belief_mismatch import allocation_only_loss
+
+        base = ModelParameters()
+        ref = allocation_only_loss(base, 0.10, 0.02)
+        perturbed = ModelParameters(
+            mu_L=-0.02,
+            sigma=0.45,
+            gamma=2.2,
+            c=3.7,
+            delta=0.09,
+            lam=0.42,
+            lam_0=0.42,
+        )
+        assert allocation_only_loss(perturbed, 0.10, 0.02) == pytest.approx(
+            ref, abs=1e-15
+        )
+
+    @pytest.mark.parametrize(
+        ("metric", "ratio", "pessimist_more"),
+        [
+            ("additive", 9.2780, True),
+            ("proportional_low", 2.0918, True),
+            ("proportional_high", 1.4177, True),
+            ("horizon", 0.5407, False),
+        ],
+    )
+    def test_baseline_matched_ratios(self, exact_va, metric, ratio, pessimist_more):
+        """Pin matched ratios via both allocation_only_matched and ValuationAnalysis."""
+        from ai_lab_investment.models.belief_mismatch import allocation_only_matched
+
+        p = ModelParameters()
+        direct = allocation_only_matched(p, 0.10)[metric]
+        via_va = exact_va.allocation_only_matched(0.10)[metric]
+        assert direct == via_va
+        assert direct["ratio"] == pytest.approx(ratio, abs=5e-4)
+        assert direct["pessimist_loses_more"] is pessimist_more
+
+    @pytest.mark.parametrize("lam_true", [0.05, 0.10, 0.20])
+    @pytest.mark.parametrize("alpha", [0.3, 0.4, 0.5])
+    def test_sign_theorems_across_grid(self, lam_true, alpha):
+        """Parts (i)-(iii) of Proposition A.1 across true rates and alpha <= 1/2."""
+        from ai_lab_investment.models.belief_mismatch import allocation_only_loss
+
+        p = ModelParameters().with_param(alpha=alpha)
+        margin = 1e-9
+
+        # (i) Equal level errors: pessimist loses strictly more
+        for frac in (0.05, 0.2, 0.5, 0.8, 0.95):
+            h = frac * lam_true
+            l_pess = allocation_only_loss(p, lam_true, lam_true - h)
+            l_opt = allocation_only_loss(p, lam_true, lam_true + h)
+            assert l_pess - l_opt > margin
+
+        # (ii) Equal expected-year errors: optimist loses strictly more
+        horizon = 1.0 / lam_true
+        for frac in (0.05, 0.2, 0.5, 0.8, 0.95):
+            dt = frac * horizon
+            lam_pess = 1.0 / (horizon + dt)
+            lam_opt = 1.0 / (horizon - dt)
+            l_pess = allocation_only_loss(p, lam_true, lam_pess)
+            l_opt = allocation_only_loss(p, lam_true, lam_opt)
+            assert l_opt - l_pess > margin
+
+        # (iii) Equal log errors: sign matches sign(lambda_true - (r - mu_H))
+        cutoff = p.r - p.mu_H
+        for s in (0.05, float(np.log(1.8)), float(np.log(5.0)), 3.0):
+            l_pess = allocation_only_loss(p, lam_true, lam_true * float(np.exp(-s)))
+            l_opt = allocation_only_loss(p, lam_true, lam_true * float(np.exp(s)))
+            if lam_true > cutoff:
+                assert l_pess - l_opt > margin
+            else:
+                assert l_opt - l_pess > margin
+
+    @pytest.mark.parametrize(
+        ("lam_true", "alpha", "expected_pct"),
+        [
+            (0.05, 0.3, (9.1002, 1.6586, 1.8153, 11.0984)),
+            (0.05, 0.4, (11.8631, 2.4539, 2.7945, 15.5168)),
+            (0.05, 0.5, (13.6986, 3.3908, 4.1202, 19.8211)),
+            (0.10, 0.3, (12.1554, 1.7620, 1.3795, 7.0372)),
+            (0.10, 0.4, (17.7224, 2.7079, 1.9101, 8.4723)),
+            (0.10, 0.5, (24.0743, 3.9896, 2.3813, 8.7315)),
+            (0.20, 0.3, (11.0700, 1.1989, 0.7306, 3.4029)),
+            (0.20, 0.4, (16.3870, 1.6541, 0.8384, 3.3808)),
+            (0.20, 0.5, (22.9606, 2.0670, 0.7966, 2.6683)),
+        ],
+    )
+    def test_three_by_three_grid_pinned(self, lam_true, alpha, expected_pct):
+        """Pin exact losses (in percent) on the 3x3 grid at proportional steps."""
+        from ai_lab_investment.models.belief_mismatch import allocation_only_dilemma
+
+        p = ModelParameters().with_param(alpha=alpha)
+        factors = (0.2, 1.0 / 1.8, 1.8, 5.0)
+        got = [
+            allocation_only_dilemma(p, lam_true, lam_true * f)["revenue_loss_pct"]
+            for f in factors
+        ]
+        assert got == pytest.approx(expected_pct, abs=5e-4)
+
+    @pytest.mark.parametrize("alpha", [0.3, 0.4, 0.5, 0.7])
+    def test_log_parity_and_sign_flip_at_cutoff(self, alpha):
+        """Exact parity at lambda_true = r - mu_H and sign flip across it."""
+        from ai_lab_investment.models.belief_mismatch import allocation_only_loss
+
+        p = ModelParameters().with_param(alpha=alpha)
+        cutoff = p.r - p.mu_H
+        for s in (0.1, float(np.log(1.8)), float(np.log(5.0))):
+            l_pess = allocation_only_loss(p, cutoff, cutoff * float(np.exp(-s)))
+            l_opt = allocation_only_loss(p, cutoff, cutoff * float(np.exp(s)))
+            assert abs(l_pess - l_opt) < 1e-13
+
+        s_test = float(np.log(2.0))
+        lo_pess = allocation_only_loss(p, 0.059, 0.059 * float(np.exp(-s_test)))
+        lo_opt = allocation_only_loss(p, 0.059, 0.059 * float(np.exp(s_test)))
+        hi_pess = allocation_only_loss(p, 0.061, 0.061 * float(np.exp(-s_test)))
+        hi_opt = allocation_only_loss(p, 0.061, 0.061 * float(np.exp(s_test)))
+        assert lo_opt > lo_pess
+        assert hi_pess > hi_opt
+
+    def test_sharpness_at_alpha_above_half(self):
+        """At alpha = 0.7 the log theorem holds while the level ranking reverses."""
+        from ai_lab_investment.models.belief_mismatch import allocation_only_loss
+
+        p = ModelParameters().with_param(alpha=0.7)
+        # Log theorem still holds on both sides of r - mu_H = 0.06
+        for lam_true, pess_more in ((0.02, False), (0.10, True)):
+            for s in (0.1, float(np.log(5.0))):
+                lp = allocation_only_loss(p, lam_true, lam_true * float(np.exp(-s)))
+                lo = allocation_only_loss(p, lam_true, lam_true * float(np.exp(s)))
+                assert (lp > lo) is pess_more
+
+        # Level ranking reverses at lambda_true = 0.02 for fractions 0.1, 0.3, 0.9
+        lam_true = 0.02
+        for frac in (0.1, 0.3, 0.9):
+            h = frac * lam_true
+            l_pess = allocation_only_loss(p, lam_true, lam_true - h)
+            l_opt = allocation_only_loss(p, lam_true, lam_true + h)
+            assert l_opt > l_pess
+
+    def test_limits_and_domain_errors(self):
+        """Boundary beliefs (0, inf), equal beliefs, and invalid inputs."""
+        from ai_lab_investment.models.belief_mismatch import (
+            allocation_only_dilemma,
+            allocation_only_loss,
+        )
+
+        p = ModelParameters()
+        assert allocation_only_loss(p, 0.10, 0.10) == 0.0
+
+        zero = allocation_only_dilemma(p, 0.10, 0.0)
+        assert zero["phi_mismatch"] == 0.0
+        assert zero["retained_training"] == 0.0
+        assert zero["revenue_loss_pct"] == pytest.approx(51.5238, abs=5e-4)
+
+        inf_res = allocation_only_dilemma(p, 0.10, float("inf"))
+        assert inf_res["phi_mismatch"] == 1.0
+        assert inf_res["retained_inference"] == 0.0
+        assert inf_res["revenue_loss_pct"] == pytest.approx(19.2064, abs=5e-4)
+
+        for bad_true in (0.0, -0.1, float("inf"), float("nan")):
+            with pytest.raises(ValueError, match="lambda_true"):
+                allocation_only_loss(p, bad_true, 0.10)
+        for bad_inv in (-0.01, float("-inf"), float("nan")):
+            with pytest.raises(ValueError, match="lambda_invest"):
+                allocation_only_loss(p, 0.10, bad_inv)
+        bad_r = ModelParameters()
+        bad_r.r = bad_r.mu_H
+        with pytest.raises(ValueError, match="r > mu_H"):
+            allocation_only_loss(bad_r, 0.10, 0.05)
+        for bad_alpha in (0.0, 1.0, -0.2, 1.5):
+            bad_a = ModelParameters()
+            bad_a.alpha = bad_alpha
+            with pytest.raises(ValueError, match="alpha"):
+                allocation_only_loss(bad_a, 0.10, 0.05)
+
+    def test_second_order_quadratic_coefficient(self):
+        """L_phi(lambda e^s) / s^2 -> alpha / (2 (1 - alpha)) * phi * (1 - phi)."""
+        from ai_lab_investment.models.belief_mismatch import (
+            allocation_only_dilemma,
+            allocation_only_loss,
+        )
+
+        p = ModelParameters()
+        s = 1e-3
+        phi = allocation_only_dilemma(p, 0.10, 0.10)["phi_optimal"]
+        expected = p.alpha / (2.0 * (1.0 - p.alpha)) * phi * (1.0 - phi)
+        for sign in (-1.0, 1.0):
+            loss = allocation_only_loss(p, 0.10, 0.10 * float(np.exp(sign * s)))
+            assert loss / s**2 == pytest.approx(expected, rel=1e-3)
+
+    @pytest.mark.parametrize("lam_inv", [0.02, 0.05, 0.18, 0.50])
+    def test_bridge_identity_to_averaged_allocation_component(self, lam_inv):
+        """Exact algebraic bridge linking L_phi to SingleFirmMismatch.loss()."""
+        from ai_lab_investment.models.belief_mismatch import (
+            SingleFirmMismatch,
+            allocation_only_loss,
+        )
+
+        p = ModelParameters()
+        mismatch = SingleFirmMismatch(p, 0.10, version="precommitted")
+        res = mismatch.loss(lam_inv)
+        pol = mismatch.policy(lam_inv)
+        assert not pol.waits
+
+        sf = SingleFirmModel(p.with_param(lam=0.10))
+        g_star = sf._effective_revenue_coeff_single(sf.closed_form_phi_star(), 1.0)
+        X = pol.X_entry
+        discount = 1.0 if X <= mismatch.X_0 else (mismatch.X_0 / X) ** mismatch.bp
+        K_true = mismatch.truth_scale(X)
+        L_phi = allocation_only_loss(p, 0.10, lam_inv)
+        bridge = (
+            discount
+            * g_star
+            * X
+            * 0.5
+            * (K_true**p.alpha + pol.K**p.alpha)
+            / mismatch.value_optimal
+            * L_phi
+        )
+        assert res["allocation_pct"] == pytest.approx(bridge, rel=1e-9)
+
+    def test_scope_pin_vs_full_precommitted_policy(self):
+        """At lambda_true = 0.05, factor-5 log ranking differs between fixed-(X, K)
+        allocation-only loss and the full precommitted-scale policy."""
+        from ai_lab_investment.models.belief_mismatch import (
+            SingleFirmMismatch,
+            allocation_only_dilemma,
+        )
+
+        p = ModelParameters()
+        alloc_low = allocation_only_dilemma(p, 0.05, 0.01)["revenue_loss_pct"]
+        alloc_high = allocation_only_dilemma(p, 0.05, 0.25)["revenue_loss_pct"]
+        assert alloc_low == pytest.approx(11.86, abs=0.02)
+        assert alloc_high == pytest.approx(15.52, abs=0.02)
+        assert alloc_high > alloc_low
+
+        full = SingleFirmMismatch(p, 0.05, version="precommitted")
+        full_low = 100.0 * full.loss(0.01)["value_loss_pct"]
+        full_high = 100.0 * full.loss(0.25)["value_loss_pct"]
+        assert full_low == pytest.approx(21.85, abs=0.02)
+        assert full_high == pytest.approx(10.03, abs=0.02)
+        assert full_low > full_high
+
+
 class TestDarioDilemmaLeveraged:
     """The single firm's dilemma on the levered claims and its tail risk."""
 
