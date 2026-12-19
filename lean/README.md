@@ -85,6 +85,21 @@ Lemma 2 in Internet Appendix A uses `StaticAllocation.lean`. Theorems `tullock_s
 | | `preemption_exists` | Internet Appendix B, nested game: existence of its rent-equalization trigger by the intermediate value theorem, given the endpoint signs (the upper one computed) | nested approximation (does not apply to `X_L` or `X_P` of Prop 3(iii)) |
 | | `unique_crossing` | generic: a strictly concave `G` with `G(a) < 0 < G(b)` has a unique zero | no current use (written for the nested game at `ℓ = 0` without the option to stop) |
 
+### Proposition A.1: allocation-only belief mismatch (issue #241)
+
+[`AllocationDilemma.lean`](AILabProofs/AllocationDilemma.lean) uses namespace `AILab.AllocationDilemma` and formalizes the $z$-coordinate results of Proposition A.1 in Internet Appendix A (`@eq-allocation-loss` and `@eq-allocation-G`). In the single-firm going-concern problem write `p = 1/(1-α)`, `t = λ_true A_H` and `z = λ_invest A_H`. Both policies are valued at the truth. The gross revenue value is `C G α t z` with common `C = X K^α / (r-μ_L+λ_true) > 0`. The definition `loss α t z = 1 - G α t z / G α t t` holds demand and capacity fixed.
+
+| Theorems | Kernel-checked scope |
+|---|---|
+| `G_pos`, `allocation`, `informed`, `efficiency` | Positivity, substitution of Proposition 1(i)'s `phiStar`, informed score `(1+t^p)^(1-α)`, and closed-form efficiency after cancellation of any common positive factor. |
+| `net_loss`, `loss_lt_iff`, `loss_bounds` | A common cost gives the positive multiplier `C G(t)/(C G(t)-D)` when informed net value is positive. Gross loss reverses the ordering of revenues and lies strictly between zero and one for positive mistaken weights. |
+| `hasDerivAt_score`, `hasDerivAt_G`, `weight_strictAntiOn`, `level_errors` | The derivative of the two-coefficient score and its specialization `G'(z) = (t-z)w(z)`. For `0 < α ≤ 1/2` the weight strictly decreases, so the pessimist loses more at every common level distance `0 < d = A_H h < t`. Uses `Reductions.level_ranking`. |
+| `reciprocal`, `year_errors` | `G_t(1/z) = t G_{1/t}(z)`. For `0 < α ≤ 1/2` the optimist loses more at every common horizon distance `0 < d = ΔT/A_H < 1/t`. |
+| `hasDerivAt_weight`, `level_reversal`, `year_reversal` | Exact weight derivative and sufficient conditions for the opposite strict rankings when `(p+1)(u+d)^p ≤ p-2`, with `u=t` for levels and `u=1/t` for years. No classification of intervals straddling the maximum of the weight is assumed or proved. |
+| `factor_scores`, `score_swap`, `proportional_errors`, `log_errors` | Exchange the two score coefficients at reciprocal factors and compare the resulting derivatives. For every `0 < α < 1` and factor `x > 1` (including `x = exp s`, `s > 0`), the pessimist loses more iff `t > 1`, equally iff `t = 1`, and less iff `t < 1`. |
+
+The conversion from arrival rates to these dimensionless weights is by substitution; equivalence with the $\phi$-form of `@eq-allocation-loss` is checked symbolically in `symbolic_duopoly.allocation_only_loss_identities`. The proofs take the going-concern payoff and the split of Proposition 1(i) as inputs. They do not optimize capacity, model a stopping decision, or verify the averaged decomposition of policy losses.
+
 `Basic.lean` holds the shared `ModelParams` structure and elementary positivity lemmas.
 
 Results are stated for abstract reals with the relevant sign hypotheses, so each theorem holds for every parameter value satisfying them, not only the baseline calibration. The Lean names and the paper's equation labels are cross-referenced in each file's module docstring.
@@ -101,7 +116,7 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 - Lemma 2: the endpoint marginal limits and numerical static best responses. The equilibrium leader's allocation in Proposition 3(ii) is numerical.
 - Proposition 3(iii) to (v) and Remark 4: `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
 - Corollary 1 with the option to stop: unlevered value with the shutdown option, levered equity, and the duopoly leader, all numerical in the paper.
-- The finite-error policy comparisons in Numerical Finding 1 (Dario’s dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the pure-power approximation's error, the calibration, and every robustness exercise.
+- The full finite-error policy comparisons with endogenous timing and scale in Numerical Finding 1 (Dario’s dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the pure-power approximation's error, the calibration, and every robustness exercise.
 
 ## Building
 
@@ -133,7 +148,7 @@ The following map gives the precise scope of the additional checks.
 | `deviation_bound`, `leader_timing`, `leader_share`, `fair_marginal`, `hazard` | Proposition 3(iii). Bound after optional sampling, timing identity given integrated equations and smooth fit, inversion of the inference condition for the training share, elimination of the fair coupon derivative, local intensity given indifference. |
 | `level_ranking`, `log_error`, `loss_ratio`, `role_loss` | Numerical Finding 1. Equal-level ranking from a specified derivative and decreasing weight, comparison of the base of the log-error ratio with one, cancellation of the common loss denominator, and role-switch loss identity for a common realized value. |
 
-The paper derives the inputs, including the beta integrals, derivative formulas,
+The paper derives the inputs, including the beta integrals, other derivative formulas,
 shape bounds and stochastic inequalities. The supporting-plane and stopping
 arguments, the leader policy, and the Taylor expansion and numerical loss
 rankings remain outside Lean. No result here certifies a numerical search.

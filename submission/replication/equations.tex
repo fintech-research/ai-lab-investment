@@ -647,6 +647,65 @@ V'(\lambda) = \frac{X G}{\Delta^2}, \qquad V''(\lambda) = -\frac{2 X G}{\Delta^3
 
 
 
+\subsubsection*{Allocation-only belief mismatch (Proposition A.1)}
+
+\textbf{Proposition A.1} (Allocation-only belief mismatch). *In the single-firm going-concern problem of \texttt{sec-single-firm}, hold entry demand $X > 0$ and capacity $K > 0$ fixed, and assume $r > \mu_H$, $0 < \alpha < 1$, and $r - \mu_L + \lambda_{\text{true}} > 0$. Let $\lambda_{\text{true}} > 0$ be the true arrival rate and $\lambda_{\text{invest}} > 0$ the belief on which the firm chooses its training fraction via Proposition 1(i), with $a \equiv \phi^*(\lambda_{\text{true}})$, $b \equiv \phi^*(\lambda_{\text{invest}})$, $p \equiv 1/(1-\alpha)$, $t \equiv \lambda_{\text{true}} A_H$, and $z \equiv \lambda_{\text{invest}} A_H$, where $A_H = 1/(r - \mu_H)$. Evaluated under the true rate, the fractional loss of capitalized revenue $A_{\text{eff}}(\phi, K) X$ from installing $b$ instead of $a$ is*
+
+\begin{equation*}
+\tag*{[\texttt{eq-allocation-loss}]}
+\begin{aligned}
+\mathcal{L}_\phi(\lambda_{\text{invest}}; \lambda_{\text{true}})
+&\equiv 1 - \frac{g(b; \lambda_{\text{true}})}{g(a; \lambda_{\text{true}})}
+= 1 - \bigl[a^{1-\alpha} b^{\alpha} + (1-a)^{1-\alpha}(1-b)^{\alpha}\bigr] \\
+&= 1 - \frac{1 + t z^{p-1}}{(1+z^p)^\alpha(1+t^p)^{1-\alpha}}.
+\end{aligned}
+\end{equation*}
+
+*This loss depends on the model parameters only through $(\alpha, r - \mu_H)$ and satisfies $0 < \mathcal{L}_\phi < 1$ whenever $\lambda_{\text{invest}} \neq \lambda_{\text{true}}$ (and $\mathcal{L}_\phi = 0$ at equality). Moreover:*
+
+
+
+*(iii) Equal errors in logs (proportional errors). For every $\alpha \in (0, 1)$ and every $s > 0$,*
+
+\begin{equation*}
+\mathcal{L}_\phi(\lambda_{\text{true}} e^{-s}; \lambda_{\text{true}}) \gtrless \mathcal{L}_\phi(\lambda_{\text{true}} e^{s}; \lambda_{\text{true}}) \iff \lambda_{\text{true}} \gtrless r - \mu_H \iff \phi^*(\lambda_{\text{true}}) \gtrless \tfrac{1}{2},
+\end{equation*}
+
+*with exact equality at $\lambda_{\text{true}} = r - \mu_H$ ($\phi^* = 1/2$).*
+
+
+
+\emph{Proof.} \emph{Closed form and positivity.} Under the true arrival rate, $A_{\text{eff}}(\phi, K) X = [X K^\alpha / (r - \mu_L + \lambda_{\text{true}})]\,[(1-\phi)^\alpha + t \phi^\alpha]$, and the common positive prefactor cancels in the revenue ratio. By Proposition 1(i), $b = z^p/(1 + z^p)$ and $1 - b = 1/(1 + z^p)$ (with $a = t^p/(1 + t^p)$ and $1 - a = 1/(1 + t^p)$), where $p = 1/(1-\alpha) > 1$ satisfies $p\alpha = p - 1$. Substituting $b$ into the true allocation objective defines the reduced revenue score $G_t(z)$ and its derivative:
+
+\begin{equation*}
+\tag*{[\texttt{eq-allocation-G}]}
+G_t(z) \equiv (1-b)^\alpha + t b^\alpha = \frac{1 + t z^{p-1}}{(1 + z^p)^\alpha}, \qquad G_t'(z) = (t - z)\,w(z), \qquad w(z) \equiv \frac{(p-1)\,z^{p-2}}{(1 + z^p)^{1+\alpha}}.
+\end{equation*}
+
+At $z = t$, $G_t(t) = (1 + t^p)/(1 + t^p)^\alpha = (1 + t^p)^{1-\alpha}$, which gives the $z$-form of \texttt{eq-allocation-loss.} Since $t = [a/(1-a)]^{1-\alpha}$ and $(1 + t^p)^{1-\alpha} = (1-a)^{-(1-\alpha)}$, rewriting the two terms of $G_t(z)/G_t(t)$ gives $(1-a)^{1-\alpha}(1-b)^\alpha + a^{1-\alpha} b^\alpha$, the $\phi$-form of \texttt{eq-allocation-loss.} By the strict weighted AM--GM inequality with weights $1-\alpha$ and $\alpha$, $a^{1-\alpha} b^\alpha \leq (1-\alpha)a + \alpha b$ and $(1-a)^{1-\alpha}(1-b)^\alpha \leq (1-\alpha)(1-a) + \alpha(1-b)$, with strict inequality whenever $b \neq a$. Summing gives $a^{1-\alpha} b^\alpha + (1-a)^{1-\alpha}(1-b)^\alpha < 1$, while positivity of both terms keeps the sum strictly positive; hence $0 < \mathcal{L}_\phi < 1$ for $\lambda_{\text{invest}} \neq \lambda_{\text{true}}$, and $\mathcal{L}_\phi = 0$ at equality.
+
+
+
+\emph{Part (i).} With $d \equiv A_H h \in (0, t)$, the matched pair $\lambda_{\text{true}} \pm h$ corresponds to $t \pm d$, and $\mathcal{L}_\phi(t - d) > \mathcal{L}_\phi(t + d)$ is equivalent to $G_t(t) - G_t(t - d) > G_t(t) - G_t(t + d)$. Integrating \texttt{eq-allocation-G} on each side of $t$ yields
+
+\begin{equation*}
+G_t(t) - G_t(t - d) = \int_0^d y\,w(t - y)\,\mathrm{d}y, \qquad G_t(t) - G_t(t + d) = \int_0^d y\,w(t + y)\,\mathrm{d}y.
+\end{equation*}
+
+When $0 < \alpha \leq 1/2$, we have $p \leq 2$ and hence $p - 2 \leq 0$, so $z^{p-2}$ is weakly decreasing on $(0, \infty)$ while $(1 + z^p)^{1+\alpha}$ is strictly increasing. Therefore $w$ is strictly decreasing on $(0, \infty)$, which implies $w(t - y) > w(t + y)$ for every $y \in (0, d)$ and proves the strict inequality.
+
+
+
+\emph{Part (iii).} Write $z_+(s) = t e^s$ and $z_-(s) = t e^{-s}$ for $s \geq 0$. Both losses vanish at $s = 0$, and for $s > 0$ their derivatives with respect to $s$ are $m_+(s)/G_t(t)$ and $m_-(s)/G_t(t)$, with $m_+(s) \equiv -z_+(s)\,G_t'(z_+(s)) > 0$ and $m_-(s) \equiv z_-(s)\,G_t'(z_-(s)) > 0$. Substituting \texttt{eq-allocation-G} and using $p\alpha = p - 1$ gives
+
+\begin{equation*}
+\frac{m_+(s)}{m_-(s)} = \left(\frac{e^{ps} + t^p}{1 + t^p e^{ps}}\right)^{1+\alpha}.
+\end{equation*}
+
+Since $(e^{ps} + t^p) - (1 + t^p e^{ps}) = (e^{ps} - 1)(1 - t^p)$ and $e^{ps} > 1$ for every $s > 0$, the ratio $m_+(s)/m_-(s)$ is strictly less than one if $t > 1$, equal to one if $t = 1$, and strictly greater than one if $t < 1$, uniformly on $s > 0$ and for every $\alpha \in (0, 1)$. Integrating $m_+(u) - m_-(u)$ over $u \in (0, s)$ establishes the trichotomy, and $t = \lambda_{\text{true}}/(r - \mu_H) \gtrless 1$ is equivalent to $\phi^*(\lambda_{\text{true}}) = t^p/(1 + t^p) \gtrless 1/2$.
+
+
+
 \subsubsection*{Proof of Proposition 3}
 
 \emph{Part (i): the follower after the switch (analytical).} After the switch the regime is absorbing and the leader's capacity is installed, so no decision of the leader remains and the follower faces a standard investment problem under a geometric Brownian motion with drift $\mu_H$. Inference capacity earns nothing after the switch, so any $\phi_F < 1$ is dominated and the follower trains with all its capacity. Entering at demand $X$ with capacity $K$ then pays $a(K)X - \Theta(K)$, with $a(K) = A_H K^{2\alpha}/(K^\alpha + T_L^\alpha) = A_H K^\alpha s_F(K)$ the revenue coefficient of \texttt{eq-contest-H} and $\Theta(K) = \delta K/r + I(K)$. For a given $K$ this is the problem of Step 1 of the Proof of Proposition 1: the trigger is $[\beta_H/(\beta_H-1)]\,\Theta(K)/a(K)$ and the option coefficient is proportional to $a(K)^{\beta_H}/\Theta(K)^{\beta_H - 1}$. Its logarithmic derivative with respect to $\ln K$ is
@@ -866,27 +925,6 @@ Both partials include movements of the recovery and default boundaries. This is 
 \end{equation*}
 
 This follows by adding $\rho(F-L^*)$ to the continuation equation. It is nonnegative on any smooth region where immediate leadership solves the assigned stopping problem. With these boundary values, killed Itô verification on compact subintervals proves local indifference. Conditional on the demand path and no switch, the probability neither invests by time $t$ inside that interval is $\exp(-2\int_0^t\rho(X_u)du)$. This does not specify play at rent equalization, simultaneous investment, or continuation in the preemption region. A global symmetric equilibrium needs those choices.
-
-
-
-\emph{Allocation alone.} Write $p=1/(1-\alpha)$, $t=\lambda_{\mathrm{true}}A_H$, $z=\lambda_{\mathrm{belief}}A_H$. At common entry demand and capacity, the belief chooses $\phi=z^p/(1+z^p)$, so the only belief-dependent revenue factor and its slope are
-
-\begin{equation*}
-G_t(z)=\frac{1+t z^{p-1}}{(1+z^p)^\alpha},\qquad
-G'_t(z)=(p-1)(t-z)\frac{z^{p-2}}{(1+z^p)^{1+\alpha}}.
-\end{equation*}
-
-The following are global comparisons for any finite matched pair with positive arrival rates, in the single-firm going-concern problem.
-
-
-
-* \textbf{Equal level errors.} If $\alpha\le1/2$, the pessimist loses strictly more. The weight multiplying $t-z$ decreases strictly, so integrating equal distances on each side proves the claim. * \textbf{Equal errors in expected years.} Under the same condition the optimist loses strictly more. Substitute $z\mapsto1/z$, $t\mapsto1/t$ and use $G_t(z)=tG_{1/t}(1/z)$. This reverses the sides. * \textbf{Equal log errors.} For any $0<\alpha<1$, the pessimist loses more exactly when $\lambda_{\mathrm{true}}>r-\mu_H$. At equality the losses agree. Indeed at distance $s>0$ the ratio of the optimistic to pessimistic marginal loss magnitudes in log coordinates is
-
-\begin{equation*}
-\left[\frac{e^{ps}+t^p}{1+t^p e^{ps}}\right]^{1+\alpha}.
-\end{equation*}
-
-Its sign relative to one is independent of $s$, which proves the integrated result.
 
 
 

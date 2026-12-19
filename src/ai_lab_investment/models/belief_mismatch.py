@@ -39,6 +39,16 @@ allocation that are best there under the truth; the remainder is split
 between *capacity* and *allocation* by averaging the two orders in which K
 and phi can be moved to their mistaken values. The three sum to the loss.
 
+Allocation only (Proposition A.1). Holding entry demand X and capacity K
+fixed in the single-firm going-concern problem, the pure-function helpers
+`allocation_only_loss`, `allocation_only_dilemma` and `allocation_only_matched`
+evaluate the closed-form capitalized-revenue loss from using the mistaken
+belief's optimal training fraction ``phi*(lambda_invest)`` instead of
+``phi*(lambda_true)``. This fixed-(X, K) closed form is distinct from the
+averaged ``allocation_pct`` component of `SingleFirmMismatch.loss`, which
+weights it by the mistaken policy's entry discount factor and average
+capacity revenue factor.
+
 Leverage (`SingleFirmMismatch.levered`). The operating policy is the
 unlevered one at each belief and leverage is layered on it, as in the credit
 exhibits of issue #179: the claims are those of
@@ -91,7 +101,7 @@ The policies and the losses are cached in `duopoly_dilemma.json`;
 
 import json
 from dataclasses import dataclass
-from math import inf, isfinite
+from math import inf, isfinite, isinf, isnan
 from pathlib import Path
 from typing import Any
 
@@ -176,6 +186,145 @@ def first_passage_probability(
     from .valuation import ValuationAnalysis
 
     return ValuationAnalysis(params)._first_passage_probability(X, X_D, "L", horizon)
+
+
+# ----------------------------------------------------------------------
+# Allocation-only closed form (Proposition A.1)
+# ----------------------------------------------------------------------
+
+
+def _training_split(params: ModelParameters, lam: float) -> tuple[float, float]:
+    """Optimal training and inference shares ``(phi*, 1 - phi*)`` at ``lam``.
+
+    Evaluates Proposition 1(i) directly from ``(params.r, params.mu_H,
+    params.alpha)``, ignoring ``params.lam``. Handles the boundary beliefs
+    ``lam == 0`` (all inference) and ``lam == inf`` (all training).
+    """
+    if lam == 0.0:
+        return 0.0, 1.0
+    if isinf(lam) and lam > 0.0:
+        return 1.0, 0.0
+    rho = (lam / (params.r - params.mu_H)) ** (1.0 / (1.0 - params.alpha))
+    if isinf(rho):
+        return 1.0, 0.0
+    one_minus_phi = 1.0 / (1.0 + rho)
+    phi = rho * one_minus_phi
+    return phi, one_minus_phi
+
+
+def allocation_only_loss(
+    params: ModelParameters, lambda_true: float, lambda_invest: float
+) -> float:
+    """Fractional capitalized-revenue loss from a mistaken training allocation.
+
+    Implements the closed form of Proposition A.1 for the single-firm
+    going-concern problem at common entry demand X and capacity K:
+
+        L_phi = 1 - [a^(1-alpha) b^alpha + (1-a)^(1-alpha) (1-b)^alpha],
+
+    where ``a = phi*(lambda_true)`` and ``b = phi*(lambda_invest)``. Returns
+    a fraction in ``[0, 1]`` (zero at equal beliefs). Ignores ``params.lam``.
+
+    Args:
+        params: Model parameters; uses only ``r``, ``mu_H``, and ``alpha``.
+        lambda_true: True arrival rate (strictly positive and finite).
+        lambda_invest: Investment belief (nonnegative; ``0.0`` and ``inf``
+            give the pure-inference and pure-training limits).
+
+    Raises:
+        ValueError: If ``params.r <= params.mu_H``, ``alpha`` is not in
+            ``(0, 1)``, ``lambda_true`` is not finite and strictly positive,
+            or ``lambda_invest`` is negative or NaN.
+    """
+    if not (params.r > params.mu_H):
+        msg = f"Require r > mu_H, got r={params.r}, mu_H={params.mu_H}"
+        raise ValueError(msg)
+    if not (0.0 < params.alpha < 1.0):
+        msg = f"Require 0 < alpha < 1, got alpha={params.alpha}"
+        raise ValueError(msg)
+    if isnan(lambda_true) or not isfinite(lambda_true) or lambda_true <= 0.0:
+        msg = f"lambda_true must be finite and positive, got {lambda_true}"
+        raise ValueError(msg)
+    if isnan(lambda_invest) or lambda_invest < 0.0:
+        msg = f"lambda_invest must be nonnegative and not NaN, got {lambda_invest}"
+        raise ValueError(msg)
+    if lambda_invest == lambda_true:
+        return 0.0
+    a, one_minus_a = _training_split(params, lambda_true)
+    b, one_minus_b = _training_split(params, lambda_invest)
+    alpha = params.alpha
+    retained = (
+        a ** (1.0 - alpha) * b**alpha
+        + one_minus_a ** (1.0 - alpha) * one_minus_b**alpha
+    )
+    return max(0.0, 1.0 - retained)
+
+
+def allocation_only_dilemma(
+    params: ModelParameters, lambda_true: float, lambda_invest: float
+) -> dict[str, Any]:
+    """Closed-form allocation-only belief mismatch summary (Proposition A.1).
+
+    Measures the loss as a percentage of capitalized revenue ``A_eff * X`` at
+    common entry demand and capacity — not of going-concern value net of the
+    operating-cost perpetuity ``delta * K / r``. When the informed firm's net
+    installed value is positive, the net-value fractional loss equals this
+    loss multiplied by the common positive factor
+    ``A_eff * X / (A_eff * X - delta * K / r)``, preserving all rankings.
+
+    Returns:
+        Dict with ``lambda_true``, ``lambda_invest``, ``phi_optimal``,
+        ``phi_mismatch``, ``revenue_loss_pct`` (in percent, ``100 * loss``),
+        ``retained_training`` (``(b / a)^alpha``), ``retained_inference``
+        (``((1 - b) / (1 - a))^alpha``), and ``is_conservative``.
+    """
+    loss = allocation_only_loss(params, lambda_true, lambda_invest)
+    a, one_minus_a = _training_split(params, lambda_true)
+    b, one_minus_b = _training_split(params, lambda_invest)
+    alpha = params.alpha
+    retained_training = 0.0 if b == 0.0 else (b / a) ** alpha
+    retained_inference = (
+        0.0 if one_minus_b == 0.0 else (one_minus_b / one_minus_a) ** alpha
+    )
+    return {
+        "lambda_true": float(lambda_true),
+        "lambda_invest": float(lambda_invest),
+        "phi_optimal": a,
+        "phi_mismatch": b,
+        "revenue_loss_pct": 100.0 * loss,
+        "retained_training": retained_training,
+        "retained_inference": retained_inference,
+        "is_conservative": lambda_invest < lambda_true,
+    }
+
+
+def allocation_only_matched(
+    params: ModelParameters, lambda_true: float = 0.10, additive: float = 0.08
+) -> dict[str, dict[str, Any]]:
+    """Allocation-only losses across the matched error pairs of `matched_pairs`.
+
+    Requires ``0 < additive < lambda_true`` (otherwise the lower additive
+    belief is non-positive and raises ``ValueError``).
+
+    Returns one dict per error metric (``additive``, ``proportional_low``,
+    ``proportional_high``, ``horizon``) with ``pessimistic_lambda``,
+    ``optimistic_lambda``, ``pessimistic_loss_pct`` (percent),
+    ``optimistic_loss_pct`` (percent), ``ratio`` (pessimistic over optimistic),
+    and ``pessimist_loses_more``.
+    """
+    out: dict[str, dict[str, Any]] = {}
+    for name, (low, high) in matched_pairs(lambda_true, additive=additive).items():
+        loss_low = allocation_only_loss(params, lambda_true, low)
+        loss_high = allocation_only_loss(params, lambda_true, high)
+        out[name] = {
+            "pessimistic_lambda": low,
+            "optimistic_lambda": high,
+            "pessimistic_loss_pct": 100.0 * loss_low,
+            "optimistic_loss_pct": 100.0 * loss_high,
+            "ratio": loss_low / loss_high if loss_high > 0.0 else inf,
+            "pessimist_loses_more": loss_low > loss_high,
+        }
+    return out
 
 
 # ----------------------------------------------------------------------

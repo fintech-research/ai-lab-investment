@@ -19,7 +19,7 @@ Items that need Vincent's check: a decision, a derivation to read, a source to o
 
 **2. Derivations and statements to read**
 
-11. Corollary 1 and its numerical extensions (section "Testable predictions").
+11. Corollary 1 and its numerical extensions (section "Testable predictions"), and Proposition A.1 (allocation-only belief mismatch, section "Allocation-only belief mismatch (issue #241)").
 12. Step 7 of the Proof of Proposition 1 and the reviewer's belief table (section "Single-firm core").
 13. The formulation of the exact game and the no-deviation argument (sections "Decision gate" and "Duopoly benchmark at the assigned-leader trigger X_L").
 14. The new Lean statements against `submission/replication/equations.tex`, the scope paragraph, and the cover-letter sentence on the proofs (section "Lean package and scope paragraph").
@@ -256,3 +256,7 @@ The prose review is `reports/prose_review_claude_20261118.md`. Entries closed in
 - [ ] **AI disclosure: the review round of November 2026.** `submission/ai-disclosure.md` (new bullet in the detailed disclosure, and the model names under "Tools used") and `ai_workflow.md` (new section) describe the four reports (Claude Opus 5.5, Claude Fable 5.2, GPT-6.1-Sol, GPT-6-Astra; I attributed the two GPT models to OpenAI from their names), the consolidation by an AI agent, the umbrella #171 with sub-issues implemented and the pull requests reviewed by AI agents "under the author's review", and the gate decisions (model of record by accepting the agents' recommendation, length target, journals) as yours. Check that this describes your role as you would, neither more nor less; the short-form statement is unchanged. (#190)
 - [ ] **Journal ladder and the JEDC fallback.** Recorded in `submission/README.md` as confirmed on 2026-11-19 with your reason (C18 was about the pre-revision model; #175 addresses it). JEDC was already rung 6 of the eight-rung ladder, so "a later option after the ladder, not a rung of it" was read as: the review's fallback does not move JEDC up, and the list stays as it was. If you meant to drop JEDC from the numbered list and keep it only as a fallback after it, that is a two-line change. (#190)
 - [ ] **Replication package to attach.** The portal checklist now has an item to attach `replication-package.zip` as supplementary material, since the cover letter says the submission includes the proof package; check that the portal accepts a zip. (#190)
+
+## Allocation-only belief mismatch (issue #241)
+
+- [ ] **Proposition A.1 and its scope.** Added in Internet Appendix A right after Corollary 1 (`eq-allocation-loss`, `eq-allocation-G`), with a two-sentence pointer in `_valuation.qmd`. Read the statement, proof, and "What the proposition covers" paragraph (including the bridge identity to the averaged allocation component and the $\lambda_{\text{true}} = 0.05$ and $0.20$ scope examples contrasting Proposition A.1 with the full precommitted-scale policy). The $z$-coordinate closed form, bounds, net-value scaling, global rankings (i)--(iii), and reversal conditions for $\alpha > 1/2$ are machine-checked in `lean/AILabProofs/AllocationDilemma.lean`, while the $\phi$-form equivalence and integrand identities are checked symbolically in `symbolic_duopoly.allocation_only_loss_identities` and Section 5.1 of `notebooks/model_derivation.ipynb`. (#241)
