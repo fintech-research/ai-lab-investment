@@ -149,7 +149,7 @@ The H-regime value is $V_i^H(X) = A_H X (\phi_i K_i)^\alpha s_i^H - \delta K_i/r
 
 ### Shutdown Boundary and Faith-Based Survival {#sec-default}
 
-Installed capacity commits the firm to a perpetual operating cost flow $\delta K_i$---a debt-like fixed commitment spanning power, data-center leases, and the non-cancellable take-or-pay compute contracts noted in @sec-introduction. Because capacity is irreversible and operating costs must be paid regardless of realized demand, owners stop funding operations when the firm's continuation value reaches zero. Following @leland1994corporate and @leland1996optimal, smooth pasting determines the optimal shutdown boundary. For an installed firm with $(K_i, \phi_i)$ facing a rival with $(K_j, \phi_j)$ (with $K_j = 0$ recovering the single firm):
+Installed capacity commits the firm to a perpetual operating cost flow $\delta K_i$, a debt-like fixed commitment spanning power, data-center leases, and the non-cancellable take-or-pay compute contracts noted in @sec-introduction. Because capacity is irreversible and operating costs must be paid regardless of realized demand, owners stop funding operations when the firm's continuation value reaches zero. Following @leland1994corporate and @leland1996optimal, smooth pasting determines the optimal shutdown boundary. For an installed firm with $(K_i, \phi_i)$ facing a rival with $(K_j, \phi_j)$ (with $K_j = 0$ recovering the single firm):
 $$
 X_D = \frac{\beta_L^-}{\beta_L^- - 1} \cdot \frac{\delta K_i / r}{A_{\text{eff},i}},
 $$ {#eq-default-boundary}
@@ -159,7 +159,7 @@ $A_{\text{eff},i}$ includes the H-regime continuation value through the $\lambda
 
 **Proposition 2** (Endogenous shutdown with faith-based survival; duopoly). *For an installed firm in the duopoly with fixed policy $(K_i, \phi_i)$ and rival $(K_j, \phi_j)$, the shutdown boundary $X_D$ of @eq-default-boundary has the following properties:*
 
-*(i) $X_D$ is proportional to the firm's perpetual fixed commitment $\delta K_i$; if the firm carries an additional perpetual fixed claim $C_D \geq 0$, it enters the numerator additively as $(\delta K_i + C_D)/r$, so $X_D$ is strictly increasing in $C_D$.*
+*(i) At a given $A_{\text{eff},i}$, $X_D$ is proportional to the firm's perpetual fixed commitment $\delta K_i$; if the firm carries an additional perpetual fixed claim $C_D \geq 0$, it enters the numerator additively as $(\delta K_i + C_D)/r$, so $X_D$ is strictly increasing in $C_D$.*
 
 *(ii) $X_D$ is decreasing in $\lambda$ precisely when the training allocation is sufficiently high, and the characterization is in closed form in the symmetric-shares case ($s_i^L = s_i^H$, as under symmetric capacities and allocations, or for the single firm). Two channels operate. Through the $A_{\text{eff}}$ channel, in which higher $\lambda$ raises the weight on the H-regime continuation value, higher $\lambda$ lowers $X_D$ if and only if $\phi_i$ exceeds*
 $$

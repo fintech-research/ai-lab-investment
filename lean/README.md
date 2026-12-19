@@ -50,7 +50,7 @@ The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `wa
 | `Proposition2.lean` | `equity_value_matching`, `hasDerivAt_equity`, `default_smooth_pasting_iff` | eq-equity, eq-default-boundary: value matching holds by construction and smooth pasting `E'(X_D) = 0` is equivalent to `X_D = β/(β-1)·N/A` | new |
 | | `revenue_at_boundary` | at `X_D` revenue covers `β_L⁻/(β_L⁻-1)` of the fixed claims | no current use (prose cut with recovery section, #242) |
 | | `shutdown_boundary_pos`, `boundary_continuous_coupon` | the zero-coupon boundary is the positive shutdown boundary, and the boundary is continuous in the coupon | new |
-| | `XD_increasing_leverage` | Prop 2(i): `X_D` increasing in the fixed claim (proportional to `δK` and strictly increasing in an exogenous coupon `C_D ≥ 0`) | current, restated (#242) |
+| | `XD_increasing_leverage` | Prop 2(i): `X_D` strictly increasing in the linear fixed-claim numerator (e.g., an exogenous coupon `C_D ≥ 0` at a given `A_eff`) | current, restated (#242) |
 | | `share_decreasing_rival`, `XD_decreasing_in_Aeff` | Prop 2(iv): `X_D` increasing in rival capacity | current |
 | | `hasDerivAt_A_eff` | Prop 2(ii) and Corollary 1: `∂A_eff/∂λ = (b(r-μ_L)-a)/(r-μ_L+λ)²` | current |
 | | `A_eff_deriv_pos` | eq-faith-condition makes the derivative positive | current |
