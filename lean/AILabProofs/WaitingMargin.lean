@@ -2,7 +2,7 @@ import Mathlib
 
 set_option linter.style.header false
 
-/-! # Lemma 1: flexible-scale waiting margin -/
+/-! # Lemma 1(ii): flexible-scale waiting margin -/
 
 namespace AILab
 

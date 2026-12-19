@@ -3,33 +3,34 @@ import AILabProofs.Basic
 set_option linter.style.header false
 
 /-!
-# Proposition 3 — the duopoly: contest algebra, the follower, values before entry
+# Proposition 4 — the duopoly: contest algebra, the follower, values before entry
 
-This file verifies the analytical ingredients of Proposition 3 (`paper/_appendix.qmd`,
-"Proof of Proposition 3", and `paper/_model.qmd`, "Entry equilibrium") and two lemmas
-about the nested pure-power game of Internet Appendix B.
+This file verifies the analytical ingredients of Proposition 4 and Numerical
+Finding 1 (`paper/_appendix.qmd`, "Proof of Proposition 4 and Verification of
+Numerical Finding 1", and `paper/_entry.qmd`, "Duopoly Entry Equilibrium") and
+two lemmas about the nested pure-power game of Internet Appendix B.
 
 * `contest_share_scale_invariant`, `share_role_invariant`, `hasDerivAt_tullock` :
-  Proposition 3(ii).  At a common allocation the contest shares coincide across
+  Proposition 4(ii).  At a common allocation the contest shares coincide across
   regimes and the contest derivative factors as `α u^{α-1} s(2-s)`, so the
   allocation condition is the single firm's: a common allocation is a critical
   point iff it is `φ*`.  This is a critical-point statement; the equilibrium
-  allocation `φ_L < φ*` is numerical.
+  allocation `φ_L < φ*` is numerical (Numerical Finding 1(ii)).
 * `tullock_elasticity`, `followerFoc_iff`, `followerFocD_strictAntiOn`,
-  `followerFoc_unique` : Proposition 3(i).  The follower's capacity condition
+  `followerFoc_unique` : Proposition 4(i).  The follower's capacity condition
   eq-follower-foc has at most one root.  Existence of the root is not formalized.
 * `follow_sub_lead`, `follower_condition_of_leader`, `lead_value_ge_payoff` : the
   algebra of eq-values-before-entry used in the no-deviation argument of
-  Proposition 3(iii).  The values themselves, the maximization defining `X_L` and
-  every number are numerical.
+  Numerical Finding 1(i).  The values themselves, the maximization defining `X_L`
+  and every number are numerical.
 * `A_eff_follower_separable` : the separable reduction of the follower's coefficient
   at a common allocation (nested pure-power game, Internet Appendix B; not part of
-  Proposition 3's exact equilibrium).
+  Proposition 4's exact equilibrium).
 * `preemption_exists`, `unique_crossing` : generic intermediate-value and
   strict-concavity lemmas kept for the nested pure-power game of Internet Appendix B,
   whose leader scale is fixed (`unique_crossing` only at zero leverage and without
   the option to stop, a case no current paper statement uses). Neither applies to
-  `X_L` or `X_P` of Proposition 3(iii), which are numerical findings.
+  `X_L` or `X_P` of Numerical Finding 1, which are numerical findings.
 -/
 
 namespace AILab
@@ -57,7 +58,7 @@ theorem share_role_invariant {φ Ki Kj α : ℝ}
 /-- **Separable reduction of the follower coefficient.**  At a common allocation the
 follower's effective revenue coefficient factors into an allocation term
 `g(φ) = w_L(1-φ)^α + w_H φ^α` and a capacity term `K_F^{2α}/(K_F^α+K_L^α)`
-(nested pure-power game, Internet Appendix B).  Proposition 3(i) is the same algebra
+(nested pure-power game, Internet Appendix B).  Proposition 4(i) is the same algebra
 with all capacity in training. -/
 theorem A_eff_follower_separable {wL wH φ KF KL α : ℝ}
     (hφ0 : 0 < φ) (hφ1 : φ < 1) (hKF : 0 < KF) (hKL : 0 < KL) :
@@ -79,7 +80,7 @@ Internet Appendix B).  Where the leader's value `L` starts below the follower's 
 `F` (`L a < F a`) and ends above it (`F b < L b`), with both continuous, `L = F` at
 some `X_P ∈ [a, b]`.  In the nested game the fixed leader scale makes `L < F` near
 the origin; the upper endpoint sign is computed.  The lemma does not apply to the
-exact game of Proposition 3, where both values vanish at the origin. -/
+exact game of Proposition 4 and Numerical Finding 1, where both values vanish at the origin. -/
 theorem preemption_exists {L F : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hL : ContinuousOn L (Set.Icc a b)) (hF : ContinuousOn F (Set.Icc a b))
     (ha : L a < F a) (hb : F b < L b) :
@@ -138,8 +139,8 @@ theorem unique_crossing {G : ℝ → ℝ} {a b : ℝ} (hab : a < b)
   · exact h
   · exact absurd hyeq (key x y hxa h hyb hxeq)
 
-/-- **Tullock contest derivative factorization** (Proposition 3(ii); with
-`tullock_elasticity`, the elasticity `α(2-s_F)` of Proposition 3(i)).  For the
+/-- **Tullock contest derivative factorization** (Proposition 4(ii); with
+`tullock_elasticity`, the elasticity `α(2-s_F)` of Proposition 4(i)).  For the
 contest payoff `f(u) = u^{2α}/(u^α + c)` (rival measure `c = ū^α` fixed), the
 marginal revenue factors as `f'(u) = α u^{α-1}·s(2-s)`, the standalone marginal
 revenue `α u^{α-1}` times the contest multiplier `s(2-s)`, with `s = u^α/(u^α+c)`.
@@ -164,7 +165,7 @@ theorem hasDerivAt_tullock {u c α : ℝ} (hu : 0 < u) (hc : 0 < c) :
   rw [hEq]
   exact hp.div hq hqu
 
-/-! ## The follower after the switch (Proposition 3(i), eq-follower-foc)
+/-! ## The follower after the switch (Proposition 4(i), eq-follower-foc)
 
 After the switch the follower trains with all its capacity against a leader with
 training capacity `T_L`.  Its revenue coefficient is `A_H K^α s_F(K)` with
@@ -284,7 +285,7 @@ theorem followerFocD_strictAntiOn {α β γ c δ r T : ℝ} (hα : 0 < α) (hβ 
     mul_lt_mul_of_pos_left he (show (0:ℝ) < β - 1 by linarith)]
 
 /-- **The follower's capacity condition has at most one root** (uniqueness part of
-Proposition 3(i)). -/
+Proposition 4(i)). -/
 theorem followerFoc_unique {α β γ c δ r T K₁ K₂ : ℝ} (hα : 0 < α) (hβ : 1 < β)
     (hγ : 1 < γ) (hc : 0 < c) (hδ : 0 < δ) (hr : 0 < r) (hT : 0 < T)
     (hK₁ : 0 < K₁) (hK₂ : 0 < K₂)
@@ -294,7 +295,7 @@ theorem followerFoc_unique {α β γ c δ r T K₁ K₂ : ℝ} (hα : 0 < α) (h
 
 end Follower
 
-/-! ## Values before the first investment (Proof of Proposition 3(iii), eq-values-before-entry)
+/-! ## Values before the first investment (Verification of Numerical Finding 1(i), eq-values-before-entry)
 
 Below the first investment both values are the mutual-waiting value `W` plus a
 multiple of `X^β` (`β = β_L^+`), pinned at `X_L`.  The two facts used in the

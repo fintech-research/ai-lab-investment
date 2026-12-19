@@ -482,12 +482,13 @@ def create_credit_risk() -> plt.Figure:
 def create_competition_effect() -> plt.Figure:
     """Single firm's and duopoly leader's pre-switch triggers over lambda.
 
-    Model of record. The single firm's triggers are solved on the grid; the
-    duopoly's first investment X_L (the equilibrium with assigned roles)
-    and the rent-equalization trigger X_P above it are read from the cached
-    equilibria of the exact game (`duopoly.load_equilibrium_grid`), which
-    take a few minutes each to solve. The grey region starts at the arrival
-    rate at which the waiting margin of Lemma 1 crosses one
+    Model of record. The unrestricted single firm's trigger (scale chosen
+    at the switch) is solved on the grid; the duopoly's first investment
+    X_L (the equilibrium with assigned roles) and the rent-equalization
+    trigger X_P above it are read from the cached equilibria of the exact
+    game (`duopoly.load_equilibrium_grid`), which take a few minutes each
+    to solve. The grey region starts at the arrival rate at which the
+    waiting margin of Lemma 1(ii) crosses one
     (`piecewise_option.waiting_margin_cutoff`). Below it the trigger of the
     firm that chooses its scale at the switch rises without bound as lambda
     approaches the cutoff, so its curve leaves the top of the panel before
@@ -502,10 +503,8 @@ def create_competition_effect() -> plt.Figure:
     lam_bar = waiting_margin_cutoff(p)
     lams = np.geomspace(0.03, 0.50, 30)
     unrestricted = np.full_like(lams, np.nan)
-    precommitted = np.full_like(lams, np.nan)
     for i, lam in enumerate(lams):
         sol = SingleFirmModel(p.with_param(lam=float(lam))).solve()
-        precommitted[i] = sol.precommitted.X_star
         if sol.invests_before_switch:
             unrestricted[i] = sol.X_star
 
@@ -531,14 +530,6 @@ def create_competition_effect() -> plt.Figure:
         "k-",
         linewidth=1.5,
         label="Single firm, scale chosen at the switch",
-    )
-    ax.plot(
-        lams,
-        precommitted,
-        ":",
-        color="0.45",
-        linewidth=1.3,
-        label="Single firm, precommitted scale",
     )
     ax.fill_between(lam_duo, X_L, X_P, color="steelblue", alpha=0.12, linewidth=0)
     ax.plot(
@@ -759,26 +750,28 @@ def create_growth_decomposition() -> plt.Figure:
 def create_investment_dilemma() -> plt.Figure:
     """Value loss from a belief mismatch in the model of record.
 
-    Panel (a): the single firm, with precommitted post-switch scale (solid)
-    and with scale chosen at the switch (dashed). Panel (b): the duopoly,
+    Panel (a): the installed firm, allocation-only closed-form loss of
+    Proposition 3 (`allocation_only_loss`), holding demand and capacity
+    fixed. Panel (b): the duopoly entry equilibrium (Numerical Finding 2),
     with the mistaken firm as the leader and as the follower of the
     equilibrium in which one firm leads and the other follows. The belief
     axis is logarithmic, so equal proportional errors are equidistant from
-    the truth. Delegates to ValuationAnalysis.dario_dilemma() and to the
-    cached duopoly dilemma (`belief_mismatch.load_dilemma_grid`).
+    the truth. Delegates to `belief_mismatch.allocation_only_loss` and to
+    the cached duopoly dilemma (`belief_mismatch.load_dilemma_grid`).
     """
-    from ..models import ModelParameters, ValuationAnalysis
-    from ..models.belief_mismatch import load_dilemma_grid, matched_pairs
+    from ..models import ModelParameters
+    from ..models.belief_mismatch import (
+        allocation_only_loss,
+        load_dilemma_grid,
+        matched_pairs,
+    )
 
-    va = ValuationAnalysis(ModelParameters())
+    params = ModelParameters()
     truth = 0.10
     beliefs = np.geomspace(0.015, 0.50, 121)
-
-    def losses(version: str) -> np.ndarray:
-        return np.array([
-            100.0 * va.dario_dilemma(truth, float(b), version)["value_loss_pct"]
-            for b in beliefs
-        ])
+    alloc_losses = np.array([
+        100.0 * allocation_only_loss(params, truth, float(b)) for b in beliefs
+    ])
 
     pairs = matched_pairs(truth)
     # The 0.18 member is shared by three pairs: concentric hollow markers of
@@ -800,17 +793,9 @@ def create_investment_dilemma() -> plt.Figure:
         ("horizon", "^", 4.5, r"Equal in $1/\lambda$: $0.069$, $0.18$"),
     )
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL_W, 3.6), sharey=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(FULL_W, 3.6), sharey=False)
 
-    ax1.plot(beliefs, losses("precommitted"), "k-", lw=1.5, label="Precommitted scale")
-    ax1.plot(
-        beliefs,
-        losses("unrestricted"),
-        color="#1f77b4",
-        ls="--",
-        lw=1.5,
-        label="Scale chosen at the switch",
-    )
+    ax1.plot(beliefs, alloc_losses, "k-", lw=1.5, label="Allocation only (Prop. 3)")
 
     def mark(ax, loss_at) -> None:
         for name, marker, size, label in marks:
@@ -828,10 +813,7 @@ def create_investment_dilemma() -> plt.Figure:
                 label=label,
             )
 
-    mark(
-        ax1,
-        lambda b: 100.0 * va.dario_dilemma(truth, b, "precommitted")["value_loss_pct"],
-    )
+    mark(ax1, lambda b: 100.0 * allocation_only_loss(params, truth, float(b)))
 
     cells = [c for c in load_dilemma_grid()["cells"] if c["leverage"] == 0.0]
 
@@ -866,7 +848,10 @@ def create_investment_dilemma() -> plt.Figure:
         )
     mark(ax2, lambda b: float(np.interp(b, lam_lead, loss_lead)))
 
-    for ax, title in ((ax1, "(a) Single firm"), (ax2, "(b) Duopoly")):
+    for ax, title in (
+        (ax1, "(a) Installed firm, allocation only"),
+        (ax2, "(b) Duopoly, entry equilibrium"),
+    ):
         ax.set_xscale("log")
         ax.set_xticks([0.02, 0.05, 0.10, 0.20, 0.50])
         ax.set_xticklabels(["0.02", "0.05", "0.10", "0.20", "0.50"])
@@ -875,12 +860,14 @@ def create_investment_dilemma() -> plt.Figure:
         ax.axvline(truth, color="0.6", linestyle=":", linewidth=0.8)
         ax.set_xlabel(r"Investment belief $\lambda_{\mathrm{invest}}$ (log scale)")
         ax.set_title(title, loc="left", fontweight="bold")
-    ax1.set_ylabel("Value loss (%)")
+    ax1.set_ylabel("Capitalized-revenue loss (%)")
+    ax1.set_ylim(-0.8, 25)
+    ax2.set_ylabel(r"Value loss at $X_L/2$ (%)")
     # Slightly below zero, so that the zero-loss runs stay visible.
-    ax1.set_ylim(-1.5, 54)
+    ax2.set_ylim(-1.5, 54)
 
     handles, labels = ax1.get_legend_handles_labels()
-    ax1.legend(handles[:2], labels[:2], loc="upper center", fontsize="x-small")
+    ax1.legend(handles[:1], labels[:1], loc="upper right", fontsize="x-small")
     lead_handles, lead_labels = ax2.get_legend_handles_labels()
     ax2.legend(
         lead_handles[:2], lead_labels[:2], loc="upper center", fontsize="x-small"
@@ -891,8 +878,8 @@ def create_investment_dilemma() -> plt.Figure:
     boxes = [ax.get_tightbbox() for ax in (ax1, ax2)]
     bottom = min(box.y0 for box in boxes if box is not None)
     fig.legend(
-        handles[2:],
-        labels[2:],
+        handles[1:],
+        labels[1:],
         loc="upper center",
         bbox_to_anchor=(0.5, fig.transFigure.inverted().transform((0, bottom))[1]),
         ncol=2,
