@@ -1162,10 +1162,10 @@ class ValuationAnalysis:
         so deadweight bankruptcy costs (b * V(X_D)) are captured. In the
         total-claim metric the shareholders' default option is worth
         *more* to the overinvesting firm (it enters closer to its default
-        boundary), so the levered percentage loss from overinvestment is
-        slightly *smaller* than the unlevered one at baseline (Internet
-        Appendix A); what leverage raises is default risk, not the
-        expected-value loss.
+        boundary), so in this legacy pure-power calculation the levered
+        percentage loss from overinvestment is slightly *smaller* than the
+        unlevered one at baseline; what leverage raises is default risk, not
+        the expected-value loss.
 
         Important: both the benchmark and the mismatched operating
         policies (X*, K*, phi*) come from the *unleveraged*
@@ -1182,9 +1182,9 @@ class ValuationAnalysis:
         is not re-optimized against the levered objective. Numerically
         the gap is negligible -- at baseline with leverage 0.40 the
         levered objective peaks at lambda_invest ~ 0.101 and the value
-        shortfall at lambda_true is ~1.3e-5 in relative terms -- so the
-        second-order expansion in Internet Appendix A is stated exactly
-        for the unleveraged case and used as an approximation here.
+        shortfall at lambda_true is ~1.3e-5 in relative terms -- so a
+        second-order expansion around lambda_true is exact only for the
+        unleveraged case and an approximation here.
         """
         # Optimal policy under true lambda
         p_true = self.params.with_param(lam=lambda_true)

@@ -1673,9 +1673,9 @@ class TestPurePowerDilemmaLeveraged:
         assert r_aggr["default_prob_mismatch"] * 100 == pytest.approx(5.04, abs=0.01)
 
     def test_baseline_triggers_allocations_and_distance_to_default(self, va):
-        """Section 5.2 prose: the conservative firm enters at X* = 0.0055
-        against 0.0047 at correct beliefs; the aggressive firm at 0.0033
-        while over-training (phi* = 0.97 against 0.70). Distance to
+        """Legacy pure-power regression: the conservative firm enters at
+        X* = 0.0055 against 0.0047 at correct beliefs; the aggressive firm at
+        0.0033 while over-training (phi* = 0.97 against 0.70). Distance to
         default X*/X_D falls from 5.1 to 4.9 (conservative) and 3.3
         (aggressive)."""
         from ai_lab_investment.models.duopoly import DuopolyModel
@@ -1759,8 +1759,8 @@ class TestPurePowerDilemmaAsymmetry:
         assert ratio == pytest.approx(4.65, abs=0.05)
 
     def test_asymmetry_invariant_to_delta(self):
-        """Section 4's delta = 0.10 robustness check: delta is a capacity
-        normalization, so the dilemma percentages and the preemption
+        """Legacy pure-power delta = 0.10 robustness check: delta is a capacity
+        normalization, so the pure-power dilemma percentages and nested-game
         discount are numerically unchanged. The ratio X_P / X_L^mono is
         0.555 (0.573 before the unlevered claims carried the shutdown
         option, issue #177)."""

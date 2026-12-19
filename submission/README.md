@@ -105,7 +105,7 @@ One or two shots at the top of the list before moving down:
 ## Remaining before submission (see issue #95)
 
 - [ ] Final human review and open items in `../TO_VERIFY.md`
-- [ ] Resolve or waive still-open #220 sub-issues: #227 (single-firm dilemma, now auxiliary in Internet Appendix B), #229 (introduction capex sourcing, URLs, and notation), #230 (including C5 at `paper/_appendix.qmd:77` on replication-code wording vs. shipping an anonymized code snapshot), and #232 (remaining editorial/verification checks)
+- [ ] Close or resolve the eight still-open #220 sub-issues: #225 (continuation $W$, addressed in #244), #226 (exit-rights parity, addressed in #244), #231 (framing rewrite, addressed in #244) — ready to close once #240 merges to `main`; #228 (closed-form review, partially realized via #241); #227 (single-firm dilemma, now auxiliary in Internet Appendix B); #229 (narrowed to introduction capex sourcing, URLs, and notation); #230 (including C5 at `paper/_appendix.qmd:77` on replication-code wording vs. shipping an anonymized code snapshot); and #232 (remaining editorial/verification checks)
 - [ ] Insert AI disclosure into the manuscript per target journal's format
 - [ ] Check the guide for authors of the target journal
 - [ ] Adapt the cover letter to the target journal
