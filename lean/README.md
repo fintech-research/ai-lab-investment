@@ -11,7 +11,7 @@ Status key:
 - **current**: states algebra the current paper uses, with the paper result named;
 - **current, restated**: statement unchanged, but its docstring or the previous README attached it to a result that the model of record changed, and the attribution is corrected;
 - **nested approximation**: true algebra about the nested pure-power game or approximation, which the paper keeps as a reported approximation (Internet Appendix B), not about the model of record;
-- **no current use**: true, kept for the nested game, but no statement of the current paper uses it;
+- **no current use**: true, kept for the nested game or historical financing specifications, but no statement of the current paper uses it;
 - **new**: added in issue #186.
 
 No theorem was false; none was deleted. No theorem needed new hypotheses: where the previous statement was weaker than the paper's use (`K_foc` does not show that its right-hand side is positive), the missing step is a new theorem.
@@ -43,29 +43,29 @@ No theorem was false; none was deleted. No theorem needed new hypotheses: where 
 
 The accompanying Lemma 1 uses `WaitingMargin.lean`. Theorems `waiting_cost`, `waiting_moment` and `waiting_revenue` establish the convex-cost normalization, Hölder bound for a finite discounted measure and equivalence of the revenue comparison to the margin condition. After substituting the baseline allocation, `waiting_polynomial` clears the fractional powers and gives the polynomial sign test.
 
-### Proposition 2 and the credit block
+### Proposition 2 and first-passage / historical credit identities
 
 | File | Theorem | Paper result | Status |
 |:-----|:--------|:-------------|:-------|
 | `Proposition2.lean` | `equity_value_matching`, `hasDerivAt_equity`, `default_smooth_pasting_iff` | eq-equity, eq-default-boundary: value matching holds by construction and smooth pasting `E'(X_D) = 0` is equivalent to `X_D = β/(β-1)·N/A` | new |
-| | `revenue_at_boundary` | at `X_D` revenue covers `β_L⁻/(β_L⁻-1)` of the fixed claims (section "Equity and debt values") | new |
-| | `shutdown_boundary_pos`, `boundary_continuous_coupon` | the zero-coupon boundary is the positive shutdown boundary, and the boundary is continuous in the coupon, hence in leverage at `ℓ = 0` | new |
-| | `XD_increasing_leverage` | Prop 2(i): `X_D` increasing in `ℓ` (including from `ℓ = 0`) and, by the same algebra, in `r_c` | current |
+| | `revenue_at_boundary` | at `X_D` revenue covers `β_L⁻/(β_L⁻-1)` of the fixed claims | no current use (prose cut with recovery section, #242) |
+| | `shutdown_boundary_pos`, `boundary_continuous_coupon` | the zero-coupon boundary is the positive shutdown boundary, and the boundary is continuous in the coupon | new |
+| | `XD_increasing_leverage` | Prop 2(i): `X_D` strictly increasing in the linear fixed-claim numerator (e.g., an exogenous coupon `C_D ≥ 0` at a given `A_eff`) | current, restated (#242) |
 | | `share_decreasing_rival`, `XD_decreasing_in_Aeff` | Prop 2(iv): `X_D` increasing in rival capacity | current |
 | | `hasDerivAt_A_eff` | Prop 2(ii) and Corollary 1: `∂A_eff/∂λ = (b(r-μ_L)-a)/(r-μ_L+λ)²` | current |
 | | `A_eff_deriv_pos` | eq-faith-condition makes the derivative positive | current |
 | | `faith_threshold` | eq-phi-underbar: `(φ/(1-φ))^α > q ⟺ φ > φ̲` | current |
-| | `phiUnder_strictMono_q`, `phiUnder_strictMono_alpha`, `phiUnder_strictMono_r`, `phiUnder_strictAnti_muH`, `phiUnder_strictMono_muL` | Prop 2(ii): `φ̲` increasing in `α` and `r`, decreasing in `μ_H - μ_L` | new |
+| | `phiUnder_strictMono_q`, `phiUnder_strictMono_alpha`, `phiUnder_strictMono_r`, `phiUnder_strictAnti_muH`, `phiUnder_strictMono_muL` | Prop 2(ii): `φ̲` increasing in `α`, `r`, and `μ_L`, decreasing in `μ_H` | new |
 | | `oddsPow_strictMonoOn`, `phiUnder_mem`, `oddsPow_phiUnder` | `φ̲ ∈ (0,1)` and `(φ/(1-φ))^α` increasing, equal to `q` at `φ̲` | new |
 | | `net_threshold_rearrange`, `net_threshold_gt_faith` | Prop 2(ii), eq-phi-tilde: net-condition rearrangement and strict ordering φ̃ > φ̲ when the denominator is positive. Apply `faith_threshold` at q̃ for the odds equivalence | current |
 | | `faith_scalar_identity` | Prop 2(ii): clearing the positive denominator of the log derivative gives the scalar sign test at the optimal revenue ratio | current |
 | | `pure_power_hazard_cutoff` | At the optimal weights the revenue-channel inequality is equivalent to the pure-power direction cutoff | current |
 | `CharacteristicRoots.lean` | `markup_mem_Ioo`, `betaMinus_strictAnti_rho`, `markup_strictAnti`, `markup_betaMinus_increasing_lam` | Prop 2(ii) markup channel: `β_L⁻/(β_L⁻-1) ∈ (0,1)` and increasing in `λ` | current |
 | | `markup_semiElasticity`, `markup_semiElasticity_pos` | Prop 2(ii), eq-phi-tilde: given the paper’s expression for dM/dλ, division by M yields 1/[β(β−1)R] > 0 for β < 0 and R > 0 | current |
-| `Credit.lean` | `killed_passage_exponent`, `passage_zero_rate`, `passage_zero_rate_cdf`, `passage_limit_exponent_nonpos` | Internet Appendix H: completing the square, the zero-rate square root and CDF reduction, and sign of the infinite-horizon exponent. The hitting density, independent killing argument and CDF limits are outside Lean. | new |
-| `Credit.lean` | `inference_share_iff_foc` | eq-recovery: the inference business earns the firm's revenue per unit of capacity iff the allocation first-order condition holds (`φ = φ*`) | new |
-| | `inference_boundary_eq_shutdown`, `inference_value_eq_frac` | at `φ*`, `X_I` equals the firm's shutdown boundary and `Λ = (1-φ*)U` | new |
-| | `gross_inference_at_boundary_pos_iff` | at `φ*`, without the shutdown option the inference business has positive net value at `X_D` iff `C_D > (1-M)/M·δK` (the "0.43 times the operating cost" of the appendix) | new |
+| `Credit.lean` | `killed_passage_exponent`, `passage_zero_rate`, `passage_zero_rate_cdf`, `passage_limit_exponent_nonpos` | Internet Appendix H (`eq-passage-switch`): completing the square, the zero-rate square root and CDF reduction, and sign of the infinite-horizon exponent. The hitting density, independent killing argument and CDF limits are outside Lean. | current |
+| `Credit.lean` | `inference_share_iff_foc` | historical recovery identity: the inference business earns the firm's revenue per unit of capacity iff the allocation first-order condition holds (`φ = φ*`) | no current use (recovery rule no longer displayed, #242) |
+| | `inference_boundary_eq_shutdown`, `inference_value_eq_frac` | historical recovery identity: at `φ*`, `X_I` equals the firm's shutdown boundary and `Λ = (1-φ*)U` | no current use (recovery rule no longer displayed, #242) |
+| | `gross_inference_at_boundary_pos_iff` | historical recovery identity: at `φ*`, without the shutdown option the inference business has positive net value at `X_D` iff `C_D > (1-M)/M·δK` | no current use (recovery rule no longer displayed, #242) |
 | `Corollary1.lean` | `hasDerivAt_A_eff_deriv`, `A_eff_second_deriv_neg`, `hasDerivAt_V_lam`, `hasDerivAt_V_lam_deriv` | eq-installed-lambda: `V' = XG/Δ²`, `V'' = -2XG/Δ³` | new |
 | | `V_lam_strictMonoOn`, `V_lam_strictConcaveOn`, `V_lam_strictAntiOn`, `V_lam_strictConvexOn`, `V_lam_const` | Corollary 1(i): the sign of `G` fixes monotonicity and curvature on all of `λ ≥ 0` | new |
 | | `faithGap_pos_iff`, `faithGap_neg_iff`, `corollary1_i` | Corollary 1(i): increasing and strictly concave on `λ ≥ 0` iff `φ > φ̲` | new |
@@ -110,12 +110,12 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 - Proposition 1(i): that `φ*` is the maximiser of `g` (the Inada limits and strict concavity of Step 5). The package proves that `φ*` is the unique interior critical point.
 - Proposition 1(iii) as a whole: ODE uniqueness (that a solution of the homogeneous equation vanishing at the origin is a multiple of `X^{β_L⁺}`), the value and slope matching at `X_H*` that pin `(A_1, G_1, G_2)`, existence or uniqueness of a solution of the two-region system, and the single maximum in capacity. The package proves the particular solutions and that the first-order conditions are smooth pasting and eq-scale-foc.
 - The stochastic stopping-time comparison, tail limit, threshold optimality and rational root isolation in Lemma 1.
-- Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the equity ODE, the leverage-training substitution of part (iii), the large-hazard asymptotics, the baseline root isolation, the derivative dM/dλ itself, the limit as m → 0, and the calibrated magnitudes of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
-- The recovery rule eq-recovery beyond the identities at `φ*` (its caps, the bankruptcy cost, every recovery level), the fair coupon, and every credit spread and default probability.
+- Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the continuation ODE, the reduced stopping verification, the commitment-training substitution of part (iii), the large-hazard asymptotics, the baseline root isolation, the derivative dM/dλ itself, the limit as m → 0, and the calibrated magnitudes of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
+- Financing sensitivity and first-passage probabilities: the fair-coupon solver, all first-passage hitting probabilities, and the hitting-density / independent-killing derivation behind `eq-passage-switch`.
 - Proposition 3(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the global optimization with the option to stop. The conditional algebra for the latter is listed under additional reductions.
 - Lemma 2: the endpoint marginal limits and numerical static best responses. The equilibrium leader's allocation in Proposition 3(ii) is numerical.
-- Proposition 3(iii) to (v) and Remark 4: `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
-- Corollary 1 with the option to stop: unlevered value with the shutdown option, levered equity, and the duopoly leader, all numerical in the paper.
+- Proposition 3(iii) to (v): `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
+- Corollary 1 with the option to stop: unlevered value with the shutdown option, equity with a coupon, and the duopoly leader, all numerical in the paper.
 - The full finite-error policy comparisons with endogenous timing and scale in Numerical Finding 1 (Dario’s dilemma), the coupled-ODE and piecewise-stopping computations of Internet Appendix B, the pure-power approximation's error, the calibration, and every robustness exercise.
 
 ## Building

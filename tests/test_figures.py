@@ -31,7 +31,8 @@ CREATE_FUNCTIONS = sorted(
     if name.startswith("create_") and obj.__module__ == paper_figures.__name__
 )
 
-# The paper has eleven figures; AGENTS.md documents the count, so pin it.
+# Eleven figure generators live in `figures/paper.py` (six referenced in the
+# paper plus five for slides only); AGENTS.md documents the count, so pin it.
 EXPECTED_N_FIGURES = 11
 
 

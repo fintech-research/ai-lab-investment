@@ -44,11 +44,70 @@ from .parameters import ModelParameters
 ON_POLICY_LEVERAGES: tuple[float, ...] = (0.0, 0.01, 0.05, 0.10, 0.15, 0.20, 0.40, 0.70)
 """Leverage grid of the on-policy credit table (issue #179)."""
 
+FINANCING_LEVERAGE: float = 0.40
+"""Leverage level of the compact financing sensitivity table (issue #242)."""
+
 CREDIT_COUPON_RATE = 0.05
 """Coupon rate on debt used throughout the credit-risk analysis."""
 
 CREDIT_BANKRUPTCY_COST = 0.30
 """Fraction of firm value lost in default (alpha_bc) in the analysis."""
+
+
+def _fmt_prob_pct(prob: float | None) -> str:
+    """Format a probability in percent (.2f at >= 0.095%, else .3f)."""
+    if prob is None:
+        return "n.a."
+    pct = 100.0 * prob
+    return f"{pct:.2f}" if pct >= 0.095 else f"{pct:.3f}"
+
+
+def format_financing_table(
+    rows: list[dict[str, Any]],
+    params: ModelParameters | None = None,
+) -> str:
+    """Markdown body (header and rows) of `tbl-financing` (Internet Appendix H).
+
+    Filters ``rows`` (from `ValuationAnalysis.on_policy_credit`) to fairly
+    priced debt at leverage 0 and `FINANCING_LEVERAGE` for the three entry
+    roles (single firm, leader, follower), and reports the coupon-to-operating-
+    cost ratio, distance to the boundary at entry, and five-year first-passage
+    probabilities with the switch omitted and before the switch.
+    """
+    p = params or ModelParameters()
+    roles = (
+        ("single_firm", "Single firm $(X^*, K^*, \\phi^*)$"),
+        ("leader", "Leader at $X_L$ (policy held)"),
+        ("follower", "Follower (re-optimized)"),
+    )
+    by_key = {
+        (r["role"], float(r["leverage"])): r
+        for r in rows
+        if r["debt"] == "fair"
+        and r["role"] in {"single_firm", "leader", "follower"}
+        and float(r["leverage"]) in (0.0, FINANCING_LEVERAGE)
+    }
+    lines = [
+        "| Entry | $\\ell$ | $C_D/(\\delta K)$ | $X/X_D$ "
+        "| 5-yr prob., omit (\\%) | 5-yr prob., before (\\%) |",
+        "|:--|--:|--:|--:|--:|--:|",
+    ]
+    for role, label in roles:
+        for idx, lev in enumerate((0.0, FINANCING_LEVERAGE)):
+            r = by_key[role, lev]
+            K = float(r["K"])
+            ratio = (
+                float(r["coupon_rate"]) * lev * p.c * K**p.gamma / (p.delta * K)
+                if lev > 0.0
+                else 0.0
+            )
+            entry_col = label if idx == 0 else ""
+            lines.append(
+                f"| {entry_col} | {lev:.2f} | {ratio:.3f} | {r['distance']:.2f} "
+                f"| {_fmt_prob_pct(r['default_probability'])} "
+                f"| {_fmt_prob_pct(r['pre_switch_probability'])} |"
+            )
+    return "\n".join(lines)
 
 
 def _two_period_state_prices(
