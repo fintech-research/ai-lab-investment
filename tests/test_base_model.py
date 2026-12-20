@@ -850,10 +850,10 @@ class TestCalibrationSectionClaims:
     def _premium_ratio(p: ModelParameters) -> float:
         return (p.beta_H - 1.0) / (p.alpha * p.beta_H)
 
-    def test_A2_status_at_archetype_waccs(self):
-        """Section 4 states that only the hyperscaler (r = 0.10) and the
-        baseline (r = 0.12) satisfy (A2); the platform (0.14), frontier
-        lab (0.15), and compute racer (0.18) violate its upper bound."""
+    def test_A2_status_across_discount_rates(self):
+        """Internet Appendix B notes that r = 0.10 and baseline r = 0.12
+        satisfy (A2), while higher rates (0.14, 0.15, 0.18) violate its
+        upper bound."""
         for r in [0.10, 0.12]:
             SingleFirmModel(ModelParameters(r=r)).optimal_trigger_capacity_phi()
             SingleFirmModel(ModelParameters(r=r)).pure_power_trigger_capacity_phi()
@@ -863,14 +863,14 @@ class TestCalibrationSectionClaims:
                 m.optimal_trigger_capacity_phi()
 
     def test_admissible_r_window(self):
-        """The (A2) window for r quoted in Section 4 is (0.097, 0.135)."""
+        """The (A2) window for r quoted in @sec-calibration is (0.097, 0.135)."""
         assert self._premium_ratio(ModelParameters(r=0.098)) > 1.0 / 1.5
         assert self._premium_ratio(ModelParameters(r=0.097)) < 1.0 / 1.5
         assert self._premium_ratio(ModelParameters(r=0.134)) < 1.0
         assert self._premium_ratio(ModelParameters(r=0.135)) > 1.0
 
     def test_admissible_alpha_window(self):
-        """The (A2) window for alpha quoted in Section 4 is (0.356, 0.534)."""
+        """The (A2) window for alpha quoted in @sec-calibration is (0.356, 0.534)."""
         assert self._premium_ratio(ModelParameters(alpha=0.357)) < 1.0
         assert self._premium_ratio(ModelParameters(alpha=0.355)) > 1.0
         assert self._premium_ratio(ModelParameters(alpha=0.533)) > 1.0 / 1.5
@@ -893,8 +893,8 @@ class TestCalibrationSectionClaims:
         assert triggers[2] == pytest.approx(0.0827, abs=1e-4)
 
     def test_delta_is_a_capacity_normalization(self):
-        """Section 4's delta = 0.10 check: delta enters only through
-        b(K) = delta*K/r + c*K^gamma, so raising it is exactly a rescaling
+        """Internet Appendix C's delta = 0.10 check: delta enters only through
+        Theta(K) = delta*K/r + c*K^gamma, so raising it is exactly a rescaling
         of the capacity unit. That is a property of the primitives, so it
         holds in the model of record: levels move by the closed-form
         exponents, phi* and the waiting decision are unchanged."""
@@ -1006,7 +1006,7 @@ class TestOptionValueInLambda:
 
 
 class TestGammaComparativeStatic:
-    """Section 3 and Internet Appendix F: K_H* is U-shaped in gamma at fixed c."""
+    """Section 3.1 (Lemma 1(i)): K_H* is U-shaped in gamma at fixed c."""
 
     def test_capacity_non_monotone_in_gamma(self):
         K = {}

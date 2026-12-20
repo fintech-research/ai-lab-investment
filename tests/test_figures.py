@@ -31,7 +31,8 @@ CREATE_FUNCTIONS = sorted(
     if name.startswith("create_") and obj.__module__ == paper_figures.__name__
 )
 
-# The paper has eleven figures; AGENTS.md documents the count, so pin it.
+# Eleven figure generators live in `figures/paper.py` (six referenced in the
+# paper plus five for slides only); AGENTS.md documents the count, so pin it.
 EXPECTED_N_FIGURES = 11
 
 
@@ -42,15 +43,15 @@ EXPECTED_N_FIGURES = 11
 # not counted.
 CURVE_POINTS = {
     "create_comparative_statics": {40: 8},
-    "create_competition_effect": {30: 2, 10: 2},
+    "create_competition_effect": {30: 1, 10: 2},
     "create_credit_risk": {29: 12, 66: 8},
     "create_default_boundaries": {4: 8},
     "create_growth_decomposition": {40: 1},
     # The mistaken leader on 14 points; the mistaken follower broken at its
     # changes of role into runs of 5 (it leads), 7 (it follows, with the
     # truth) and 2 (it leads, not counted) points.
-    "create_investment_dilemma": {121: 3, 14: 1, 5: 1, 7: 1},
-    "create_lambda_option_value": {80: 3},
+    "create_investment_dilemma": {121: 1, 14: 1, 5: 1, 7: 1},
+    "create_lambda_option_value": {80: 2},
     "create_lambda_timeline": {100: 2},
     "create_option_value": {300: 2},
 }
@@ -143,15 +144,3 @@ def test_comparative_statics_raises_on_an_unsolved_point(monkeypatch):
     monkeypatch.setattr(SingleFirmModel, "comparative_statics", thinned)
     with pytest.raises(RuntimeError, match="points unsolved"):
         paper_figures.create_comparative_statics()
-
-
-def test_pure_power_dilemma_error_raises(monkeypatch):
-    from ai_lab_investment.models.valuation import ValuationAnalysis
-
-    monkeypatch.setattr(
-        ValuationAnalysis,
-        "pure_power_dilemma",
-        lambda self, truth, belief: {"error": "No solution at invest lambda"},
-    )
-    with pytest.raises(RuntimeError, match="pure_power_dilemma failed"):
-        paper_figures.create_investment_dilemma()

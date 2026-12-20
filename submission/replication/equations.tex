@@ -20,16 +20,16 @@
 \noindent\emph{Each display equation from the paper and the Internet Appendix
 appears below in source order, preceded by the sentence(s) that introduce it
 and followed by the immediate explanation of its symbols. Bracketed monospace
-tags (e.g.\ {[\texttt{eq-trigger-phi}]}) are the paper's equation labels; the
+tags (e.g.\ {[\texttt{eq-phi-star}]}) are the paper's equation labels; the
 Lean formalization references these labels. Cross-references and citation keys
 from the manuscript are kept as monospace tokens.}
 \bigskip
 
-\section*{The Model}
+\section*{Installed-Firm Theory}
 
-\subsection*{Environment}
+\subsection*{Environment and Technology}
 
-Time is continuous. Demand $X_t$ governs the revenue available to frontier AI labs; its units are fixed by the capacity normalization of \texttt{sec-calibration}, so levels below are relative. Demand follows a geometric Brownian motion with regime-dependent drift and common volatility:
+Time is continuous. Demand $X_t$ governs the revenue available to frontier AI labs; its units are fixed by the cost normalization in \texttt{sec-entry}, so levels below are relative. Demand follows a geometric Brownian motion with regime-dependent drift and common volatility:
 
 \begin{equation*}
 \tag*{[\texttt{eq-gbm}]}
@@ -39,8 +39,6 @@ dX_t = \mu_s X_t \, dt + \sigma X_t \, dW_t, \quad s \in \{L, H\},
 where $W_t$ is a standard Brownian motion and $s$ indexes the demand regime.
 
 
-
-\subsection*{Technology}
 
 Training and inference compute, defined in \texttt{sec-introduction}, draw on the same scarce hardware. A firm with total installed capacity $K$ allocates a fraction $\phi \in [0, 1]$ to training and $1 - \phi$ to inference. In regime $L$ revenue derives from \emph{inference}, that is, from serving current demand, and in regime $H$ from \emph{training compute}, which I read as a proxy for model capability. Firm $i$'s flow revenues are
 
@@ -58,15 +56,11 @@ and
 \pi_i^H(X) = X \cdot (\phi_i K_i)^\alpha,
 \end{equation*}
 
-where $\alpha$ is the revenue elasticity of capacity. The knife-edge form is a modelling device that gives the idle side of the split no revenue at all (\texttt{sec-conventions}). The training fraction is fixed at installation, and \texttt{sec-discussion} discusses the resulting bias.
+where $\alpha$ is the revenue elasticity of capacity. The knife-edge form is a modelling device that gives the idle side of the split no revenue at all (Internet Appendix B, \texttt{tbl-domains}). The training fraction is fixed at installation, and \texttt{sec-discussion} discusses the resulting bias.
 
 
 
-\subsection*{Single-Firm Benchmark}
-
-\subsubsection*{Installed value}
-
-In the absorbing high regime, the value of installed capacity depends on training compute:
+In the absorbing high regime, the going-concern value of an installed single firm's capacity depends on training compute:
 
 \begin{equation*}
 \tag*{[\texttt{eq-installed-value-H}]}
@@ -75,7 +69,7 @@ V_H(X, K, \phi) = \frac{X (\phi K)^\alpha}{r - \mu_H} - \frac{\delta K}{r} = A_H
 
 
 
-where $A_H = 1/(r - \mu_H)$. In the low regime, installed value combines current inference revenue and the expected continuation value from a switch to $H$:
+where $A_H = 1/(r - \mu_H)$. In the low regime, installed going-concern value combines current inference revenue and the expected continuation value from a switch to $H$:
 
 \begin{equation*}
 \tag*{[\texttt{eq-installed-value-L}]}
@@ -91,75 +85,148 @@ where the \emph{effective revenue coefficient} is:
 A_{\text{eff}}(\phi, K) = \frac{[(1-\phi)K]^\alpha}{r - \mu_L + \lambda} + \frac{\lambda}{r - \mu_L + \lambda} \cdot \frac{(\phi K)^\alpha}{r - \mu_H}.
 \end{equation*}
 
+The first term capitalizes L-regime inference revenue at the effective rate $r - \mu_L + \lambda$; the second is the present value of post-switch training revenue (Internet Appendix B).
 
 
-\subsubsection*{Option value}
 
-In the absorbing high regime, the option to invest at trigger $X_H^*$ with capacity $K_H^*$ and training fraction $\phi_H^* = 1$ has the standard real-options form $F_H(X) = B_H X^{\beta_H}$ for $X < X_H^*$ (\texttt{dixit1994investment}), with $B_H \equiv \left(V_H(X_H^*, K_H^*, \phi_H^*) - I(K_H^*)\right) (X_H^*)^{-\beta_H}$ and $\beta_H > 1$ the positive root of the H-regime characteristic equation:
+Two characteristic equations organize stopping problems in regimes $H$ and $L$. In regime $H$, the characteristic equation is
 
 \begin{equation*}
 \tag*{[\texttt{eq-beta-H}]}
-\tfrac{1}{2}\sigma^2 \beta(\beta - 1) + \mu_H \beta - r = 0.
+\tfrac{1}{2}\sigma^2 \beta(\beta - 1) + \mu_H \beta - r = 0,
 \end{equation*}
 
-
-
-For given $(K, \phi)$ the trigger satisfies the smooth-pasting condition:
-
-\begin{equation*}
-\tag*{[\texttt{eq-trigger-H}]}
-X_H^* = \frac{\beta_H}{\beta_H - 1} \cdot \frac{(r - \mu_H)}{(\phi K)^{\alpha}} \left(c K^\gamma + \frac{\delta K}{r}\right),
-\end{equation*}
-
-so the trigger exceeds the Marshallian (NPV = 0) level by the \emph{option premium} factor $\beta_H/(\beta_H - 1) > 1$, about $2.8$ at baseline.
+with positive root $\beta_H > 1$ and negative root $\beta_H^- < 0$. In regime $L$, discounting at the hazard-adjusted rate $r + \lambda$ gives the characteristic polynomial $Q_L(\beta) \equiv \tfrac{1}{2}\sigma^2 \beta(\beta - 1) + \mu_L \beta - (r + \lambda)$, with roots $\beta_L^+ > 1$ and $\beta_L^- < 0$. Under (A1), $\beta_L^+ > \beta_H > 1$ and $\beta_L^- < 0$; at baseline, $\beta_H \approx 1.55$, $\beta_L^+ \approx 3.01$, and $\beta_L^- \approx -2.33$.
 
 
 
-In the low regime, the value $F_L$ of a firm that has not yet invested satisfies the Hamilton-Jacobi-Bellman equation incorporating the regime-switching term:
+\subsection*{Training Allocation}
 
-\begin{equation*}
-\tag*{[\texttt{eq-hjb-L}]}
-\tfrac{1}{2}\sigma^2 X^2 F_L'' + \mu_L X F_L' + \lambda\bigl[F_H(X) - F_L(X)\bigr] - r\, F_L = 0,
-\end{equation*}
-
-where $F_H$ is the value the firm holds if the switch arrives before it has invested, not the installed value $V_H$. That value has two branches. Below the H-regime trigger it is the option value $B_H X^{\beta_H}$. At or above it the firm invests at once, so $F_H$ is an exercise payoff: $p_H X - q_H$, with $p_H = A_H (K_H^*)^\alpha$ and $q_H = \delta K_H^*/r + I(K_H^*)$, if the scale installed after a switch is precommitted to $K_H^*$, and the envelope $\max_K [A_H K^\alpha X - \delta K/r - I(K)]$ if the firm chooses its scale when the switch arrives. The forcing term in \texttt{eq-hjb-L} is therefore piecewise, and so is the solution.
-
-
-
-*(i) (Allocation; closed form.) Write $A_{\text{eff}}(\phi, K) = g(\phi) K^\alpha$, with $g(\phi) = [(1-\phi)^\alpha + \lambda A_H \phi^\alpha]/(r - \mu_L + \lambda)$. At every capacity, installed value in regime $L$ is maximized by the training fraction*
+\textbf{Proposition 1} (Optimal training allocation; closed form). *Under (A1), write $A_{\text{eff}}(\phi, K) = g(\phi) K^\alpha$, with $g(\phi) = [(1-\phi)^\alpha + \lambda A_H \phi^\alpha]/(r - \mu_L + \lambda)$. At every capacity $K > 0$, installed value in regime $L$ is maximized by the training fraction*
 
 \begin{equation*}
 \tag*{[\texttt{eq-phi-star}]}
 \phi^* = \frac{\rho}{1 + \rho}, \qquad \rho \equiv \left(\frac{\lambda}{r - \mu_H}\right)^{\frac{1}{1-\alpha}},
 \end{equation*}
 
-*which is interior, unique, and independent of $K$. It is increasing in $\lambda$ and in $\mu_H$, and independent of $\mu_L$, which enters both terms of $A_{\text{eff}}$ through the common factor $1/(r - \mu_L + \lambda)$. Because the allocation enters the firm's problem only through $A_{\text{eff}}$, $\phi^*$ is the optimal allocation of any investment made before the switch, whatever the trigger and the capacity.*
+*which is interior, unique, and independent of $K$. It is strictly increasing in $\lambda$ and in $\mu_H$, strictly decreasing in $r$, and independent of $\mu_L$, which enters both terms of $A_{\text{eff}}$ through the common factor $1/(r - \mu_L + \lambda)$. Because the allocation enters the single firm's problem only through $A_{\text{eff}}$, $\phi^*$ is the optimal allocation of any single-firm investment made before the switch, whatever the trigger and the capacity.*
 
 
 
-*(ii) (Post-switch policy; closed form.) A firm that has not invested when the switch arrives devotes all capacity to training. If demand is then below $X_H^*$, it invests when demand first reaches $X_H^*$ (\texttt{eq-trigger-H} at $\phi = 1$), with capacity*
+\subsection*{Shutdown Boundary and Faith-Based Survival}
+
+Installed capacity commits the firm to a perpetual operating cost flow $\delta K$, a debt-like fixed commitment spanning power, data-center leases, and the non-cancellable take-or-pay compute contracts noted in \texttt{sec-introduction.} Because capacity is irreversible and operating costs must be paid regardless of realized demand, owners stop funding operations when the firm's continuation value reaches zero. Following \texttt{leland1994corporate} and \texttt{leland1996optimal}, smooth pasting determines the optimal shutdown boundary. Under a single-boundary reduction that replaces the H-regime continuation value with its perpetuity component $V_H$ (and thus omits the post-switch shutdown option), an installed single firm with $(K, \phi)$ stops operating when demand falls to
+
+\begin{equation*}
+\tag*{[\texttt{eq-default-boundary}]}
+X_D = \frac{\beta_L^-}{\beta_L^- - 1} \cdot \frac{\delta K / r}{A_{\text{eff}}(\phi, K)},
+\end{equation*}
+
+where $\beta_L^- < 0$ is the negative root of $Q_L(\beta) = 0$, which incorporates the regime switch through the effective discount rate $r + \lambda$, and $M \equiv \beta_L^-/(\beta_L^- - 1) \in (0,1)$ is the factor by which the option to delay stopping lowers the boundary. Above $X_D$, the firm's unlevered asset value $U(X)$ is its installed value plus the option to shut down at $X_D$ (\texttt{eq-equity} in Internet Appendix A), and smooth pasting on $U$ pins down \texttt{eq-default-boundary.}
+
+
+
+*(ii) Two channels govern $\partial X_D / \partial \lambda$. Through the $A_{\text{eff}}$ channel, in which higher $\lambda$ raises the weight on the H-regime continuation value, higher $\lambda$ raises $A_{\text{eff}}$ (and lowers $X_D$ at fixed $M$) if and only if $\phi$ exceeds*
+
+\begin{equation*}
+\tag*{[\texttt{eq-phi-underbar}]}
+\underline{\phi} = \frac{\Omega}{1 + \Omega}, \qquad \Omega \equiv \left(\frac{r - \mu_H}{r - \mu_L}\right)^{1/\alpha}.
+\end{equation*}
+
+
+
+*An opposing markup channel operates through $M$: higher $\lambda$ pushes $M$ toward one, raising $X_D$. The net condition $\partial X_D / \partial \lambda < 0$ also solves in closed form: it holds if and only if $\phi$ exceeds the exact threshold*
+
+\begin{equation*}
+\tag*{[\texttt{eq-phi-tilde}]}
+\tilde{\phi} = \frac{\tilde{\Omega}}{1 + \tilde{\Omega}}, \qquad \tilde{\Omega} \equiv \left[\frac{(r - \mu_H)\,(1 + m\Delta)}{(r - \mu_L) - m\lambda\Delta}\right]^{1/\alpha},
+\end{equation*}
+
+*where $\Delta = r - \mu_L + \lambda$ and $m = \mathrm{d}\ln M / \mathrm{d}\lambda = 1/[\beta_L^-(\beta_L^- - 1)\mathcal{R}] > 0$ is the markup-channel semi-elasticity, with $\mathcal{R} = \sqrt{(\mu_L - \sigma^2/2)^2 + 2\sigma^2(r+\lambda)}$. An interior threshold exists when $r - \mu_L > m\lambda\Delta$ (otherwise no allocation lowers the boundary as $\lambda$ rises). The exact threshold nests $\underline{\phi}$ as the $m \to 0$ limit, satisfies $\tilde{\phi} > \underline{\phi}$ whenever $r - \mu_L > m\lambda\Delta$, and, unlike $\underline{\phi}$, depends on $\lambda$. Finally, $\underline{\phi}$ is strictly increasing in $\alpha$, $r$, and $\mu_L$, and strictly decreasing in $\mu_H$.*
+
+
+
+\textbf{Corollary 1} (Installed value in $\lambda$). *Under (A1), hold a single installed firm's capacity $K > 0$, allocation $\phi \in (0, 1)$, coupon $C_D \geq 0$, and current demand $X > 0$ fixed, and let $\lambda \geq 0$ vary, with $\Pi_L = [(1-\phi)K]^\alpha$, $\Pi_H = (\phi K)^\alpha/(r - \mu_H)$, $\Delta = r - \mu_L + \lambda$, and $G \equiv \Pi_H (r - \mu_L) - \Pi_L$. The going-concern value $V(\lambda) = A_{\text{eff}}(\lambda) X - (\delta K + C_D)/r$, the installed value of \texttt{eq-installed-value-L} net of any fixed coupon claim and without the option to stop, satisfies*
+
+\begin{equation*}
+\tag*{[\texttt{eq-installed-lambda}]}
+V'(\lambda) = \frac{X G}{\Delta^2}, \qquad V''(\lambda) = -\frac{2 X G}{\Delta^3}.
+\end{equation*}
+
+*(i) $V$ is strictly increasing and strictly concave in $\lambda$ on all of $\lambda \geq 0$ if and only if $\phi > \underline{\phi}$ of \texttt{eq-phi-underbar}; it is strictly decreasing and strictly convex if $\phi < \underline{\phi}$ and constant at $\phi = \underline{\phi}$.*
+
+
+
+\subsection*{The Cost of a Mistaken Belief}
+
+\textbf{Proposition 3} (Allocation-only belief mismatch). *In the single-firm going-concern problem of \texttt{sec-model}, hold entry demand $X > 0$ and capacity $K > 0$ fixed, and assume $r > \mu_H$, $0 < \alpha < 1$, and $r - \mu_L + \lambda_{\text{true}} > 0$. Let $\lambda_{\text{true}} > 0$ be the true arrival rate and $\lambda_{\text{invest}} > 0$ the belief on which the firm chooses its training fraction via Proposition 1, with $a \equiv \phi^*(\lambda_{\text{true}})$, $b \equiv \phi^*(\lambda_{\text{invest}})$, $p \equiv 1/(1-\alpha)$, $t \equiv \lambda_{\text{true}} A_H$, and $z \equiv \lambda_{\text{invest}} A_H$, where $A_H = 1/(r - \mu_H)$. Evaluated under the true rate, the fractional loss of capitalized revenue $A_{\text{eff}}(\phi, K) X$ from installing $b$ instead of $a$ is*
+
+\begin{equation*}
+\tag*{[\texttt{eq-allocation-loss}]}
+\begin{aligned}
+\mathcal{L}_\phi(\lambda_{\text{invest}}; \lambda_{\text{true}})
+&\equiv 1 - \frac{g(b; \lambda_{\text{true}})}{g(a; \lambda_{\text{true}})}
+= 1 - \bigl[a^{1-\alpha} b^{\alpha} + (1-a)^{1-\alpha}(1-b)^{\alpha}\bigr] \\
+&= 1 - \frac{1 + t z^{p-1}}{(1+z^p)^\alpha(1+t^p)^{1-\alpha}}.
+\end{aligned}
+\end{equation*}
+
+*This loss depends on the model parameters only through $(\alpha, r - \mu_H)$ and satisfies $0 < \mathcal{L}_\phi < 1$ whenever $\lambda_{\text{invest}} \neq \lambda_{\text{true}}$ (and $\mathcal{L}_\phi = 0$ at equality). Moreover:*
+
+
+
+*(iii) Equal errors in logs (proportional errors). For every $\alpha \in (0, 1)$ and every $s > 0$,*
+
+\begin{equation*}
+\mathcal{L}_\phi(\lambda_{\text{true}} e^{-s}; \lambda_{\text{true}}) \gtrless \mathcal{L}_\phi(\lambda_{\text{true}} e^{s}; \lambda_{\text{true}}) \iff \lambda_{\text{true}} \gtrless r - \mu_H \iff \phi^*(\lambda_{\text{true}}) \gtrless \tfrac{1}{2},
+\end{equation*}
+
+*with exact equality at $\lambda_{\text{true}} = r - \mu_H$ ($\phi^* = 1/2$).*
+
+
+
+\subsection*{Baseline Parameters and Implied Beliefs}
+
+\subsubsection*{Baseline Parameters and Threshold Robustness}
+
+\subsubsection*{Implied-Belief Map}
+
+Because labs do not disclose training-inference compute breakdowns, I invert the closed-form allocation rule of Proposition 1 directly into a sensitivity map from any training share $\phi \in (0, 1)$ to the constant arrival rate that rationalizes it:
+
+\begin{equation*}
+\tag*{[\texttt{eq-belief-map}]}
+\lambda(\phi) = \left(\frac{\phi}{1-\phi}\right)^{1-\alpha}(r - \mu_H).
+\end{equation*}
+
+\texttt{tbl-belief-map} evaluates \texttt{eq-belief-map} at the baseline parameters across training shares from $0.20$ to $0.95$, reporting the implied arrival rate $\lambda$, the expected waiting time $1/\lambda$, the ten-year switch probability $P(\tau \le 10) = 1 - e^{-10\lambda}$, and the exact faith-based survival threshold $\tilde{\phi}(\lambda)$ of Proposition 2(ii).
+
+
+
+\section*{Investment Timing and Entry: A Numerical Extension}
+
+\subsection*{Single-Firm Benchmark}
+
+*(i) (Post-switch policy; closed form.) A firm that has not invested when the switch arrives devotes all capacity to training. If demand is below $X_H^*$, it invests when demand first reaches*
+
+\begin{equation*}
+\tag*{[\texttt{eq-trigger-H}]}
+X_H^* = \frac{\beta_H}{\beta_H - 1} \cdot \frac{r - \mu_H}{(\phi K)^{\alpha}} \left(c K^\gamma + \frac{\delta K}{r}\right)\bigg|_{\phi = 1,\, K = K_H^*},
+\end{equation*}
+
+
+
+\emph{with unique global optimal capacity}
 
 \begin{equation*}
 \tag*{[\texttt{eq-K-H}]}
-K_H^* = \left[\frac{\delta\,(\alpha \beta_H - \beta_H + 1)}{r\,c\,(\gamma(\beta_H - 1) - \alpha \beta_H)}\right]^{\frac{1}{\gamma - 1}},
+K_H^* = \left[\frac{\delta\,(\alpha \beta_H - \beta_H + 1)}{r\,c\,(\gamma(\beta_H - 1) - \alpha \beta_H)}\right]^{\frac{1}{\gamma - 1}}.
 \end{equation*}
 
-*which is the unique global maximizer of the capacity problem. If demand is already at or above $X_H^*$, it invests at once, choosing the capacity that maximizes its payoff at the demand it finds.*
+*If demand is already at or above $X_H^*$ when the switch arrives, the firm invests at once, choosing the capacity that maximizes its post-switch payoff at the demand it finds.*
 
 
 
-*(iii) (Pre-switch policy; a system of conditions.) Let the scale installed after a switch be precommitted to $K_H^*$, so that $F_L$ is given by \texttt{eq-option-L-general} and \texttt{eq-option-L-upper.} An interior pre-switch policy $(X^*, K^*)$ satisfies value matching and smooth pasting at $X^*$ against the payoff $A_{\text{eff}}(\phi^*, K^*) X - \delta K^*/r - I(K^*)$, value and slope matching at $X_H^*$, and the scale condition*
-
-\begin{equation*}
-\tag*{[\texttt{eq-scale-foc}]}
-\alpha\, A_{\text{eff}}(\phi^*, K^*)\, X^* = K^* \left(\frac{\delta}{r} + c \gamma (K^*)^{\gamma - 1}\right),
-\end{equation*}
-
-*which says that $K^*$ is the capacity a firm investing at demand $X^*$ would choose. When the system returns $X^* < X_H^*$ the upper branch is absent and the precommitment is immaterial.*
-
-
-
-\textbf{Lemma 1} (Scale chosen at the switch). *Under (A1) and (A2), for $\lambda>0$, waiting until the switch is optimal from every demand level if and only if the waiting margin is at least one, where the margin is*
+*(ii) (Pre-switch waiting criterion; scale chosen at the switch.) For $\lambda > 0$, waiting until the switch is optimal from every demand level if and only if the waiting margin is at least one, where*
 
 \begin{equation*}
 \tag*{[\texttt{eq-waiting-margin}]}
@@ -192,115 +259,38 @@ with H-regime contest share $s_i^H = (\phi_i K_i)^\alpha / \{(\phi_i K_i)^\alpha
 
 
 
-The training fraction enters both contests and moves a firm's position in opposite directions across regimes: a higher $\phi_i$ raises the firm's H-regime share and lowers its L-regime share. The installed value for firm $i$ in the L-regime is $V_i^L(X) = A_{\text{eff},i} X - \delta K_i/r$, as in \texttt{eq-installed-value-L}, where the effective revenue coefficient scales each term of \texttt{eq-a-eff} by the corresponding contest share:
+The training fraction enters both contests and moves a firm's position in opposite directions across regimes: a higher $\phi_i$ raises the firm's H-regime share and lowers its L-regime share. The installed going-concern value for firm $i$ in the L-regime is $V_i^L(X) = A_{\text{eff},i} X - \delta K_i/r$, as in \texttt{eq-installed-value-L}, where the effective revenue coefficient scales each term of \texttt{eq-a-eff} by the corresponding contest share:
 
 \begin{equation*}
 \tag*{[\texttt{eq-a-eff-duopoly}]}
 A_{\text{eff},i} = \frac{[(1-\phi_i)K_i]^\alpha \cdot s_i^L}{r - \mu_L + \lambda} + \frac{\lambda}{r - \mu_L + \lambda} \cdot \frac{(\phi_i K_i)^\alpha \cdot s_i^H}{r - \mu_H}.
 \end{equation*}
 
-The H-regime value is $V_i^H(X) = A_H X (\phi_i K_i)^\alpha s_i^H - \delta K_i/r$.
-
-
-
-\subsection*{Capital Structure and Endogenous Default}
-
-\subsubsection*{Default boundary and faith-based survival}
-
-Capital structure is parameterized by the leverage ratio $\ell = P / I(K)$, with $P$ the face value of debt, exogenous and common to both firms; debt pays a continuous coupon $C_D = r_c \cdot \ell \cdot I(K)$, with $r_c = 0.05$ at baseline, and at $\ell = 0$ the formulas below describe the unlevered firm. Following \texttt{leland1994corporate} and \texttt{leland1996optimal}, equity holders stop funding the firm when equity value reaches zero, and the optimal boundary follows from smooth pasting. For a firm with $(K_i, \phi_i)$ facing a rival with $(K_j, \phi_j)$ (with $K_j = 0$ recovering the single firm):
-
-\begin{equation*}
-\tag*{[\texttt{eq-default-boundary}]}
-X_D = \frac{\beta_L^-}{\beta_L^- - 1} \cdot \frac{C_D / r + \delta K_i / r}{A_{\text{eff},i}},
-\end{equation*}
-
-where $\beta_L^-$ is the negative root of the L-regime characteristic equation, which incorporates the regime switch through the effective discount rate $r + \lambda$, and $M \equiv \beta_L^-/(\beta_L^- - 1) \in (0,1)$ is the factor by which the option to delay stopping lowers the boundary.
-
-
-
-*(ii) $X_D$ is decreasing in $\lambda$ precisely when the training allocation is sufficiently high, and the characterization is in closed form in the symmetric-shares case ($s_i^L = s_i^H$, as under symmetric capacities and allocations, or for the single firm). Two channels operate. Through the $A_{\text{eff}}$ channel, in which higher $\lambda$ raises the weight on the H-regime continuation value, higher $\lambda$ lowers $X_D$ if and only if $\phi_i$ exceeds*
-
-\begin{equation*}
-\tag*{[\texttt{eq-phi-underbar}]}
-\underline{\phi} = \frac{\Omega}{1 + \Omega}, \quad \Omega \equiv \left(\frac{r - \mu_H}{r - \mu_L}\right)^{1/\alpha}.
-\end{equation*}
-
-
-
-*An opposing markup channel operates through $M$: higher $\lambda$ pushes $M$ toward one, raising $X_D$. The net condition $\partial X_D / \partial \lambda < 0$ also solves in closed form: it holds if and only if $\phi_i$ exceeds the exact threshold*
-
-\begin{equation*}
-\tag*{[\texttt{eq-phi-tilde}]}
-\tilde{\phi} = \frac{\tilde{\Omega}}{1 + \tilde{\Omega}}, \quad \tilde{\Omega} \equiv \left[\frac{(r - \mu_H)\,(1 + m\Delta)}{(r - \mu_L) - m\lambda\Delta}\right]^{1/\alpha},
-\end{equation*}
-
-*where $\Delta = r - \mu_L + \lambda$ and $m = \mathrm{d}\ln M / \mathrm{d}\lambda = 1/[\beta_L^-(\beta_L^- - 1)\mathcal{R}] > 0$ is the markup-channel semi-elasticity, with $\mathcal{R} = \sqrt{(\mu_L - \sigma^2/2)^2 + 2\sigma^2(r+\lambda)}$. An interior threshold exists when $r-\mu_L>m\lambda\Delta$ (otherwise no allocation lowers the boundary as $\lambda$ rises). The exact threshold nests $\underline{\phi}$ as the $m \to 0$ limit, satisfies $\tilde{\phi} > \underline{\phi}$ and, unlike $\underline{\phi}$, depends on $\lambda$. Finally, $\underline{\phi}$ is increasing in $\alpha$, decreasing in $\mu_H - \mu_L$, and increasing in $r$.*
-
-
-
-\subsubsection*{Equity and debt values}
-
-Debt is worth the coupon perpetuity $C_D/r$ until the firm reaches $X_D$, where creditors receive
-
-\begin{equation*}
-\tag*{[\texttt{eq-recovery}]}
-R(X_D) = \min\left\{(1 - b)\,\min\left\{\Lambda(X_D),\; U(X_D)\right\},\; \frac{C_D}{r}\right\},
-\end{equation*}
-
-where $b \in [0,1]$ is the fraction of liquidation value lost in bankruptcy and $\Lambda(X_D)$ is the liquidation value of productive assets: the value of the inference business alone, net of the operating cost $\delta(1-\phi_i)K_i/r$ of its capacity, to an owner who may shut it down at that business's own boundary $X_I$ (Internet Appendix B gives the expression). I assume that only the inference business survives liquidation: the H-regime continuation value is destroyed, because the post-AGI payoff requires the going concern. Recovery is capped twice: by the unlevered asset value $U(X_D)$ of the assets seized, because a small inference capacity can be worth more than a whole firm that cannot shed its training capacity, and by the default-free value of the claim.
+The H-regime installed value is $V_i^H(X) = A_H X (\phi_i K_i)^\alpha s_i^H - \delta K_i/r$.
 
 
 
 \subsection*{Duopoly Entry Equilibrium}
 
-\textbf{First investment and rent equalization.} The firms share $\lambda$ and the game is symmetric. What a firm is worth before either has invested depends on what happens if the switch arrives first. Let $W(X)$ be the value to each firm when neither invests before the switch. At the switch the two firms play the entry game of the absorbing regime, which is a preemption race, so that each is worth the follower's value in it (Internet Appendix B). A firm that leads at a trigger $\bar{X}$, its rival never investing first, is worth $W(X) + [L^*(\bar{X}) - W(\bar{X})](X/\bar{X})^{\beta_L^+}$ below it, and $X_L$ is the trigger that maximizes this value:
+The firms share $\lambda$ and the game is symmetric. What a firm is worth before either has invested depends on what happens if the switch arrives first. Let $W(X)$ be the value to each firm when neither invests before the switch. Under the selected symmetric continuation, if the switch arrives first the two firms play the entry game of the absorbing regime, which is a preemption race, so that each is worth the follower's value in it (Internet Appendix B). A firm that leads at a trigger $\bar{X}$, its rival never investing first, is worth $W(X) + [L^*(\bar{X}) - W(\bar{X})](X/\bar{X})^{\beta_L^+}$ below it, and $X_L$ is the trigger that maximizes this value:
 
 \begin{equation*}
 \tag*{[\texttt{eq-first-investment}]}
 X_L = \arg\max_{X}\; \bigl[L^*(X) - W(X)\bigr]\,X^{-\beta_L^+}.
 \end{equation*}
 
-The rent-equalization trigger $X_P$ is the lowest demand level at which $L^*(X) = F(X)$, with $F$ the follower's value against the policy the leader chooses at $X$. Just above $X_P$ each firm would rather lead than follow, so the first investment cannot come later and $X_P$ is an upper bound on the demand level at first investment.
+The rent-equalization trigger $X_P$ is the lowest demand level at which $L^*(X) = F(X)$, with $F$ the follower's value against the policy the leader chooses at $X$. Just above $X_P$ each firm would rather lead than follow under this continuation, so the first investment cannot come later and $X_P$ is an upper bound on entry demand.
 
 
 
-*(i) (Analytical; the follower after the switch, for the claim without the option to stop.) Against a leader with training capacity $T_L = \phi_L K_L$, a follower that has not invested when the switch arrives devotes all capacity to training, installs the capacity $K_F$ that solves*
+*(i) (Follower after the switch.) Against a leader with training capacity $T_L = \phi_L K_L$, a follower that has not invested when the switch arrives devotes all capacity to training. For the claim without the option to stop, it installs the capacity $K_F$ solving*
 
 \begin{equation*}
 \tag*{[\texttt{eq-follower-foc}]}
-\alpha \beta_H \bigl(2 - s_F(K)\bigr)\,\Theta(K) = (\beta_H - 1)\,K\,\Theta'(K), \quad s_F(K) = \frac{K^\alpha}{K^\alpha + T_L^\alpha}, \quad \Theta(K) = \frac{\delta K}{r} + I(K),
+\alpha \beta_H \bigl(2 - s_F(K)\bigr)\,\Theta(K) = (\beta_H - 1)\,K\,\Theta'(K), \qquad s_F(K) = \frac{K^\alpha}{K^\alpha + T_L^\alpha},
 \end{equation*}
 
-*and enters at $X_F^* = [\beta_H/(\beta_H - 1)]\,\Theta(K_F)/[A_H K_F^\alpha s_F(K_F)]$. The solution is unique whenever $(\beta_H - 1)/(2\alpha\beta_H) < 1$ and $(\beta_H - 1)/(\alpha\beta_H) > 1/\gamma$, the second of which is the lower bound of (A2). The follower's marginal revenue elasticity is $\alpha(2 - s_F)$ where the single firm's is $\alpha$, so at baseline the follower builds far more than the single firm and enters later. With the option to stop, the pair remains unique (Internet Appendix A) and differs from these values by less than $0.2\%$ at baseline.*
-
-
-
-\subsection*{Approximations and Operating Assumptions}
-
-\textbf{A closed-form pure-power benchmark.} Replacing the forcing term in \texttt{eq-hjb-L} by $\lambda B_H X^{\beta_H}$ at every demand level and dropping the homogeneous term gives the pure power $F_L(X) \propto X^{\beta_H}$ on the whole continuation region, yielding an explicit trigger and capacity:
-
-\begin{equation*}
-\tag*{[\texttt{eq-trigger-phi}]}
-X^{\text{pp}} = \frac{\beta_H}{\beta_H - 1} \cdot \frac{\delta K_H^*/r + c(K_H^*)^\gamma}{A_{\text{eff}}(\phi^*, K_H^*)}, \qquad K^{\text{pp}} = K_H^*,
-\end{equation*}
-
-which is \texttt{eq-trigger-H} with $A_H$ replaced by $A_{\text{eff}}$. This \emph{pure-power approximation} is a decision rule rather than a solution of \texttt{eq-hjb-L} (Internet Appendix A). Its allocation is the exact $\phi^*$ and its capacity is $K_H^*$, but at baseline its trigger ($X^{\text{pp}} \approx 0.0047$) and capacity ($0.0067$) sit $49\%$ and $57\%$ below $(X^*, K^*)$, while its value loss is modest ($2.6\%$ against Proposition 1(iii) and $6.9\%$ against waiting when scale is chosen at the switch). Two of its properties, belief-invariant capacity and a trigger falling in $\lambda$ over most of the range, do not carry over to the exact problem (\texttt{tbl-beliefs} in Internet Appendix B). Applied to the duopoly, it defines the \emph{nested pure-power game} (Internet Appendix B). Neither enters any reported result except where explicitly labelled beside the exact solution. Throughout the paper, $X^*$ and $K^*$ denote the exact precommitted-scale policy of Proposition 1(iii), $(X^{\text{pp}}, K^{\text{pp}})$ denote \texttt{eq-trigger-phi}, and $X_L$, $X_P$, $K_L$, $\phi_L$, $X_F^*$, and $K_F$ denote objects of the exact entry game (evaluated for a leader entering at $X_L$ unless stated otherwise).
-
-
-
-\section*{Quantitative Implications}
-
-\subsection*{Allocation and Its Thresholds}
-
-\subsection*{Dario's Dilemma}
-
-The value loss from mismatch is
-
-\begin{equation*}
-\Delta V = V(\lambda_{\text{true}}, \lambda_{\text{true}}) - V(\lambda_{\text{true}}, \lambda_{\text{invest}}),
-\end{equation*}
-
-where $V(\lambda_a, \lambda_b)$ is the exact value under the arrival rate $\lambda_a$, at a reference demand $X_0$ at which the firm has not invested, of the policy that is optimal under $\lambda_b$. Losses are reported as $\Delta V / V(\lambda_{\text{true}}, \lambda_{\text{true}})$. The percentage is not invariant to $X_0$: I set $X_0 = X^*(\lambda_{\text{true}})/2$ and report $X^*/4$ and $3X^*/4$ in Internet Appendix B. Two errors can be called equal in three ways: equal differences in $\lambda$, equal ratios (equal differences in $\log \lambda$), or equal differences in the expected time to the switch $1/\lambda$. Internet Appendix B lists the pairs of beliefs used for each (\texttt{tbl-dilemma-pairs}).
+*with $\Theta(K) = \delta K / r + I(K)$, and enters at $X_F^* = [\beta_H/(\beta_H - 1)]\,\Theta(K_F)/[A_H K_F^\alpha s_F(K_F)]$. The solution is unique whenever $(\beta_H - 1)/(2\alpha\beta_H) < 1$ and $(\beta_H - 1)/(\alpha\beta_H) > 1/\gamma$, the second of which is the lower bound of (A2). The follower's marginal revenue elasticity is $\alpha(2 - s_F)$ where the single firm's is $\alpha$. With the option to stop, the pair remains unique (Internet Appendix A) and differs from these values by less than $0.2\%$ at baseline.*
 
 
 
@@ -310,7 +300,7 @@ where $V(\lambda_a, \lambda_b)$ is the exact value under the arrival rate $\lamb
 
 \subsection*{A. Proofs and Supporting Derivations}
 
-\subsubsection*{Proof of Proposition 1}
+\subsubsection*{Proofs of Proposition 1, Lemma 1(i), and Proposition IA.1}
 
 \emph{Step 1: Optimal trigger given capacity.} Steps 1--4 solve a stopping problem with exercise payoff $a K^\alpha X - \Theta(K)$, where $a > 0$ does not depend on $K$, $\Theta(K) = cK^\gamma + \delta K / r$ is the investment outlay plus the present value of the operating-cost flow, and the continuation value is the single power $B X^{\beta_H}$. With $a = A_H$ this is the absorbing H-regime problem of a firm that devotes all capacity to training, which is optimal there because inference capacity earns nothing after the switch. Value matching and smooth pasting yield:
 
@@ -345,7 +335,7 @@ where $\mathcal{C} = \frac{1}{\beta_H - 1}\left(\frac{(\beta_H - 1) X_0}{\beta_H
 \frac{\alpha \beta_H}{K} = \frac{(\beta_H - 1)(c\gamma K^{\gamma - 1} + \delta / r)}{cK^\gamma + \delta K / r}.
 \end{equation*}
 
-The coefficient $a$ has dropped out, so the solution depends only on the cost and technology parameters $(\alpha, \beta_H, \gamma, \delta, r, c)$. Solving for $K$ yields the closed form \texttt{eq-K-H.} The critical point is the global maximum. The function $h \propto K^{\alpha\beta_H} / (cK^\gamma + \delta K/r)^{\beta_H - 1}$ is continuous and strictly positive on $(0, \infty)$. As $K \to 0$ the linear term dominates the denominator and $h \sim K^{\alpha\beta_H - (\beta_H - 1)} \to 0$, because the upper bound in (A2) gives $\alpha\beta_H > \beta_H - 1$. As $K \to \infty$ the convex term dominates and $h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)} \to 0$, because the lower bound in (A2) gives $\alpha\beta_H < \gamma(\beta_H - 1)$. A positive continuous function vanishing at both ends attains an interior maximum, and \texttt{eq-foc-K} is linear in $K^{\gamma - 1}$ with a single root, so that root is the global maximizer. Only the limit as $K \to 0$ requires $\delta > 0$. At $\delta = 0$ the denominator is $cK^\gamma$ alone, $h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)}$ is monotonically decreasing on the whole half-line, and no interior optimum exists (the closed form returns zero), which is why (A1) imposes $\delta > 0$. The same four steps with $a = g(\phi)$, the coefficient of $A_{\text{eff}} = g(\phi) K^\alpha$, are the pure-power approximation of \texttt{sec-single-firm}, which is why its capacity is $K_H^*$ whatever the allocation and the arrival rate, and why its trigger \texttt{eq-trigger-phi} is $X_H^* A_H / g(\phi^*)$.
+The coefficient $a$ has dropped out, so the solution depends only on the cost and technology parameters $(\alpha, \beta_H, \gamma, \delta, r, c)$. Solving for $K$ yields the closed form \texttt{eq-K-H.} The critical point is the global maximum. The function $h \propto K^{\alpha\beta_H} / (cK^\gamma + \delta K/r)^{\beta_H - 1}$ is continuous and strictly positive on $(0, \infty)$. As $K \to 0$ the linear term dominates the denominator and $h \sim K^{\alpha\beta_H - (\beta_H - 1)} \to 0$, because the upper bound in (A2) gives $\alpha\beta_H > \beta_H - 1$. As $K \to \infty$ the convex term dominates and $h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)} \to 0$, because the lower bound in (A2) gives $\alpha\beta_H < \gamma(\beta_H - 1)$. A positive continuous function vanishing at both ends attains an interior maximum, and \texttt{eq-foc-K} is linear in $K^{\gamma - 1}$ with a single root, so that root is the global maximizer. Only the limit as $K \to 0$ requires $\delta > 0$. At $\delta = 0$ the denominator is $cK^\gamma$ alone, $h \sim K^{\alpha\beta_H - \gamma(\beta_H - 1)}$ is monotonically decreasing on the whole half-line, and no interior optimum exists (the closed form returns zero), which is why (A1) imposes $\delta > 0$. The same four steps with $a = g(\phi)$, the coefficient of $A_{\text{eff}} = g(\phi) K^\alpha$, are the pure-power approximation of the remark below, which is why its capacity is $K_H^*$ whatever the allocation and the arrival rate, and why its trigger \texttt{eq-trigger-phi} is $X_H^* A_H / g(\phi^*)$.
 
 
 
@@ -397,7 +387,18 @@ which uniquely determines $\phi^*$ as an increasing function of $w_H / w_L$.
 
 
 
-\emph{The piecewise solution of the L-regime equation.} The homogeneous equation of \texttt{eq-hjb-L} has characteristic equation $\tfrac{1}{2}\sigma^2 \beta(\beta - 1) + \mu_L \beta - (r + \lambda) = 0$, with roots $\beta_L^+ > 1$ and $\beta_L^- < 0$. Below $X_H^*$ the particular solution has the form $\Gamma \cdot X^{\beta_H}$,
+\emph{The L-regime HJB and the precommitted-scale auxiliary benchmark (Proposition IA.1).} In the low regime, the value $F_L$ of a single firm that has not yet invested satisfies the Hamilton--Jacobi--Bellman equation incorporating the regime-switching term:
+
+\begin{equation*}
+\tag*{[\texttt{eq-hjb-L}]}
+\tfrac{1}{2}\sigma^2 X^2 F_L'' + \mu_L X F_L' + \lambda\bigl[F_H(X) - F_L(X)\bigr] - r\, F_L = 0,
+\end{equation*}
+
+where $F_H$ is the value held if the switch arrives before investment: $B_H X^{\beta_H}$ below $X_H^*$, and above $X_H^*$ either the affine payoff $p_H X - q_H$ (with $p_H = A_H (K_H^*)^\alpha$ and $q_H = \delta K_H^*/r + I(K_H^*)$) if post-switch scale is precommitted to $K_H^*$, or the envelope $\max_K [A_H K^\alpha X - \delta K/r - I(K)]$ when scale is chosen at the switch (Lemma 1(ii)).
+
+
+
+The homogeneous equation of \texttt{eq-hjb-L} has characteristic equation $\tfrac{1}{2}\sigma^2 \beta(\beta - 1) + \mu_L \beta - (r + \lambda) = 0$, with roots $\beta_L^+ > 1$ and $\beta_L^- < 0$. Below $X_H^*$ the particular solution has the form $\Gamma \cdot X^{\beta_H}$,
 
 \begin{equation*}
 \tag*{[\texttt{eq-particular-C}]}
@@ -415,29 +416,38 @@ F_L(X) = A_1 X^{\beta_L^+} + \Gamma \cdot X^{\beta_H}, \quad X < \min\{X_H^*, X^
 
 
 
-Above $X_H^*$, with the post-switch scale precommitted, the forcing is affine and
+Above $X_H^*$, with the post-switch scale precommitted to $K_H^*$, the forcing is affine and
 
 \begin{equation*}
 \tag*{[\texttt{eq-option-L-upper}]}
 F_L(X) = G_1 X^{\beta_L^+} + G_2 X^{\beta_L^-} + \frac{\lambda p_H}{r + \lambda - \mu_L}\,X - \frac{\lambda q_H}{r + \lambda}, \quad X_H^* \leq X < X^*.
 \end{equation*}
 
-The coefficients $(A_1, G_1, G_2)$ and the trigger $X^*$ are pinned down by value and slope matching at $X_H^*$ and by value matching and smooth pasting at $X^*$ (Step 7).
+
+
+\textbf{Proposition IA.1} (Pre-switch policy with precommitted post-switch scale; single-firm auxiliary benchmark). *Under (A1) and (A2), let the scale installed after a switch be precommitted to $K_H^*$ of Lemma 1(i), so that $F_L$ is given by \texttt{eq-option-L-general} and \texttt{eq-option-L-upper.} An interior pre-switch policy $(X^*, K^*)$ uses $\phi^*$ of Proposition 1 and satisfies value matching and smooth pasting at $X^*$ against the payoff $A_{\text{eff}}(\phi^*, K^*) X - \delta K^*/r - I(K^*)$, value and slope matching at $X_H^*$, and the scale condition*
+
+\begin{equation*}
+\tag*{[\texttt{eq-scale-foc}]}
+\alpha\, A_{\text{eff}}(\phi^*, K^*)\, X^* = K^* \left(\frac{\delta}{r} + c \gamma (K^*)^{\gamma - 1}\right),
+\end{equation*}
+
+*which says that $K^*$ is the capacity a firm investing at demand $X^*$ would choose. When the system returns $X^* < X_H^*$ the upper branch is absent and the precommitment is immaterial. At baseline, $X^* \approx 0.0093$ and $K^* \approx 0.0158$.*
 
 
 
-\emph{Step 7: The pre-switch policy with precommitted post-switch scale.} Let $S(X)$ denote the value of never investing before the switch and installing $K_H^*$ after it. It solves \texttt{eq-hjb-L} on the whole half-line: $S(X) = A_w X^{\beta_L^+} + \Gamma X^{\beta_H}$ below $X_H^*$ and $S(X) = G_w X^{\beta_L^-} + [\lambda p_H/(r + \lambda - \mu_L)] X - \lambda q_H/(r + \lambda)$ above it, where the no-bubble condition removes $X^{\beta_L^+}$ from the upper branch and $(A_w, G_w)$ are pinned by value and slope matching at $X_H^*$. Consider the policy of installing $(K, \phi^*)$ when demand first reaches $\bar{X}$, with payoff $P(X; K) = g(\phi^*) K^\alpha X - \Theta(K)$. Below $\bar{X}$ its value differs from $S$ by a solution of the homogeneous equation that vanishes at the origin, so
+\emph{Step 7: Proof of Proposition IA.1.} Let $S(X)$ denote the value of never investing before the switch and installing $K_H^*$ after it. It solves \texttt{eq-hjb-L} on the whole half-line: $S(X) = A_w X^{\beta_L^+} + \Gamma X^{\beta_H}$ below $X_H^*$ and $S(X) = G_w X^{\beta_L^-} + [\lambda p_H/(r + \lambda - \mu_L)] X - \lambda q_H/(r + \lambda)$ above it, where the no-bubble condition removes $X^{\beta_L^+}$ from the upper branch and $(A_w, G_w)$ are pinned by value and slope matching at $X_H^*$. Consider the policy of installing $(K, \phi^*)$ when demand first reaches $\bar{X}$, with payoff $P(X; K) = g(\phi^*) K^\alpha X - \Theta(K)$. Below $\bar{X}$ its value differs from $S$ by a solution of the homogeneous equation that vanishes at the origin, so
 
 \begin{equation*}
 \tag*{[\texttt{eq-premium}]}
 F_L(X) = S(X) + \bigl[P(\bar{X}; K) - S(\bar{X})\bigr] \left(\frac{X}{\bar{X}}\right)^{\beta_L^+}, \quad X < \bar{X}.
 \end{equation*}
 
-The firm maximizes the coefficient $[P(\bar{X}; K) - S(\bar{X})]\,\bar{X}^{-\beta_L^+}$, which does not depend on the demand level at which it stands. The first-order condition in $\bar{X}$ is $\bar{X}\,[g(\phi^*) K^\alpha - S'(\bar{X})] = \beta_L^+ [P(\bar{X}; K) - S(\bar{X})]$, which is smooth pasting of \texttt{eq-premium} against the payoff, value matching holding by construction. The first-order condition in $K$ is $\partial P / \partial K = 0$ at $\bar{X}$, which is \texttt{eq-scale-foc.} Writing out \texttt{eq-premium} on the two sides of $X_H^*$ gives \texttt{eq-option-L-general} with $A_1 = A_w + [P - S]\,\bar{X}^{-\beta_L^+}$ and \texttt{eq-option-L-upper} with $G_1 = [P - S]\,\bar{X}^{-\beta_L^+}$ and $G_2 = G_w$, and the value and slope matching at $X_H^*$ is inherited from $S$. These are the conditions of part (iii). They are necessary for an interior optimum. The argument following Lemma 1 gives a sufficient condition for uniqueness. At baseline $A_w \approx -1.18 \times 10^4$ and $A_1 \approx -0.85 \times 10^4$. $\square$
+The firm maximizes the coefficient $[P(\bar{X}; K) - S(\bar{X})]\,\bar{X}^{-\beta_L^+}$, which does not depend on the demand level at which it stands. The first-order condition in $\bar{X}$ is $\bar{X}\,[g(\phi^*) K^\alpha - S'(\bar{X})] = \beta_L^+ [P(\bar{X}; K) - S(\bar{X})]$, which is smooth pasting of \texttt{eq-premium} against the payoff, value matching holding by construction. The first-order condition in $K$ is $\partial P / \partial K = 0$ at $\bar{X}$, which is \texttt{eq-scale-foc.} Writing out \texttt{eq-premium} on the two sides of $X_H^*$ gives \texttt{eq-option-L-general} with $A_1 = A_w + [P - S]\,\bar{X}^{-\beta_L^+}$ and \texttt{eq-option-L-upper} with $G_1 = [P - S]\,\bar{X}^{-\beta_L^+}$ and $G_2 = G_w$, and the value and slope matching at $X_H^*$ is inherited from $S$. These are the conditions of Proposition IA.1. They are necessary for an interior optimum. The argument following Lemma 1(ii) gives a sufficient condition for uniqueness. At baseline $A_w \approx -1.18 \times 10^4$ and $A_1 \approx -0.85 \times 10^4$. $\square$
 
 
 
-For the baseline cutoff put $H=r-\mu_H$, $D_0=r-\mu_L$, $B=r-\theta\mu_L-\sigma^2\theta(\theta-1)/2$ and $u=(\lambda/H)^{1/3}$. Substituting the allocation of Proposition 1(i) gives $g=(1+u^5)^{3/5}/(D_0+\lambda)$ and $\theta=15/11$. Raising the margin to the eleventh power and clearing positive denominators shows that its difference from one has the sign of
+For the baseline cutoff put $H=r-\mu_H$, $D_0=r-\mu_L$, $B=r-\theta\mu_L-\sigma^2\theta(\theta-1)/2$ and $u=(\lambda/H)^{1/3}$. Substituting the allocation of Proposition 1 gives $g=(1+u^5)^{3/5}/(D_0+\lambda)$ and $\theta=15/11$. Raising the margin to the eleventh power and clearing positive denominators shows that its difference from one has the sign of
 
 \begin{equation*}
 \lambda^{11}(D_0+\lambda)^{15}-(\lambda+B)^{11}H^{15}(1+u^5)^9,\qquad \lambda=Hu^3.
@@ -508,29 +518,28 @@ S(x)=\frac{\lambda}{v(b-n)}
 
 
 
-\emph{The approximation.} Imposing $A_1 = 0$ and pricing the pre-investment option with the pure power form $F_L(X) \propto X^{\beta_H}$ on the whole continuation region gives the pure-power approximation. It is the unconditional-$A_{\text{eff}}$ convention of \texttt{sec-conventions} applied to the single firm: option-like L-regime payoffs are discounted with the H-regime exponent $\beta_H$ in place of a regime-switching first-passage factor mixing $X^{\beta_L^+}$ and $X^{\beta_H}$, and the exercise payoff is the unconditional L-regime installed value. With a single power in the continuation region, dividing value-matching by smooth pasting at the trigger eliminates the coefficient and yields:
+\emph{Remark on the pure-power approximation.} A simpler decision rule imposes $A_1 = 0$ in \texttt{eq-option-L-general} and prices the pre-investment option with the single power $F_L(X) \propto X^{\beta_H}$ on the whole continuation region against the unconditional payoff $A_{\text{eff}}(\phi^*, K) X - \Theta(K)$. Dividing smooth pasting by value matching eliminates the power coefficient and reproduces Steps 1--4 with $a = g(\phi^*)$:
 
 \begin{equation*}
-X^{\text{pp}} = \frac{\beta_H}{\beta_H - 1} \cdot \frac{\delta K_H^*/r + I(K_H^*)}{A_{\text{eff}}(\phi^*, K_H^*)},
+\tag*{[\texttt{eq-trigger-phi}]}
+X^{\text{pp}} = \frac{\beta_H}{\beta_H - 1} \cdot \frac{\delta K_H^*/r + I(K_H^*)}{A_{\text{eff}}(\phi^*, K_H^*)}, \qquad K^{\text{pp}} = K_H^*.
 \end{equation*}
 
-which is \texttt{eq-trigger-phi} (Steps 1--4 with $a = g(\phi^*)$). The trigger depends only on the value-matching/smooth-pasting ratio, not on the level of the coefficient, which value-matching then determines; the two boundary conditions pin down the trigger and the level jointly. The price is that this smooth-fit level differs from the forced-ODE value $\Gamma$ of \texttt{eq-particular-C}: at the baseline calibration the smooth-fit coefficient is $[V(X^{\text{pp}}, K_H^*, \phi^*) - I(K_H^*)]/(X^{\text{pp}})^{\beta_H} \approx 16.5$ against $\Gamma \approx 21.1$, so the candidate does not solve \texttt{eq-hjb-L} on any interval and is a decision rule, not a value function. The direction of the resulting error is not implied by that comparison; Internet Appendix B measures it against the exact solution. At the baseline calibration and at the approximate policy, the precommitted-scale continuation value exceeds the smooth-fit value at every demand level while remaining below $\Gamma X^{\beta_H}$, so the approximation understates the pre-investment option value, by 15\\% at $X_0 = X^{\text{pp}}/2$. The ordering is not general: it reverses for $\lambda \leq 0.02$. The comparison shows what the approximation preserves and what it does not. Its levels $X^{\text{pp}}$ and $K^{\text{pp}}$ are not estimates of the exact policy, whose trigger and capacity are about twice as large. The training fraction $\phi^*$ is identical in the two. And the value delivered by the approximate policy is within about 3\\% of the value of the exact policy of Proposition 1(iii) and within about 7\\% of the unrestricted optimum, which at baseline is to wait for the switch (Internet Appendix B).
 
 
-
-\subsubsection*{Proof of Proposition 2}
+\subsubsection*{Proof of Proposition 2 and Proposition 4(iii)}
 
 The approximation is to replace $E_H$ with its perpetuity component:
 
 \begin{equation*}
-E_H(X) \approx A_H (\phi_i K_i)^\alpha \cdot s_i^H \cdot X - C_D/r - \delta K_i/r,
+E_H(X) \approx A_H (\phi_i K_i)^\alpha \cdot s_i^H \cdot X - N,
 \end{equation*}
 
-after which the L-regime equity ODE yields a particular solution with coefficient $A_{\text{eff},i}$, and Leland's smooth pasting gives the default boundary below in closed form. The omitted term $D_H X^{\beta_H^-}$ is the (positive) value of the H-regime default option, so the perpetuity approximation understates the H-regime continuation value and the closed-form boundary weakly \emph{overstates} $X_D$. Internet Appendix B eliminates the homogeneous coefficient from value matching and smooth pasting. The remaining default-option term has a finite, negative coefficient $G$, so the closed-form boundary strictly exceeds the coupled boundary for every $\lambda>0$ when the post-switch claim is alive at the boundary. At baseline the relative bias is approximately 3\\% across leverage levels. This ordering of the boundaries leaves their relative slopes in $\lambda$ undetermined.
+after which the L-regime ODE yields a particular solution with coefficient $A_{\text{eff},i}$, and smooth pasting gives the boundary below in closed form. The omitted term $D_H X^{\beta_H^-}$ is the (positive) value of the H-regime shutdown option, so the perpetuity approximation understates the H-regime continuation value and the closed-form boundary weakly \emph{overstates} $X_D$. Internet Appendix B eliminates the homogeneous coefficient from value matching and smooth pasting. The remaining shutdown-option term has a finite, negative coefficient $G$, so the closed-form boundary strictly exceeds the coupled boundary for every $\lambda>0$ when the post-switch claim is alive at the boundary. Because both the single-boundary and coupled equations are homogeneous of degree one in $(X, N)$, the relative bias (approximately $3.1\%$ at the baseline single-firm policy) is identical at every fixed coupon $C_D \ge 0$, zero included. This ordering of the boundaries leaves their relative slopes in $\lambda$ undetermined.
 
 
 
-Above the default boundary, going-concern equity is
+Above the boundary, going-concern value (the unlevered asset value $U(X)$ when $C_D = 0$) is
 
 \begin{equation*}
 \tag*{[\texttt{eq-equity}]}
@@ -539,27 +548,17 @@ E(X) = A_{\text{eff},i}\, X - \frac{\delta K}{r} - \frac{C_D}{r} + \left[\frac{C
 
 
 
-where $\beta_L^- < 0$. The last term is the default option and the bracket the flow deficit at the boundary. At $X = X_D$, $E(X_D) = 0$ and the entry NPV equals $-(1-\ell)I(K) < 0$, as below $X_D$. This is the single equity convention used in the paper, the proofs, and the code. Debt value is
+where $\beta_L^- < 0$. The last term is the option to stop and the bracket is the capitalized flow deficit at the boundary. At $X = X_D$, $E(X_D) = 0$ and the entry NPV equals $-I(K) < 0$ at $C_D = 0$, as below $X_D$. Value matching $E(X_D) = 0$ and smooth pasting $E'(X_D) = 0$ yield
 
 \begin{equation*}
-D(X) = \frac{C_D}{r}\left[1 - \left(\frac{X}{X_D}\right)^{\beta_L^-}\right] + R(X_D) \left(\frac{X}{X_D}\right)^{\beta_L^-},
+X_D = \frac{\beta_L^-}{\beta_L^- - 1} \cdot \frac{(\delta K_i + C_D)/r}{A_{\text{eff},i}},
 \end{equation*}
 
-with $R(X_D)$ the recovery of \texttt{eq-recovery.}
+which is \texttt{eq-default-boundary} at $C_D = 0$, positive under (A1). All comparative statics below hold *with $(K_i, \phi_i)$ and $(K_j, \phi_j)$ held fixed*.
 
 
 
-In the L-regime, the going-concern equity $E(X)$ of \texttt{eq-equity} satisfies an ODE analogous to \texttt{eq-hjb-L}, with the firm defaulting when $E(X_D) = 0$ and $E'(X_D) = 0$ (smooth pasting); the sunk equity contribution enters the entry NPV $E(X) - (1-\ell)I(K)$ but not the boundary conditions. The resulting default boundary is:
-
-\begin{equation*}
-X_D = \frac{\beta_L^-}{\beta_L^- - 1} \cdot \frac{C_D/r + \delta K_i/r}{A_{\text{eff},i}},
-\end{equation*}
-
-where $\beta_L^-$ is the negative characteristic root, $C_D = r_c \cdot \ell \cdot I(K)$ is the coupon, and all comparative statics below hold *with $(K_i, \phi_i)$ and $(K_j, \phi_j)$ held fixed*. Nothing in the derivation requires $C_D > 0$: at $\ell = 0$ the same value-matching and smooth-pasting conditions, applied to the unlevered claim, give the shutdown boundary $[\beta_L^-/(\beta_L^- - 1)]\,(\delta K_i/r)/A_{\text{eff},i}$, which is positive under (A1). Parts (ii) to (iv) therefore hold for $\ell \geq 0$, and so does part (i) in $\ell$.
-
-
-
-*(ii) Default boundary decreasing in $\lambda$ (faith-based survival).* Holding $(K_i, \phi_i, K_j, \phi_j)$ fixed, define the L-regime revenue flow $\Pi_L \equiv [(1-\phi_i)K_i]^\alpha \cdot s_i^L$ and the H-regime revenue present value $\Pi_H \equiv (\phi_i K_i)^\alpha \cdot s_i^H / (r - \mu_H)$, both positive. The effective revenue coefficient is:
+*(ii) Shutdown boundary decreasing in $\lambda$ (faith-based survival).* Holding $(K_i, \phi_i, K_j, \phi_j)$ fixed, define the L-regime revenue flow $\Pi_L \equiv [(1-\phi_i)K_i]^\alpha \cdot s_i^L$ and the H-regime revenue present value $\Pi_H \equiv (\phi_i K_i)^\alpha \cdot s_i^H / (r - \mu_H)$, both positive. The effective revenue coefficient is:
 
 \begin{equation*}
 A_{\text{eff},i} = \frac{\Pi_L + \lambda \cdot \Pi_H}{r - \mu_L + \lambda}.
@@ -586,23 +585,13 @@ Since $\mu_H > \mu_L$ implies $(r - \mu_L)/(r - \mu_H) > 1$, the factor $(r - \m
 
 
 
-\emph{Closed-form threshold (symmetric duopoly).} In the symmetric case with $s_i^L = s_i^H = 1/2$ and equal capacity, the contest shares and $K^\alpha$ terms cancel, and the condition reduces to $(r - \mu_L)/(r - \mu_H) \cdot \phi^\alpha > (1-\phi)^\alpha$, i.e., $(\phi/(1-\phi))^\alpha > (r-\mu_H)/(r-\mu_L)$. Solving for $\phi$:
-
-\begin{equation*}
-\phi > \underline{\phi} = \frac{\Omega}{1 + \Omega}, \quad \Omega = \left(\frac{r - \mu_H}{r - \mu_L}\right)^{1/\alpha}.
-\end{equation*}
-
-For the baseline calibration ($r = 0.12$, $\mu_H = 0.06$, $\mu_L = 0.01$, $\alpha = 0.40$): $\Omega = (0.06/0.11)^{2.5} \approx 0.22$, giving $\underline{\phi} \approx 0.18$.
-
-
-
 \emph{Markup channel.} To complete the proof, note that $X_D$ also depends on $\lambda$ through the markup factor $M(\beta_L^-) \equiv \beta_L^- / (\beta_L^- - 1)$, since $\beta_L^-$ is the negative root of $\tfrac{1}{2}\sigma^2 \beta(\beta - 1) + \mu_L \beta - (r + \lambda) = 0$ and thus depends on $\lambda$. The full derivative decomposes into two opposing channels:
 
 \begin{equation*}
 \frac{\partial X_D}{\partial \lambda} = \underbrace{\frac{\partial M}{\partial \lambda} \cdot \frac{N}{A_{\text{eff},i}}}_{>0\;\text{($\beta$-channel)}} + \underbrace{M(\beta_L^-) \cdot N \cdot \frac{\partial (1/A_{\text{eff},i})}{\partial \lambda}}_{<0\;\text{($A_{\text{eff}}$-channel)}},
 \end{equation*}
 
-where $N = C_D/r + \delta K_i/r > 0$. The $\beta$-channel is positive because increasing $\lambda$ raises the hazard-adjusted discount rate $(r + \lambda)$, making $\beta_L^-$ more negative and pushing the markup $M$ toward 1 from below (since $\beta_L^- < 0$ implies $M \in (0,1)$): $dM/d\lambda = 1/[(\beta_L^- - 1)^2 \mathcal{R}] > 0$, where $\mathcal{R} = \sqrt{(\mu_L - \sigma^2/2)^2 + 2\sigma^2(r+\lambda)}$ is the discriminant of the L-regime characteristic equation. The $A_{\text{eff}}$-channel is negative under \texttt{eq-faith-condition.}
+where $N = (\delta K_i + C_D)/r > 0$. The $\beta$-channel is positive because increasing $\lambda$ raises the hazard-adjusted discount rate $(r + \lambda)$, making $\beta_L^-$ more negative and pushing the markup $M$ toward 1 from below (since $\beta_L^- < 0$ implies $M \in (0,1)$): $dM/d\lambda = 1/[(\beta_L^- - 1)^2 \mathcal{R}] > 0$, where $\mathcal{R} = \sqrt{(\mu_L - \sigma^2/2)^2 + 2\sigma^2(r+\lambda)}$ is the discriminant of the L-regime characteristic equation. The $A_{\text{eff}}$-channel is negative under \texttt{eq-faith-condition.}
 
 
 
@@ -614,48 +603,70 @@ where $N = C_D/r + \delta K_i/r > 0$. The $\beta$-channel is positive because in
 
 
 
-with $\Delta$ the hazard-adjusted net discount rate of the L-regime. The condition $\partial X_D / \partial \lambda < 0$ is therefore $\Pi_H(r - \mu_L) - \Pi_L > m(\Pi_L + \lambda \Pi_H)\Delta$, which is \emph{linear} in $(\Pi_L, \Pi_H)$ and rearranges to
+with $\Delta$ the hazard-adjusted net discount rate of the L-regime. For general contest shares $(s_i^L, s_i^H)$, the condition $\partial X_D / \partial \lambda < 0$ is $\Pi_H(r - \mu_L) - \Pi_L > m(\Pi_L + \lambda \Pi_H)\Delta$, which is \emph{linear} in $(\Pi_L, \Pi_H)$ and rearranges to
 
 \begin{equation*}
-\frac{\Pi_H}{\Pi_L} > \frac{1 + m\Delta}{(r - \mu_L) - m\lambda\Delta},
+\Pi_H\,\bigl((r - \mu_L) - m\lambda\Delta\bigr) > \Pi_L\,(1 + m\Delta),
 \end{equation*}
 
-provided the regularity condition $(r - \mu_L) > m\lambda\Delta$ holds (it does throughout the calibration ranges; if it fails, no allocation can deliver $\partial X_D/\partial\lambda < 0$). With symmetric shares, $\Pi_H/\Pi_L = (\phi/(1-\phi))^\alpha / (r - \mu_H)$, giving the exact threshold $\tilde{\phi}$ of \texttt{eq-phi-tilde.} Since $m > 0$, $\tilde{\Omega} > \Omega$ and $\tilde{\phi} > \underline{\phi}$; as $m \to 0$ (no markup channel), $\tilde{\phi} \to \underline{\phi}$. At the baseline calibration $m \approx 0.77$ and $\tilde{\phi} \approx 0.32$, between $\underline{\phi} \approx 0.18$ and $\phi^* \approx 0.70$; the numerically measured $\beta$-channel is about one-third of the $A_{\text{eff}}$-channel at $\phi^*$, consistent with the closed form. The sign flip of $\partial X_D/\partial \lambda$ at $\tilde{\phi}$ is verified by finite differences.
+or equivalently $\Pi_H/\Pi_L > (1 + m\Delta)/[(r - \mu_L) - m\lambda\Delta]$ provided the regularity condition $(r - \mu_L) > m\lambda\Delta$ holds (it does throughout the calibration ranges; if it fails, no allocation can deliver $\partial X_D/\partial\lambda < 0$). Cancelling common shares $s_i^L = s_i^H$ then gives $\Pi_H/\Pi_L = (\phi/(1-\phi))^\alpha / (r - \mu_H)$, yielding the exact threshold $\tilde{\phi}$ of \texttt{eq-phi-tilde.} Since $m > 0$, $\tilde{\Omega} > \Omega$ and $\tilde{\phi} > \underline{\phi}$ whenever $(r - \mu_L) > m\lambda\Delta$; as $m \to 0$ (no markup channel), $\tilde{\phi} \to \underline{\phi}$. At the baseline calibration $m \approx 0.77$ and $\tilde{\phi} \approx 0.32$, between $\underline{\phi} \approx 0.18$ and $\phi^* \approx 0.70$; the numerically measured $\beta$-channel is about one-third of the $A_{\text{eff}}$-channel at $\phi^*$, consistent with the closed form. The sign flip of $\partial X_D/\partial \lambda$ at $\tilde{\phi}$ is verified by finite differences.
 
 
 
-\emph{Sign at the optimal allocation.} Fix capacity, financing and common shares. Write $L=r-\mu_L$, $H=r-\mu_H$, and $B=1/m$. At $\phi^*(\lambda)$ the allocation first-order condition gives $z=\Pi_H/\Pi_L=(\lambda/H)^{\alpha/(1-\alpha)}/H$. The envelope condition makes the derivative along this allocation equal to the fixed-allocation partial derivative. Multiplying the log derivative above by $B(1+\lambda z)\Delta>0$ gives the scalar sign test
+\emph{Sign at the optimal allocation.} Fix capacity, fixed claim, and common shares. Write $L=r-\mu_L$, $H=r-\mu_H$, and $B=1/m$. At $\phi^*(\lambda)$ the allocation first-order condition gives $z=\Pi_H/\Pi_L=(\lambda/H)^{\alpha/(1-\alpha)}/H$. The envelope condition makes the derivative along this allocation equal to the fixed-allocation partial derivative. Multiplying the log derivative above by $B(1+\lambda z)\Delta>0$ gives the scalar sign test
 
 \begin{equation*}
 S(\lambda)=\Delta+B-z(LB-\lambda\Delta).
 \end{equation*}
 
-For all sufficiently large $\lambda$, the single-boundary default or shutdown threshold rises along $\phi^*$. Indeed, $\beta_L^-\sim-\sqrt{2\lambda}/\sigma$ and $\mathcal R\sim\sigma\sqrt{2\lambda}$ give $m\sim\sigma/(2\sqrt{2}\lambda^{3/2})$. The opposing revenue semi-elasticity $(L-1/z)/[(\lambda+1/z)\Delta]$ is asymptotic to $L/\lambda^2$. Moreover $m\lambda\Delta$ grows as $\sigma\sqrt{\lambda}/(2\sqrt{2})$, so the denominator condition for an interior $\tilde\phi$ eventually fails.
+For all sufficiently large $\lambda$, the single-boundary shutdown threshold rises along $\phi^*$. Indeed, $\beta_L^-\sim-\sqrt{2\lambda}/\sigma$ and $\mathcal R\sim\sigma\sqrt{2\lambda}$ give $m\sim\sigma/(2\sqrt{2}\lambda^{3/2})$. The opposing revenue semi-elasticity $(L-1/z)/[(\lambda+1/z)\Delta]$ is asymptotic to $L/\lambda^2$. Moreover $m\lambda\Delta$ grows as $\sigma\sqrt{\lambda}/(2\sqrt{2})$, so the denominator condition for an interior $\tilde\phi$ eventually fails.
 
 
 
-\subsubsection*{Installed value in the arrival rate (Corollary 1)}
-
-\textbf{Corollary 1} (Installed value in $\lambda$). *Hold a single installed firm's capacity $K > 0$, allocation $\phi \in (0, 1)$, coupon $C_D \geq 0$ and current demand $X > 0$ fixed, and let $\lambda \geq 0$ vary, with $\Pi_L = [(1-\phi)K]^\alpha$, $\Pi_H = (\phi K)^\alpha/(r - \mu_H)$, $\Delta = r - \mu_L + \lambda$ and $G \equiv \Pi_H (r - \mu_L) - \Pi_L$. The going-concern value $V(\lambda) = A_{\text{eff}}(\lambda) X - (\delta K + C_D)/r$, the installed value of \texttt{eq-installed-value-L} net of the default-free coupon claim and without the option to stop, satisfies*
-
-\begin{equation*}
-\tag*{[\texttt{eq-installed-lambda}]}
-V'(\lambda) = \frac{X G}{\Delta^2}, \qquad V''(\lambda) = -\frac{2 X G}{\Delta^3}.
-\end{equation*}
-
-*(i) $V$ is strictly increasing and strictly concave in $\lambda$ on all of $\lambda \geq 0$ if and only if $\phi > \underline{\phi}$ of \texttt{eq-phi-underbar}; it is strictly decreasing and strictly convex if $\phi < \underline{\phi}$ and constant at $\phi = \underline{\phi}$. (ii) For news of size $0 < h \leq \lambda$, $[V(\lambda) - V(\lambda - h)] - [V(\lambda + h) - V(\lambda)] = 2h^2 X G/[\Delta(\Delta - h)(\Delta + h)]$, which is positive if and only if $\phi > \underline{\phi}$: bad news lowers value by more than good news of the same size raises it. (iii) At given $(\lambda, K, X)$, $V'$, $-V''$ and the difference in (ii) increase in $\phi$ (so the curvature $|V''|$ does for $\phi > \underline{\phi}$), and so does the semi-elasticity of the revenue value $A_{\text{eff}} X$ in $\lambda$.*
-
-
+\subsubsection*{Proof of Corollary 1}
 
 \subsubsection*{Proof of Proposition 3}
 
-\emph{Part (i): the follower after the switch (analytical).} After the switch the regime is absorbing and the leader's capacity is installed, so no decision of the leader remains and the follower faces a standard investment problem under a geometric Brownian motion with drift $\mu_H$. Inference capacity earns nothing after the switch, so any $\phi_F < 1$ is dominated and the follower trains with all its capacity. Entering at demand $X$ with capacity $K$ then pays $a(K)X - \Theta(K)$, with $a(K) = A_H K^{2\alpha}/(K^\alpha + T_L^\alpha) = A_H K^\alpha s_F(K)$ the revenue coefficient of \texttt{eq-contest-H} and $\Theta(K) = \delta K/r + I(K)$. For a given $K$ this is the problem of Step 1 of the Proof of Proposition 1: the trigger is $[\beta_H/(\beta_H-1)]\,\Theta(K)/a(K)$ and the option coefficient is proportional to $a(K)^{\beta_H}/\Theta(K)^{\beta_H - 1}$. Its logarithmic derivative with respect to $\ln K$ is
+\emph{Proof.} \emph{Closed form and positivity.} Under the true arrival rate, $A_{\text{eff}}(\phi, K) X = [X K^\alpha / (r - \mu_L + \lambda_{\text{true}})]\,[(1-\phi)^\alpha + t \phi^\alpha]$, and the common positive prefactor cancels in the revenue ratio. By Proposition 1, $b = z^p/(1 + z^p)$ and $1 - b = 1/(1 + z^p)$ (with $a = t^p/(1 + t^p)$ and $1 - a = 1/(1 + t^p)$), where $p = 1/(1-\alpha) > 1$ satisfies $p\alpha = p - 1$. Substituting $b$ into the true allocation objective defines the reduced revenue score $G_t(z)$ and its derivative:
+
+\begin{equation*}
+\tag*{[\texttt{eq-allocation-G}]}
+G_t(z) \equiv (1-b)^\alpha + t b^\alpha = \frac{1 + t z^{p-1}}{(1 + z^p)^\alpha}, \qquad G_t'(z) = (t - z)\,w(z), \qquad w(z) \equiv \frac{(p-1)\,z^{p-2}}{(1 + z^p)^{1+\alpha}}.
+\end{equation*}
+
+At $z = t$, $G_t(t) = (1 + t^p)/(1 + t^p)^\alpha = (1 + t^p)^{1-\alpha}$, which gives the $z$-form of \texttt{eq-allocation-loss.} Since $t = [a/(1-a)]^{1-\alpha}$ and $(1 + t^p)^{1-\alpha} = (1-a)^{-(1-\alpha)}$, rewriting the two terms of $G_t(z)/G_t(t)$ gives $(1-a)^{1-\alpha}(1-b)^\alpha + a^{1-\alpha} b^\alpha$, the $\phi$-form of \texttt{eq-allocation-loss.} By the strict weighted AM--GM inequality with weights $1-\alpha$ and $\alpha$, $a^{1-\alpha} b^\alpha \leq (1-\alpha)a + \alpha b$ and $(1-a)^{1-\alpha}(1-b)^\alpha \leq (1-\alpha)(1-a) + \alpha(1-b)$, with strict inequality whenever $b \neq a$. Summing gives $a^{1-\alpha} b^\alpha + (1-a)^{1-\alpha}(1-b)^\alpha < 1$, while positivity of both terms keeps the sum strictly positive; hence $0 < \mathcal{L}_\phi < 1$ for $\lambda_{\text{invest}} \neq \lambda_{\text{true}}$, and $\mathcal{L}_\phi = 0$ at equality.
+
+
+
+\emph{Part (i).} With $d \equiv A_H h \in (0, t)$, the matched pair $\lambda_{\text{true}} \pm h$ corresponds to $t \pm d$, and $\mathcal{L}_\phi(t - d) > \mathcal{L}_\phi(t + d)$ is equivalent to $G_t(t) - G_t(t - d) > G_t(t) - G_t(t + d)$. Integrating \texttt{eq-allocation-G} on each side of $t$ yields
+
+\begin{equation*}
+G_t(t) - G_t(t - d) = \int_0^d y\,w(t - y)\,\mathrm{d}y, \qquad G_t(t) - G_t(t + d) = \int_0^d y\,w(t + y)\,\mathrm{d}y.
+\end{equation*}
+
+When $0 < \alpha \leq 1/2$, we have $p \leq 2$ and hence $p - 2 \leq 0$, so $z^{p-2}$ is weakly decreasing on $(0, \infty)$ while $(1 + z^p)^{1+\alpha}$ is strictly increasing. Therefore $w$ is strictly decreasing on $(0, \infty)$, which implies $w(t - y) > w(t + y)$ for every $y \in (0, d)$ and proves the strict inequality.
+
+
+
+\emph{Part (iii).} Write $z_+(s) = t e^s$ and $z_-(s) = t e^{-s}$ for $s \geq 0$. Both losses vanish at $s = 0$, and for $s > 0$ their derivatives with respect to $s$ are $m_+(s)/G_t(t)$ and $m_-(s)/G_t(t)$, with $m_+(s) \equiv -z_+(s)\,G_t'(z_+(s)) > 0$ and $m_-(s) \equiv z_-(s)\,G_t'(z_-(s)) > 0$. Substituting \texttt{eq-allocation-G} and using $p\alpha = p - 1$ gives
+
+\begin{equation*}
+\frac{m_+(s)}{m_-(s)} = \left(\frac{e^{ps} + t^p}{1 + t^p e^{ps}}\right)^{1+\alpha}.
+\end{equation*}
+
+Since $(e^{ps} + t^p) - (1 + t^p e^{ps}) = (e^{ps} - 1)(1 - t^p)$ and $e^{ps} > 1$ for every $s > 0$, the ratio $m_+(s)/m_-(s)$ is strictly less than one if $t > 1$, equal to one if $t = 1$, and strictly greater than one if $t < 1$, uniformly on $s > 0$ and for every $\alpha \in (0, 1)$. Integrating $m_+(u) - m_-(u)$ over $u \in (0, s)$ establishes the trichotomy, and $t = \lambda_{\text{true}}/(r - \mu_H) \gtrless 1$ is equivalent to $\phi^*(\lambda_{\text{true}}) = t^p/(1 + t^p) \gtrless 1/2$.
+
+
+
+\subsubsection*{Proof of Proposition 4 and Verification of Numerical Finding 1}
+
+\emph{Proposition 4(i): the follower after the switch (analytical).} After the switch the regime is absorbing and the leader's capacity is installed, so no decision of the leader remains and the follower faces a standard investment problem under a geometric Brownian motion with drift $\mu_H$. Inference capacity earns nothing after the switch, so any $\phi_F < 1$ is dominated and the follower trains with all its capacity. Entering at demand $X$ with capacity $K$ then pays $a(K)X - \Theta(K)$, with $a(K) = A_H K^{2\alpha}/(K^\alpha + T_L^\alpha) = A_H K^\alpha s_F(K)$ the revenue coefficient of \texttt{eq-contest-H} and $\Theta(K) = \delta K/r + I(K)$. For a given $K$ this is the problem of Step 1 of the proof of Lemma 1(i): the trigger is $[\beta_H/(\beta_H-1)]\,\Theta(K)/a(K)$ and the option coefficient is proportional to $a(K)^{\beta_H}/\Theta(K)^{\beta_H - 1}$. Its logarithmic derivative with respect to $\ln K$ is
 
 \begin{equation*}
 \beta_H\,\alpha\,\bigl(2 - s_F(K)\bigr) - (\beta_H - 1)\,\frac{K\Theta'(K)}{\Theta(K)},
 \end{equation*}
 
-because $\mathrm{d}\ln a/\mathrm{d}\ln K = \alpha(2 - s_F)$. The share $s_F$ is increasing in $K$ and $K\Theta'/\Theta = (\delta K/r + \gamma c K^\gamma)/(\delta K/r + cK^\gamma)$ rises from $1$ to $\gamma$, so the derivative is strictly decreasing in $K$. It is positive as $K \to 0$ if and only if $2\alpha\beta_H > \beta_H - 1$ and negative as $K \to \infty$ if and only if $\alpha\beta_H < \gamma(\beta_H - 1)$, which are the two conditions of the statement. The coefficient therefore has a unique interior maximizer, the root of \texttt{eq-follower-foc.} With $T_L = 0$ the share is one and the condition is \texttt{eq-foc-K}, the single firm's post-switch problem of Proposition 1(ii); the small-capacity condition is weaker than the upper bound of (A2) because the follower's small-capacity elasticity is $2\alpha$.
+because $\mathrm{d}\ln a/\mathrm{d}\ln K = \alpha(2 - s_F)$. The share $s_F$ is increasing in $K$ and $K\Theta'/\Theta = (\delta K/r + \gamma c K^\gamma)/(\delta K/r + cK^\gamma)$ rises from $1$ to $\gamma$, so the derivative is strictly decreasing in $K$. It is positive as $K \to 0$ if and only if $2\alpha\beta_H > \beta_H - 1$ and negative as $K \to \infty$ if and only if $\alpha\beta_H < \gamma(\beta_H - 1)$, which are the two conditions of the statement. The coefficient therefore has a unique interior maximizer, the root of \texttt{eq-follower-foc.} With $T_L = 0$ the share is one and the condition is \texttt{eq-foc-K}, the single firm's post-switch problem of Lemma 1(i); the small-capacity condition is weaker than the upper bound of (A2) because the follower's small-capacity elasticity is $2\alpha$.
 
 
 
@@ -686,71 +697,7 @@ X_F=yQ/(A_H K^\alpha s),\qquad K_F=K.
 
 
 
-\emph{Fair debt.} Assume $0<\ell<1$ and zero H recovery as in \texttt{eq-recovery.} Let $a(K)=A_H K^\alpha s_F(K)$, $\eta=\alpha(2-s_F)$, $z_D=j/(j-1)$, and use the normalized demand $y=a(K)x/Q$ with $Q=dK+C/r$. For $y>z_D$ define
-
-\begin{equation*}
-w=(y/z_D)^j,\quad f=y-1+(1-z_D)w,\quad Y=y-z_Dw,
-\end{equation*}
-
-
-
-\begin{equation*}
-R=\ell/(1-w),\quad A=-jRw/[(1-w)(1-\ell)].
-\end{equation*}
-
-Fair pricing gives $C=rRI$, $Q=dK+RI$ and $x=yQ/a(K)$. Write $U=(1-\ell)I/Q$. The entry payoff is $Q(f-U)$. In these coordinates there is no inner coupon iteration.
-
-
-
-At fixed scale $\partial_{\log y}\log Q=-AU$. Differentiating the option coefficient $Q(f-U)x^{-h}$ gives
-
-\begin{equation*}
-Y-AUf=h(f-U)(1-AU).
-\end{equation*}
-
-
-
-Consequently, putting $Z=f-Y/h$ and $B=1+A(1-1/h)f$, the relevant solution is
-
-\begin{equation*}
-\boxed{U=\frac{2Z}{B+\sqrt{B^2-4AZ}},\qquad
-K=\left(\frac{dU}{c(1-\ell-RU)}\right)^{1/(\gamma-1)}.}
-\end{equation*}
-
-
-
-At fixed $y$ the scale elasticity of $Q$ is $q=1+(\gamma-1)RU/(1-\ell)$. The remaining condition is
-
-\begin{equation*}
-\eta(K)=q-\gamma/h+(\gamma-q)\frac{f}{h(f-U)}.
-\end{equation*}
-
-Thus for a given rival only one scalar inversion remains. Equivalently call the right side $e$, set $s_F=2-e/\alpha$ and recover $T_L=K[(1-s_F)/s_F]^{1/\alpha}$, $X_F=yQ/a(K)$ and the spread $r(R/\ell-1)$. Retain $0<s_F\le1$, $0<U<f$, $RU<1-\ell$ and $AU<1$.
-
-
-
-For uniqueness take $k=\log K$, $t=\log y$, $P=\log Q$, $G=\log f$, $J=\log[(1-\ell)I]$. The log coefficient is
-
-\begin{equation*}
-\log(e^{P+G}-e^J)-hP-ht+h\log a.
-\end{equation*}
-
-The first term is concave in its displayed inputs on $P+G>J$ by the log-difference identity. At an admissible stationary point the total coefficient on $P$ in its supporting plane is $f/(f-U)-h<0$. The coefficient on $G$ is positive. Now $P$ is convex in $(k,t)$ by log-sum-exp and convexity of $-\log(1-w)$, $G$ is strictly concave in $t$ by the decreasing elasticity proved above, $J$ is affine, and $\log a$ is concave in $k$. The supporting plane therefore bounds the entire objective above by a strictly concave function tangent at the candidate. Strictness in $k$ follows from the two distinct powers in $Q$. Its gradient vanishes there, proving global uniqueness even if the original positive-payoff domain is not convex. Thus the coefficient has a unique optimum.
-
-
-
-The maximizer varies continuously by uniqueness and the uniform bounds on compact exponent intervals in the existence proof. Comparing the two maximizing inequalities for different exponents shows $x_\beta$ increases weakly as $\beta$ falls. In fact $x_\beta\to\infty$ as $\beta\downarrow\theta$. Otherwise along a bounded sequence scale stays bounded above since $x>z_D(dK+\ell I)/a(K)$, and bounded away from zero since the coefficient is bounded below by a fixed positive candidate and $a(K)\to0$. The normalized demand then stays in a compact interior interval and the payoff stays positive. A limiting pair would attain the global maximum at $\theta$ and obey the same first-order conditions. But there
-
-\begin{equation*}
-\alpha\le\eta=q-\gamma/\theta+(\gamma-q)f/[\theta(f-U)]
-<\gamma(1-1/\theta)=\alpha,
-\end{equation*}
-
-an impossibility. Here $q<\gamma$ and $\theta(f-U)>f$ follow as before.
-
-
-
-\emph{Part (ii): allocation (analytical static allocation; equilibrium allocation numerical).} Consider a firm that enters before the switch against an installed rival. Once both firms are installed no decision remains, so its installed value is $A_{\text{eff},i}X - \delta K_i/r$ with $A_{\text{eff},i}$ given by \texttt{eq-a-eff-duopoly}, exactly, for the claim that operates forever. Write the Tullock contest payoff over the regime-relevant capacity measure $u$ (with rival measure $\bar{u}$ fixed) as $f(u) = u^{2\alpha} / (u^\alpha + \bar{u}^\alpha)$. Differentiating,
+\emph{Proposition 4(ii) and Numerical Finding 1(ii): allocation (analytical static allocation; equilibrium allocation numerical).} Consider a firm that enters before the switch against an installed rival. Once both firms are installed no decision remains, so its installed value is $A_{\text{eff},i}X - \delta K_i/r$ with $A_{\text{eff},i}$ given by \texttt{eq-a-eff-duopoly}, exactly, for the claim that operates forever. Write the Tullock contest payoff over the regime-relevant capacity measure $u$ (with rival measure $\bar{u}$ fixed) as $f(u) = u^{2\alpha} / (u^\alpha + \bar{u}^\alpha)$. Differentiating,
 
 \begin{equation*}
 f'(u) = \alpha\, u^{\alpha - 1}\, s\,(2 - s), \qquad s = \frac{u^\alpha}{u^\alpha + \bar{u}^\alpha}:
@@ -764,7 +711,7 @@ the marginal contest revenue is the standalone marginal revenue $\alpha u^{\alph
 \frac{\partial A_{\text{eff},i}}{\partial \phi_i}\bigg|_{\phi_i = \phi_j = \phi} = \alpha K_i^\alpha\, s\,(2 - s)\,\bigl[-w_L (1-\phi)^{\alpha-1} + w_H \phi^{\alpha-1}\bigr].
 \end{equation*}
 
-The multiplier cancels, leaving the single-firm condition of Proposition 1, Step 5, whose unique zero is $\phi^*$. Hence, for any capacity pair, a common allocation $\phi$ is a critical point of the entrant's allocation problem if and only if $\phi = \phi^*$: against a rival at $\phi^*$ the entrant's allocation condition is the single firm's. Lemma 2 makes this critical point the unique global maximum against that rival and gives a unique static best response to every other rival allocation.
+The multiplier cancels, leaving the single-firm condition of Proposition 1 (Step 5), whose unique zero is $\phi^*$. Hence, for any capacity pair, a common allocation $\phi$ is a critical point of the entrant's allocation problem if and only if $\phi = \phi^*$: against a rival at $\phi^*$ the entrant's allocation condition is the single firm's. Lemma 2 makes this critical point the unique global maximum against that rival and gives a unique static best response to every other rival allocation.
 
 
 
@@ -838,7 +785,7 @@ B_L=\frac{x-s(x/s)^n}{r+\lambda-\mu_L}.
 
 
 
-This is discounted demand exposure until exit or switching, by subtracting the continuation at first passage to $s$ from the perpetual L integral. Smooth pasting removes exit-time derivatives in equity. Thus $E_N|_C=\alpha N^{\alpha-1}B_L-\delta A$ and $E_C=-A$. For par debt $C=r_c\ell I$, so
+This is discounted demand exposure until exit or switching, by subtracting the continuation at first passage to $s$ from the perpetual L integral. Smooth pasting removes exit-time derivatives in equity. Thus $E_N|_C=\alpha N^{\alpha-1}B_L-\delta A$ and $E_C=-A$. For par debt $C=r_c\ell I$ (with exogenous par coupon rate $r_c$), so
 
 \begin{equation*}
 \boxed{\phi_L=1-\frac1K
@@ -866,27 +813,6 @@ Both partials include movements of the recovery and default boundaries. This is 
 \end{equation*}
 
 This follows by adding $\rho(F-L^*)$ to the continuation equation. It is nonnegative on any smooth region where immediate leadership solves the assigned stopping problem. With these boundary values, killed Itô verification on compact subintervals proves local indifference. Conditional on the demand path and no switch, the probability neither invests by time $t$ inside that interval is $\exp(-2\int_0^t\rho(X_u)du)$. This does not specify play at rent equalization, simultaneous investment, or continuation in the preemption region. A global symmetric equilibrium needs those choices.
-
-
-
-\emph{Allocation alone.} Write $p=1/(1-\alpha)$, $t=\lambda_{\mathrm{true}}A_H$, $z=\lambda_{\mathrm{belief}}A_H$. At common entry demand and capacity, the belief chooses $\phi=z^p/(1+z^p)$, so the only belief-dependent revenue factor and its slope are
-
-\begin{equation*}
-G_t(z)=\frac{1+t z^{p-1}}{(1+z^p)^\alpha},\qquad
-G'_t(z)=(p-1)(t-z)\frac{z^{p-2}}{(1+z^p)^{1+\alpha}}.
-\end{equation*}
-
-The following are global comparisons for any finite matched pair with positive arrival rates, in the single-firm going-concern problem.
-
-
-
-* \textbf{Equal level errors.} If $\alpha\le1/2$, the pessimist loses strictly more. The weight multiplying $t-z$ decreases strictly, so integrating equal distances on each side proves the claim. * \textbf{Equal errors in expected years.} Under the same condition the optimist loses strictly more. Substitute $z\mapsto1/z$, $t\mapsto1/t$ and use $G_t(z)=tG_{1/t}(1/z)$. This reverses the sides. * \textbf{Equal log errors.} For any $0<\alpha<1$, the pessimist loses more exactly when $\lambda_{\mathrm{true}}>r-\mu_H$. At equality the losses agree. Indeed at distance $s>0$ the ratio of the optimistic to pessimistic marginal loss magnitudes in log coordinates is
-
-\begin{equation*}
-\left[\frac{e^{ps}+t^p}{1+t^p e^{ps}}\right]^{1+\alpha}.
-\end{equation*}
-
-Its sign relative to one is independent of $s$, which proves the integrated result.
 
 
 
@@ -954,17 +880,19 @@ p=\frac{[F(X_L)-L^*(X_L)](x_0/X_L)^b}{V_F}.
 
 \subsection*{B. Numerical Verification Methods}
 
-\emph{Installed value by discounted expectation.} Both \texttt{eq-installed-value-H} and \texttt{eq-installed-value-L} are special cases of the same construction: the value of installed capacity is the expected discounted flow of revenue net of the operating cost, $V = \mathbb{E}\bigl[\int_0^\infty e^{-rt} \bigl(\pi_t - \delta K\bigr)\, dt\bigr]$, under the risk-adjusted discounting convention documented later in this appendix. In the absorbing H-regime, flow revenue is $\pi_t = X_t (\phi K)^\alpha$ with $X_t$ a GBM of drift $\mu_H$, so $\mathbb{E}[X_t] = X_0 e^{\mu_H t}$ and
+\subsubsection*{Supporting Derivations and Operating Assumptions}
+
+\emph{Installed value by discounted expectation.} Both \texttt{eq-installed-value-H} and \texttt{eq-installed-value-L} compute $V = \mathbb{E}\bigl[\int_0^\infty e^{-rt} (\pi_t - \delta K)\, dt\bigr]$ under the risk-adjusted discounting convention below. In the absorbing H-regime, $\pi_t = X_t (\phi K)^\alpha$ with $\mathbb{E}[X_t] = X_0 e^{\mu_H t}$ gives
 
 \begin{equation*}
 \mathbb{E}\left[\int_0^\infty e^{-rt} X_t\, dt\right] (\phi K)^\alpha = (\phi K)^\alpha \int_0^\infty e^{-(r-\mu_H)t} X_0\, dt = \frac{X_0 (\phi K)^\alpha}{r - \mu_H},
 \end{equation*}
 
-which is finite because (A1) requires $r > \mu_H$; the operating-cost flow contributes $-\delta K \int_0^\infty e^{-rt}\, dt = -\delta K/r$, and summing the two terms gives \texttt{eq-installed-value-H.} In the L-regime the regime switch arrives at rate $\lambda$ and is absorbing, so before the switch $X_t$ has drift $\mu_L$ and the switch time $\tau$ is exponential with parameter $\lambda$, independent of the driving Brownian motion. Splitting the integral at $\tau$ and using the expectation over the exponential switch time $\tau$ to integrate out the random switch time gives the effective discount rate $r - \mu_L + \lambda$ on the pre-switch inference flow, and the term $\lambda/(r - \mu_L + \lambda)$ multiplying the post-switch training value $A_H X (\phi K)^\alpha$: this is exactly the two terms of \texttt{eq-a-eff}, with the second term the Laplace transform of the exponential switching time evaluated at the L-regime net discount rate. When the model is extended to the duopoly, the same construction applies with flow revenue replaced by the contest-weighted flows $\pi_i^L(X, \mathbf{K}, \boldsymbol\phi)$ and $\pi_i^H(X, \mathbf{K}, \boldsymbol\phi)$ of \texttt{eq-contest-L} and \texttt{eq-contest-H}, holding rival capacity and allocation fixed: because the contest shares $s_i^L$ and $s_i^H$ do not depend on $X$, they factor out of the expectation exactly as $(\phi K)^\alpha$ does in the single-firm case, giving \texttt{eq-a-eff-duopoly} and $V_i^H(X) = A_H X (\phi_i K_i)^\alpha s_i^H - \delta K_i/r$ with no change to the discounting argument.
+finite by (A1) ($r > \mu_H$); subtracting $\delta K/r$ yields \texttt{eq-installed-value-H.} In the L-regime, splitting the integral at the independent exponential switch time $\tau \sim \mathrm{Exp}(\lambda)$ yields effective discount rate $r - \mu_L + \lambda$ on pre-switch inference flow and Laplace weight $\lambda/(r - \mu_L + \lambda)$ on post-switch training value $A_H X (\phi K)^\alpha$, producing \texttt{eq-a-eff.} In duopoly, contest shares $s_i^L$ and $s_i^H$ do not depend on $X$ and factor out identically, yielding \texttt{eq-a-eff-duopoly} and $V_i^H(X) = A_H X (\phi_i K_i)^\alpha s_i^H - \delta K_i/r$.
 
 
 
-\emph{Smooth pasting for the H-regime trigger.} Written in full, the option value in the absorbing regime is
+\emph{Smooth pasting for the H-regime trigger.} Below $X_H^*$, the H-regime option value is
 
 \begin{equation*}
 \tag*{[\texttt{eq-option-H}]}
@@ -973,25 +901,17 @@ F_H(X) = \left(V_H(X_H^*, K_H^*, \phi_H^*) - I(K_H^*)\right) \left(\frac{X}{X_H^
 
 
 
-that is, $F_H(X) = B_H X^{\beta_H}$. \texttt{eq-trigger-H} follows from the two standard boundary conditions on the option value $F_H(X) = B_H X^{\beta_H}$ at the unknown trigger $X_H^*$: value matching, $B_H (X_H^*)^{\beta_H} = V_H(X_H^*, K, \phi) - I(K)$, equates the option value to the net payoff from exercising, and smooth pasting, $\beta_H B_H (X_H^*)^{\beta_H - 1} = \partial V_H/\partial X = A_H(\phi K)^\alpha$, equates the slopes so that the free boundary is chosen optimally rather than arbitrarily. Dividing smooth pasting by value matching eliminates the unknown coefficient $B_H$ and leaves one equation in $X_H^*$,
+or $F_H(X) = B_H X^{\beta_H}$. Dividing smooth pasting ($\beta_H B_H (X_H^*)^{\beta_H - 1} = A_H (\phi K)^\alpha$) by value matching ($B_H (X_H^*)^{\beta_H} = A_H(\phi K)^\alpha X_H^* - \delta K/r - c K^\gamma$) eliminates $B_H$,
 
 \begin{equation*}
 \frac{\beta_H}{X_H^*} = \frac{A_H (\phi K)^\alpha}{A_H (\phi K)^\alpha X_H^* - \delta K/r - cK^\gamma},
 \end{equation*}
 
-which rearranges to \texttt{eq-trigger-H} once $A_H (\phi K)^\alpha X_H^*$ is isolated on one side; back-substituting into value matching then gives $B_H$. The same two conditions, applied to $F_L(X) \propto X^{\beta_H}$ and to $A_{\text{eff}}(\phi^*, K^*)$ in place of $A_H(\phi K)^\alpha$, give the pure-power trigger \texttt{eq-trigger-phi} by the identical algebra, which is why the two triggers share the option-premium factor $\beta_H/(\beta_H-1)$.
+which rearranges to \texttt{eq-trigger-H.} Replacing $A_H (\phi K)^\alpha$ by $A_{\text{eff}}(\phi^*, K^*)$ gives \texttt{eq-trigger-phi} by identical algebra.
 
 
 
-In full, the liquidation value in \texttt{eq-recovery} is
-
-\begin{equation*}
-\Lambda(X) = \begin{cases} a_i X - c_i + (c_i - a_i X_I)\left(\dfrac{X}{X_I}\right)^{\beta_L^-} & X > X_I, \\ 0 & X \leq X_I, \end{cases}
-\end{equation*}
-
-with $a_i = [(1-\phi_i)K_i]^\alpha s_i^L/(r - \mu_L + \lambda)$ the inference revenue coefficient, $c_i = \delta(1-\phi_i)K_i/r$ the operating cost of the inference capacity, and $X_I = [\beta_L^-/(\beta_L^- - 1)]\, c_i/a_i$. The liquidation value is that of the inference business to an owner who carries the same perpetual cost $\delta$ per unit of capacity as the firm, which is the cost that brings the firm to $X_D$ in the first place, and who, like the unlevered firm, may shut the business down: $X_I$ is \texttt{eq-default-boundary} applied to the inference business alone at a zero coupon, and $\Lambda$ is that business's unlevered asset value in the same single-boundary form as $U$. As in \texttt{leland1994corporate}, what creditors take over is an asset value. Without the option term, $a_i X - c_i$ plus the training business is exactly the installed value \texttt{eq-installed-value-L.} Revenue is concave in capacity and the operating cost linear, so moving capacity into training raises inference revenue per unit of inference capacity and lowers $X_I$.
-
-
+\subsubsection*{Entry Game in the Exact Primitives}
 
 \emph{Claims before the switch.} Fix the leader's policy $(K_L, \phi_L)$ and write $T_L = \phi_L K_L$ and $N_L = (1-\phi_L)K_L$ for its training and inference capacity. Every claim $V$ held in regime $L$ solves
 
@@ -1012,20 +932,12 @@ to which multiples of $X^{\beta_L^-}$ and $X^{\beta_L^+}$ are added as boundary 
 
 
 
-\textbf{The nested pure-power game: leader scale.} The nested game holds the leader's $(K_L, \phi_L)$ at the single-firm pure-power policy of \texttt{sec-single-firm.} Because $X_P$ equalizes rents against an $L(\cdot)$ evaluated at that fixed scale, the preemption discount inherits the convention, and this block reports how much inside the nested game. The alternative solved here lets the leader choose scale and allocation \emph{for entry at the entry point itself}: the leader's value of entering at $X$ is the upper envelope
+\subsubsection*{Single-Firm Exact Solver, Coupled Shutdown, and Exit-Rights Parity}
+
+\textbf{Coupled shutdown boundary.} The single-boundary shutdown formula (\texttt{eq-default-boundary}), which Proposition 2 uses, is compared with the fully coupled regime-switching system, which the entry game of Numerical Finding 1 and the shutdown-risk exhibits of Internet Appendix F use: the H-regime continuation value has the closed Leland form $E_H(X) = A_H(\phi K)^\alpha s^H X - (\delta K + C_D)/r + D_H X^{\beta_H^-}$, whose shutdown-option term forces an additional particular solution in the L-regime ODE; value matching and smooth pasting at the boundary then determine $X_D$ jointly with the homogeneous coefficient $A_-$. Away from resonance the additional term is $C_2 X^{\beta_H^-}$, with $C_2=-\lambda D_H/Q_L(\beta_H^-)$ and $Q_L(b)=(\sigma^2/2)(b-\beta_L^-)(b-\beta_L^+)$. Hence the boundary coefficient $G\equiv C_2(\beta_L^- - \beta_H^-)=2\lambda D_H/[\sigma^2(\beta_H^- - \beta_L^+)]$ extends continuously through resonance, where $\beta_H^-=\beta_L^-=\beta$ and the particular term is $-G X^\beta\ln X$. Because $A_-$ enters both boundary conditions linearly, the combination $\beta_L^- E(X_D) - X_D E'(X_D) = 0$ eliminates it exactly, reducing the coupled system to a single equation,
 
 \begin{equation*}
-L^{\text{re}}(X) = \max_{K, \phi}\, L(X; K, \phi),
-\end{equation*}
-
-with the follower best-responding to the chosen $(K, \phi)$, and the trigger solves the fixed point $L^{\text{re}}(X_P) = F\bigl(X_P; K_L^{\text{re}}(X_P), \phi_L^{\text{re}}(X_P)\bigr)$. Everything else is held fixed (the unconditional-$A_{\text{eff}}$ discounting, the single default boundary, the par-debt convention), so the comparison isolates the leader-scale convention alone. Computationally, the envelope gap is evaluated on a 40-point log grid over $(10^{-3} X_L^{\text{mono}},\, X_L^{\text{mono}})$ with the leader's two-dimensional Nelder--Mead optimizer warm-started along the grid (a 6-point deterministic multistart at the first node), the first up-crossing is refined with Brent's method, and the resulting policy is re-checked against the 16-start follower solver. Exactly one up-crossing is found in each case reported.
-
-
-
-\textbf{Coupled default boundary.} The single-boundary default formula (\texttt{eq-default-boundary}), which Proposition 2 uses, is compared with the fully coupled regime-switching system, which the entry game of Proposition 3 and the credit exhibits of Internet Appendix H use: the H-regime equity has the closed Leland form $E_H(X) = A_H(\phi K)^\alpha s^H X - (C_D + \delta K)/r + D_H X^{\beta_H^-}$, whose default-option term forces an additional particular solution in the L-regime equity ODE; value matching and smooth pasting at the boundary then determine $X_D$ jointly with the homogeneous coefficient $A_-$. Away from resonance the additional term is $C_2 X^{\beta_H^-}$, with $C_2=-\lambda D_H/Q_L(\beta_H^-)$ and $Q_L(b)=(\sigma^2/2)(b-\beta_L^-)(b-\beta_L^+)$. Hence the boundary coefficient $G\equiv C_2(\beta_L^- - \beta_H^-)=2\lambda D_H/[\sigma^2(\beta_H^- - \beta_L^+)]$ extends continuously through resonance, where $\beta_H^-=\beta_L^-=\beta$ and the particular term is $-G X^\beta\ln X$. Because $A_-$ enters both boundary conditions linearly, the combination $\beta_L^- E(X_D) - X_D E'(X_D) = 0$ eliminates it exactly, reducing the coupled system to a single equation,
-
-\begin{equation*}
-A_{\text{eff}}\,(\beta_L^- - 1)\,X_D - \beta_L^- N + G\,X_D^{\beta_H^-} = 0, \qquad N = \frac{C_D + \delta K}{r},
+A_{\text{eff}}\,(\beta_L^- - 1)\,X_D - \beta_L^- N + G\,X_D^{\beta_H^-} = 0, \qquad N = \frac{\delta K + C_D}{r},
 \end{equation*}
 
 
@@ -1036,13 +948,15 @@ whose economically relevant root (the continuation of the single-boundary root a
 \frac{X_D^0 - X_D}{X_D^0} \;\approx\; \eta = \frac{G\,(X_D^0)^{\beta_H^- - 1}}{A_{\text{eff}}\,(\beta_L^- - 1)} > 0,
 \end{equation*}
 
-where $G<0$ for every $\lambda>0$ because $D_H>0$ and $\beta_H^-<0<\beta_L^+$. The exact equation gives $A_{\text{eff}}(1-\beta_L^-)(X_D^0-X_D)=-G X_D^{\beta_H^-}>0$. At the installed single-firm policy ($K=0.01578$, $\phi=0.70$, $\ell=0.40$), the exact relative bias rises from 0.19\\% at $\lambda=0.01$ to 3.1\\% at baseline ($\lambda=0.10$, first-order estimate 2.9\\%), 11.5\\% at $0.50$ and 19\\% at $2.0$. The scalar equation presumes that the claim held after the switch is alive at the L-regime boundary, that is $X_D^L \geq X_D^H$. That holds for an installed single firm and fails for a small firm facing a large rival, which survives before the switch only on the prospect of the switch: for the baseline leader against the baseline follower's capacity the post-switch boundary is the higher of the two. The entry game therefore solves the boundary from the piecewise forcing, in which the post-switch claim is zero below its own boundary, and reproduces the scalar equation to ten digits where its premise holds.
+where $G<0$ for every $\lambda>0$ because $D_H>0$ and $\beta_H^-<0<\beta_L^+$. The exact equation gives $A_{\text{eff}}(1-\beta_L^-)(X_D^0-X_D)=-G X_D^{\beta_H^-}>0$. At the installed single-firm policy ($K=0.01578$, $\phi=0.70$, with the relative bias independent of the fixed coupon $C_D \ge 0$ by homogeneity in $(X, N)$), the exact relative bias rises from 0.19\\% at $\lambda=0.01$ to 3.1\\% at baseline ($\lambda=0.10$, first-order estimate 2.9\\%), 11.5\\% at $0.50$ and 19\\% at $2.0$. The scalar equation presumes that the claim held after the switch is alive at the L-regime boundary, that is $X_D^L \geq X_D^H$. That holds for an installed single firm and fails for a small firm facing a large rival, which survives before the switch only on the prospect of the switch: for the baseline leader against the baseline follower's capacity the post-switch boundary is the higher of the two. The entry game therefore solves the boundary from the piecewise forcing, in which the post-switch claim is zero below its own boundary, and reproduces the scalar equation to ten digits where its premise holds.
 
 
 
-\subsubsection*{Numerical Finding 1 (Dario's dilemma)}
+\subsubsection*{Numerical Finding 2 (Dario's dilemma for the duopoly leader)}
 
-\emph{Definitions.} A firm with belief $\lambda_{\text{invest}}$ follows the policy that solves the single-firm problem of Proposition 1 at that belief: with precommitted post-switch scale, the trigger, capacity and training fraction of part (iii); with scale chosen at the switch, the trigger and capacity of that problem when the waiting margin \texttt{eq-waiting-margin} is below one, and waiting for the switch otherwise. The policy is then valued under $\lambda_{\text{true}}$. Below its trigger $\bar{X}$ a policy "install $(K, \phi)$ at $\bar{X}$" is worth, by Step 7 of the proof of Proposition 1,
+\subsubsection*{Single-firm Dario's dilemma (precommitted post-switch scale)}
+
+\emph{Definitions.} A firm with belief $\lambda_{\text{invest}}$ follows the policy that solves the single-firm problem at that belief: with precommitted post-switch scale, the trigger, capacity and training fraction of Proposition IA.1; with scale chosen at the switch, the trigger and capacity of Lemma 1(ii) when the waiting margin \texttt{eq-waiting-margin} is below one, and waiting for the switch otherwise. The policy is then valued under $\lambda_{\text{true}}$. Below its trigger $\bar{X}$ a policy "install $(K, \phi)$ at $\bar{X}$" is worth, by Step 7 of Internet Appendix A,
 
 \begin{equation*}
 V(X_0) = S(X_0) + \left[A_{\text{eff}}(\phi, K)\bar{X} - \frac{\delta K}{r} - I(K) - S(\bar{X})\right]\left(\frac{X_0}{\bar{X}}\right)^{\beta_L^+},
@@ -1052,32 +966,26 @@ where $S$ is the value of never investing before the switch (with the post-switc
 
 
 
-\textbf{The nested pure-power game: separable reduction of the follower problem.} Proposition 3(i) is the exact counterpart of this reduction, with all capacity in training and $A_H$ in place of $g(\phi)$. In the nested game the follower enters before the switch and chooses $\phi_F$. At a common training fraction $\phi_F = \phi_L = \phi$, the Tullock denominators factor, since $[(1-\phi)K_F]^\alpha + [(1-\phi)K_L]^\alpha = (1-\phi)^\alpha (K_F^\alpha + K_L^\alpha)$ and likewise for the training measure, so the follower's effective revenue coefficient separates exactly as in Proposition 1:
+\subsubsection*{Baseline Summary, Admissibility, and Nested Pure-Power Approximation}
 
-\begin{equation*}
-A_{\text{eff},F} = g(\phi) \cdot \frac{K_F^{2\alpha}}{K_F^\alpha + K_L^\alpha},
-\end{equation*}
-
-
-
-with $g(\phi) = w_L (1-\phi)^\alpha + w_H \phi^\alpha$. The allocation FOC is then exactly the single-firm condition (the nested-game counterpart of the critical-point statement of Proposition 3(ii)), and the capacity FOC reduces to a single equation with \emph{effective revenue elasticity} $\alpha(2 - s_F)$, where $s_F = K_F^\alpha/(K_F^\alpha + K_L^\alpha)$:
-
-\begin{equation*}
-\alpha \beta_H\,\bigl(2 - s_F(K_F)\bigr)\, \Theta_\ell(K_F) = (\beta_H - 1)\, K_F\, \Theta_\ell'(K_F),
-\end{equation*}
-
-where $\Theta_\ell(K) = \delta K / r + c[1 - \ell(1 - r_c/r)]K^\gamma$ is the leverage-adjusted total cost. The left-hand bracket $\alpha\beta_H(2 - s_F) - (\beta_H - 1)K\Theta_\ell'/\Theta_\ell$ is strictly decreasing in $K$ ($s_F$ is increasing and $K\Theta_\ell'/\Theta_\ell$ rises from 1 to $\gamma$), so the interior optimum is \emph{unique} whenever $(\beta_H - 1)/(2\alpha\beta_H) < 1$ and $(\beta_H - 1)/(\alpha\beta_H) > 1/\gamma$. The first condition is weaker than (A2)'s upper bound because the follower's small-$K$ elasticity is $2\alpha$ (share gains compound the standalone revenue gain), so the follower's problem remains well-posed in part of the region where the single-firm problem degenerates. The scalar solution agrees with the two-dimensional Nelder--Mead optimizer to a relative tolerance of $10^{-6}$ at baseline (with and without leverage), which the test suite of the replication package enforces as an automated check; the elasticity wedge $\alpha(2 - s_F) > \alpha$ is the analytical source of the large follower scale ($K_F \gg K_L$) in the nested game, and the same wedge appears in the exact follower's condition of Proposition 3(i).
-
-
-
-\textbf{L-regime insufficiency condition.} The L-regime insufficiency condition of \texttt{sec-single-firm} is
+\textbf{L-regime insufficiency condition.} The descriptive condition of \texttt{sec-single-firm} is
 
 \begin{equation*}
 \tag*{[\texttt{eq-l-insufficiency}]}
 \frac{1 - 1/\beta_L^+}{\alpha} \geq 1,
 \end{equation*}
 
-and the ratio is $1.67$ at the baseline. At the baseline ($\beta_L^+ \approx 3.01$), this is $\alpha \leq 1 - 1/\beta_L^+ \approx 0.67$. The baseline $\alpha = 0.40$ satisfies it, and it holds throughout the admissible sensitivity range $\alpha \in [0.37, 0.53]$, because the upper end of the (A2) window for $\alpha$ at baseline is $0.534$. The condition is descriptive: no result depends on it, and the exact problem of Proposition 1 is solved without reference to it.
+equal to $1.67$ at baseline ($\beta_L^+ \approx 3.01$, i.e. $\alpha \leq 0.67$), and satisfied throughout the (A2)-admissible $\alpha$ window. No solution in the model of record depends on it.
+
+
+
+At a common training fraction $\phi_F = \phi_L$, Tullock shares factor out of $A_{\text{eff},F} = g(\phi) K_F^{2\alpha}/(K_F^\alpha + K_L^\alpha)$, so $\phi_F^* = \phi^*$ and the follower's capacity condition reduces to the unique scalar root
+
+\begin{equation*}
+\alpha \beta_H\,\bigl(2 - s_F(K_F)\bigr)\, \Theta_\ell(K_F) = (\beta_H - 1)\, K_F\, \Theta_\ell'(K_F),
+\end{equation*}
+
+with leverage-adjusted cost $\Theta_\ell(K) = \delta K/r + c[1 - \ell(1 - r_c/r)]K^\gamma$ (exogenous par coupon rate $r_c$). At baseline ($\ell = 0$), the share $s_F = 0.8115$ lifts the follower's effective elasticity from $\alpha = 0.40$ to $\alpha(2 - s_F) = 0.4754$; substituting that elasticity into \texttt{eq-K-H} reproduces $K_F = 0.25882$ and $K_F/K_L = 38.48$ directly, showing that large follower scale arises jointly from the Tullock elasticity wedge and proximity to (A2)'s upper bound ($\mathrm{d}\ln K^*/\mathrm{d}\ln\alpha \approx 24$).
 
 
 
@@ -1098,47 +1006,7 @@ and reduces to the $\phi^*$ of Proposition 1 at $\kappa = 0$. The pre-switch tra
 
 
 
-\subsection*{F. Single-Firm Illustrations in Regime $H$}
-
-\subsection*{G. A Normalized Scale-Gap Diagnostic}
-
-1. \textbf{Assets-in-place}: the value of existing installed capacity at current demand, incorporating both L-regime inference revenue and H-regime continuation value through $A_{\text{eff}}$.
-
-\begin{equation*}
-V_{\text{AIP}} = A_{\text{eff}}(\phi, K_{\text{installed}}) \cdot X - \frac{\delta K_{\text{installed}}}{r}.
-\end{equation*}
-
-
-
-2. \textbf{Capacity gap value}: the shortfall of the current installed base relative to the optimally sized project,
-
-\begin{equation*}
-V_{\text{gap}} = \max\{\text{NPV}(K^*, \phi^*) - V_{\text{AIP}},\; 0\},
-\end{equation*}
-
-where $\text{NPV}(K^*, \phi^*)$ is the net (of the full investment cost $I(K^*)$) present value of the optimally sized greenfield project. This is a comparative-statics measure of distance to optimal scale, namely how far the firm's gross installed-asset value falls short of the net value of a full-scale deployment. It is not the NPV of incremental expansion from the installed base (which would credit the firm for capacity already sunk), and it is not a forward-looking option value. Because the benchmark nets out the entire investment cost while assets-in-place are gross of sunk costs, the gap reaches zero before $K_{\text{installed}}$ reaches $K^*$.
-
-
-
-The value of the possibility of transitioning from $L$ to $H$ does not appear as a third additive term: it is embedded in \emph{both} quantities through the effective revenue coefficient $A_{\text{eff}}(\phi, \cdot)$, which already weights the H-regime continuation value by the arrival rate $\lambda$ and the training allocation $\phi$. The scale-gap index is then
-
-\begin{equation*}
-g(K_{\text{installed}}) = \frac{V_{\text{gap}}}{V_{\text{AIP}} + V_{\text{gap}}} \in [0, 1].
-\end{equation*}
-
-
-
-\subsection*{H. Credit Spreads and Default Probabilities}
-
-\textbf{Credit spreads.} For debt with coupon flow $C_D$, the credit spread is:
-
-\begin{equation*}
-\text{spread} = \frac{C_D}{D(X)} - r,
-\end{equation*}
-
-where $D(X)$ is the market value of the debt at its issuance demand $X$ (which differs from the default-free value $C_D/r$ because of default risk), $C_D = r_c \ell I(K)$ under par debt and the coupon at which $D(X) = \ell I(K)$ under fairly priced debt, and the reference rate is the model's discount rate $r$ (the WACC), not a risk-free rate. Under fairly priced debt the spread is the coupon rate on the proceeds less $r$. The debt values below are those of the entry game (Internet Appendix B): the boundary is the one of the coupled regime-switching problem, default can occur after the switch at the H-regime boundary, and recovery follows \texttt{eq-recovery.} Because leverage and the coupon rate are exogenous stress-test parameters (\texttt{sec-model}), the leverage gradients below describe the model's response to an imposed debt burden at a fixed policy, not an optimally chosen capital structure.
-
-
+\subsection*{F. Shutdown Risk and Financing Sensitivity}
 
 \textbf{First passage from entry.} Hold the boundary $D$ and the entry-regime drift $\mu_s$ fixed. From $x>D$, log distance follows $z+\nu t+\sigma W_t$, with $z=\log(x/D)>0$, $\nu=\mu_s-\sigma^2/2$ of either sign, and $\sigma>0$. Write $\tau$ for its first hit of zero, $s_T=\sigma\sqrt T$ for $T>0$, and $\Phi$ for the standard normal CDF. The Brownian first-passage formula gives
 
@@ -1163,6 +1031,70 @@ Integrating the tilted density from zero to $T$ gives $e^{(w-\nu)z/\sigma^2}F_w(
 \tag*{[\texttt{eq-passage-switch}]}
 \Pr(\tau\le T,\ \tau<S)=e^{(w-\nu)z/\sigma^2}\Phi((-z-wT)/s_T)+e^{-(w+\nu)z/\sigma^2}\Phi((-z+wT)/s_T).
 \end{equation*}
+
+
+
+\textbf{The follower under fairly priced debt.} Assume $0<\ell<1$ and zero recovery after the switch (when inference earns nothing). Let $a(K)=A_H K^\alpha s_F(K)$, $\eta=\alpha(2-s_F)$, $z_D=j/(j-1)$ with $j=\beta_H^-<0$, $h=\beta_H$, $d=\delta/r$, $I=cK^\gamma$, and use the normalized demand $y=a(K)x/Q$ with $Q=dK+C/r$. For $y>z_D$ define
+
+\begin{equation*}
+w=(y/z_D)^j,\quad f=y-1+(1-z_D)w,\quad Y=y-z_Dw,
+\end{equation*}
+
+
+
+\begin{equation*}
+R=\ell/(1-w),\quad A=-jRw/[(1-w)(1-\ell)].
+\end{equation*}
+
+Fair pricing gives $C=rRI$, $Q=dK+RI$ and $x=yQ/a(K)$. Write $U=(1-\ell)I/Q$. The entry payoff is $Q(f-U)$. In these coordinates there is no inner coupon iteration.
+
+
+
+At fixed scale $\partial_{\log y}\log Q=-AU$. Differentiating the option coefficient $Q(f-U)x^{-h}$ gives
+
+\begin{equation*}
+Y-AUf=h(f-U)(1-AU).
+\end{equation*}
+
+
+
+Consequently, putting $Z=f-Y/h$ and $B=1+A(1-1/h)f$, the relevant solution is
+
+\begin{equation*}
+\boxed{U=\frac{2Z}{B+\sqrt{B^2-4AZ}},\qquad
+K=\left(\frac{dU}{c(1-\ell-RU)}\right)^{1/(\gamma-1)}.}
+\end{equation*}
+
+
+
+At fixed $y$ the scale elasticity of $Q$ is $q=1+(\gamma-1)RU/(1-\ell)$. The remaining condition is
+
+\begin{equation*}
+\eta(K)=q-\gamma/h+(\gamma-q)\frac{f}{h(f-U)}.
+\end{equation*}
+
+Thus for a given rival only one scalar inversion remains. Equivalently call the right side $e$, set $s_F=2-e/\alpha$ and recover $T_L=K[(1-s_F)/s_F]^{1/\alpha}$, $X_F=yQ/a(K)$ and the spread $r(R/\ell-1)$. Retain $0<s_F\le1$, $0<U<f$, $RU<1-\ell$ and $AU<1$.
+
+
+
+For uniqueness take $k=\log K$, $t=\log y$, $P=\log Q$, $G=\log f$, $J=\log[(1-\ell)I]$. The log coefficient is
+
+\begin{equation*}
+\log(e^{P+G}-e^J)-hP-ht+h\log a.
+\end{equation*}
+
+The first term is concave in its displayed inputs on $P+G>J$ by the log-difference identity. At an admissible stationary point the total coefficient on $P$ in its supporting plane is $f/(f-U)-h<0$. The coefficient on $G$ is positive. Now $P$ is convex in $(k,t)$ by log-sum-exp and convexity of $-\log(1-w)$, $G$ is strictly concave in $t$ by the decreasing elasticity proved in Internet Appendix A (Proof of Proposition 4(i)), $J$ is affine, and $\log a$ is concave in $k$. The supporting plane therefore bounds the entire objective above by a strictly concave function tangent at the candidate. Strictness in $k$ follows from the two distinct powers in $Q$. Its gradient vanishes there, proving global uniqueness even if the original positive-payoff domain is not convex. Thus the coefficient has a unique optimum.
+
+
+
+The maximizer varies continuously by uniqueness and the uniform bounds on compact exponent intervals in the existence proof. Comparing the two maximizing inequalities for different exponents shows $x_\beta$ increases weakly as $\beta$ falls. In fact $x_\beta\to\infty$ as $\beta\downarrow\theta$. Otherwise along a bounded sequence scale stays bounded above since $x>z_D(dK+\ell I)/a(K)$, and bounded away from zero since the coefficient is bounded below by a fixed positive candidate and $a(K)\to0$. The normalized demand then stays in a compact interior interval and the payoff stays positive. A limiting pair would attain the global maximum at $\theta$ and obey the same first-order conditions. But there
+
+\begin{equation*}
+\alpha\le\eta=q-\gamma/\theta+(\gamma-q)f/[\theta(f-U)]
+<\gamma(1-1/\theta)=\alpha,
+\end{equation*}
+
+an impossibility. Here $q<\gamma$ and $\theta(f-U)>f$ follow as before.
 
 
 

@@ -120,8 +120,8 @@ MISMATCH_SIZE = 0.8
 (0.02 and 0.18 around 0.10, the pair of `tbl-dilemma-pairs`)."""
 
 GAP_K_FRACS: tuple[float, float] = (0.1, 0.3)
-"""Installed-capacity fractions at which the scale-gap index of Internet
-Appendix G is evaluated, as fractions of the precommitted-scale K* (issue
+"""Installed-capacity fractions at which the exploratory scale-gap index
+is evaluated, as fractions of the precommitted-scale K* (issue
 #184; the earlier draft used the pure-power K^pp)."""
 
 ALPHA_GAME_BOUND = 0.5
@@ -320,6 +320,49 @@ def admissibility_window(
     return window
 
 
+_A2_WINDOW_PARAMETERS: tuple[str, ...] = ("r", "mu_H", "sigma", "alpha", "gamma")
+
+BASELINE_TABLE_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("mu_L", "$\\mu_L$", "L-regime drift (per year)"),
+    ("mu_H", "$\\mu_H$", "H-regime drift (per year)"),
+    ("sigma", "$\\sigma$", "Volatility (annualized)"),
+    ("r", "$r$", "Discount rate (WACC, per year)"),
+    ("lam", "$\\lambda$", "Arrival rate (per year)"),
+    ("alpha", "$\\alpha$", "Revenue elasticity"),
+    ("gamma", "$\\gamma$", "Cost convexity"),
+    ("c", "$c$", "Unit cost (normalization)"),
+    ("delta", "$\\delta$", "Operating cost rate (per year)"),
+)
+"""Rows of `@tbl-calibration`: parameter attribute, symbol, description."""
+
+
+def format_baseline_table(params: ModelParameters | None = None) -> str:
+    """Markdown body (header and rows) of `@tbl-calibration`.
+
+    Calls `admissibility_window` for the five parameters that enter (A2)
+    (``r``, ``mu_H``, ``sigma``, ``alpha``, ``gamma``) and writes ``does not
+    enter`` for ``mu_L``, ``lam``, ``c``, and ``delta``.
+    """
+    base = ModelParameters() if params is None else params
+    window = admissibility_window(base, _A2_WINDOW_PARAMETERS)
+    lines = [
+        "| Symbol | Parameter | Baseline | (A2) window |",
+        "|:------:|:----------|--------:|:------------|",
+    ]
+    for name, symbol, description in BASELINE_TABLE_ROWS:
+        value = float(getattr(base, name))
+        if name in window:
+            low, high = window[name]
+            if high == inf:
+                bounds = f"$({low:.3f}, \\infty)$"
+            else:
+                bounds = f"$({low:.3f}, {high:.3f})$"
+        else:
+            bounds = "does not enter"
+        lines.append(f"| {symbol} | {description} | {value:.2f} | {bounds} |")
+    return "\n".join(lines)
+
+
 # ----------------------------------------------------------------------
 # Objects at one parameterization
 # ----------------------------------------------------------------------
@@ -335,7 +378,7 @@ def allocation_thresholds(params: ModelParameters) -> dict[str, float]:
     """phi*, phi_underbar and phi_tilde in closed form at ``params``.
 
     None of the three involves the capacity problem, so they are defined
-    outside (A2) too (Proposition 1(i), Proposition 2(ii)).
+    outside (A2) too (Proposition 1, Proposition 2(ii)).
     """
     duopoly = DuopolyModel(params, leverage=0.0)
     return {
@@ -376,7 +419,7 @@ def single_firm_objects(params: ModelParameters) -> dict[str, float]:
         "pure_power_trigger_pct": float(error["trigger_pct"]),
         "pure_power_capacity_pct": float(error["capacity_pct"]),
     }
-    # Scale-gap index of Internet Appendix G at the precommitted-scale policy
+    # Exploratory scale-gap index at the precommitted-scale policy
     # (in percent, at K / K* = GAP_K_FRACS).
     pre = solution.precommitted
     gap = ValuationAnalysis(params).capacity_gap_decomposition(
@@ -1406,9 +1449,6 @@ JOINT_TABLE_ROWS: tuple[tuple[str, str, str, int], ...] = (
         "pct",
         1,
     ),
-    ("Pure-power trigger error (\\%)", "pure_power_trigger_pct", "level", 0),
-    ("Pure-power capacity error (\\%)", "pure_power_capacity_pct", "level", 0),
-    ("Scale-gap index at $K/K^* = 0.1$ (\\%)", "gap_fraction_low", "level", 0),
 )
 """Rows of `tbl-joint-sweep`: label, field, transformation, decimals."""
 

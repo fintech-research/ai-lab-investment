@@ -3,29 +3,33 @@ import AILabProofs.Proposition2
 set_option linter.style.header false
 
 /-!
-# Recovery at the optimal allocation (eq-recovery)
+# Fixed-boundary first passage and historical recovery identities
 
-This file verifies the closed-form facts about the recovery rule that the paper states
-at the optimal allocation (`paper/_model.qmd`, "Equity and debt values", and
-`paper/_appendix.qmd`, "Recovery, the shutdown boundary, and fairly priced debt").
-Write the effective revenue coefficient at monopoly shares as
-`A = w_L((1-φ)K)^α + w_H(φK)^α` and the inference business's coefficient and cost as
-`a = w_L((1-φ)K)^α`, `c = (1-φ)·δK/r`.
+This file verifies two clusters of identities:
 
-* `inference_share_iff_foc` : the inference business earns the same revenue per unit
-  of capacity as the whole firm, `a = (1-φ)A`, **iff** the interior allocation
-  first-order condition `w_H φ^{α-1} = w_L (1-φ)^{α-1}` holds, i.e. iff `φ = φ*`
-  (by `alloc_foc_closed_form`).
-* `inference_boundary_eq_shutdown` : then the inference business's shutdown boundary
-  `X_I = β/(β-1)·c/a` equals the firm's shutdown boundary `β/(β-1)·(δK/r)/A`.
-* `inference_value_eq_frac` : and its unlevered value `Λ(X)` is exactly the fraction
-  `1-φ` of the firm's unlevered asset value `U(X)` at every demand level.
-* `gross_inference_at_boundary_pos_iff` : without the shutdown option, the net value of
-  the inference business at the levered boundary, `a X_D - c`, is positive iff the
-  coupon exceeds `(1-M)/M` times the operating cost `δK`, `M = β/(β-1)`.
+1. **Fixed-boundary first passage before an independent exponential switch**
+   (`paper/_appendix.qmd`, Internet Appendix F, `eq-passage-switch`):
+   * `killed_passage_exponent` : completing the square tilts the hitting density to drift `w`.
+   * `passage_zero_rate` and `passage_zero_rate_cdf` : zero-intensity reduction to ordinary
+     first passage.
+   * `passage_limit_exponent_nonpos` : sign of the infinite-horizon exponent.
 
-The recovery rule itself (the two caps, the bankruptcy cost) and every recovery level
-quoted in the paper are numerical and not formalized.
+2. **Historical recovery identities at the optimal allocation** (no longer displayed in
+   the paper since issue #242, kept kernel-checked for historical financing specifications).
+   Write the effective revenue coefficient at monopoly shares as
+   `A = w_L((1-φ)K)^α + w_H(φK)^α` and the inference business's coefficient and cost as
+   `a = w_L((1-φ)K)^α`, `c = (1-φ)·δK/r`.
+   * `inference_share_iff_foc` : the inference business earns the same revenue per unit
+     of capacity as the whole firm, `a = (1-φ)A`, **iff** the interior allocation
+     first-order condition `w_H φ^{α-1} = w_L (1-φ)^{α-1}` holds, i.e. iff `φ = φ*`
+     (by `alloc_foc_closed_form`).
+   * `inference_boundary_eq_shutdown` : then the inference business's shutdown boundary
+     `X_I = β/(β-1)·c/a` equals the firm's shutdown boundary `β/(β-1)·(δK/r)/A`.
+   * `inference_value_eq_frac` : and its unlevered value `Λ(X)` is exactly the fraction
+     `1-φ` of the firm's unlevered asset value `U(X)` at every demand level.
+   * `gross_inference_at_boundary_pos_iff` : without the shutdown option, the net value of
+     the inference business at the levered boundary, `a X_D - c`, is positive iff the
+     coupon exceeds `(1-M)/M` times the operating cost `δK`, `M = β/(β-1)`.
 -/
 
 namespace AILab

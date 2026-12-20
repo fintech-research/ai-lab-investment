@@ -204,7 +204,7 @@ def h_regime_option_value(syms):
 
 
 def post_switch_capacity_closed_form(syms):
-    """Closed-form post-switch capacity K_H*, eq-K-H (Proposition 1(ii)).
+    """Closed-form post-switch capacity K_H*, eq-K-H (Lemma 1(i)).
 
     Steps 1 to 4 of the Proof of Proposition 1: with payoff a K^alpha X -
     Theta(K), Theta(K) = c K^gamma + delta K / r, the option coefficient is
@@ -378,7 +378,7 @@ def l_regime_upper_particular(syms):
 
 
 def two_region_conditions(syms):
-    """Matching conditions of the two-region system (Proposition 1(iii)).
+    """Matching conditions of the two-region system (Proposition IA.1).
 
     Lower branch A1 X^{b+} + Gamma X^{h} on (0, X_H*), upper branch
     G1 X^{b+} + G2 X^{b-} + g X + k on (X_H*, X*), exercise payoff
@@ -829,7 +829,7 @@ def installed_value_in_lambda(syms):
 
 
 # =====================================================================
-# 6. Optimal training fraction (Proposition 1(i))
+# 6. Optimal training fraction (Proposition 1)
 # =====================================================================
 
 
@@ -931,6 +931,136 @@ def phi_star_closed_form(syms):
         "drho_dlam": sp.simplify(sp.diff(rho_expr, lam)),
         "drho_dmu_H": sp.simplify(sp.diff(rho_expr, mu_H)),
         "drho_dmu_L": sp.diff(rho_expr, syms["mu_L"]),
+    }
+
+
+def allocation_only_loss_identities(syms):
+    """Algebraic identities behind the allocation-only dilemma (Proposition 3).
+
+    In the single-firm going-concern problem at fixed entry demand and
+    capacity, write p = 1/(1 - alpha), t = lambda_true * A_H, and
+    z = lambda_invest * A_H. Working in odds coordinates rho = t^p and
+    u = z^p (so t = rho^{1 - alpha}, z = u^{1 - alpha}, a = phi*(lambda_true)
+    = rho/(1 + rho), b = phi*(lambda_invest) = u/(1 + u)), verifies:
+
+    1. Substitution of phi = z^p/(1 + z^p) into (1 - phi)^alpha + t phi^alpha
+       gives G_t(z) = (1 + t z^{p-1})/(1 + z^p)^alpha (`reduced_residual`);
+    2. At z = t, G_t(t) = (1 + t^p)^{1 - alpha} (`optimum_residual`);
+    3. Both terms of G_t(z)/G_t(t) match a^{1-alpha} b^alpha +
+       (1-a)^{1-alpha} (1-b)^alpha (`phi_form_training_residual`,
+       `phi_form_inference_residual`);
+    4. G_t'(z) = (t - z) w(z) with w(z) = (p-1) z^{p-2} / (1 + z^p)^{1+alpha}
+       (`derivative_residual`);
+    5. Weight elasticity z (1 + z^p) w'(z)/w(z) = p - 2 - (p + 1) z^p
+       (`weight_elasticity_residual`), vanishing at u = (2 alpha - 1)/(2 - alpha)
+       (`local_threshold_residual`);
+    6. Inversion symmetry G_t(z) = t G_{1/t}(1/z) (`inversion_residual`);
+    7. In log-belief coordinates z_+/- = t e^{+/- s} with x = e^{p s}, the
+       ratio of marginal losses m_+(s)/m_-(s) equals
+       [(x + t^p)/(1 + t^p x)]^{1 + alpha} (`log_ratio_residual`), and
+       (x + t^p) - (1 + t^p x) = (x - 1)(1 - t^p) (`log_base_residual`);
+    8. Second derivative of L_phi(t e^s) at s = 0 equals
+       [alpha/(1 - alpha)] a (1 - a) (`quadratic_residual`).
+
+    These are pointwise integrand and algebraic identities; integration and
+    global sign comparisons are proved on paper and machine-checked in Lean
+    (`AllocationDilemma.lean`).
+    """
+    alpha = syms["alpha"]
+    p = 1 / (1 - alpha)
+    rho = sp.Symbol("rho", positive=True)
+    u = sp.Symbol("u", positive=True)
+    t_sym = sp.Symbol("t", positive=True)
+    z_sym = sp.Symbol("z", positive=True)
+    s = sp.Symbol("s", positive=True)
+    x = sp.Symbol("x", positive=True)  # x = exp(p * s)
+
+    t_of_rho = rho ** (1 - alpha)
+    z_of_u = u ** (1 - alpha)
+    a = rho / (1 + rho)
+    b = u / (1 + u)
+
+    G_tz = (1 + t_sym * z_sym ** (p - 1)) / (1 + z_sym**p) ** alpha
+    G_opt_tz = (1 + t_sym**p) ** (1 - alpha)
+    loss_tz = 1 - G_tz / G_opt_tz
+    w_z = (p - 1) * z_sym ** (p - 2) / (1 + z_sym**p) ** (1 + alpha)
+
+    G_u = (1 + t_of_rho * u**alpha) / (1 + u) ** alpha
+    reduced_residual = sp.simplify(
+        sp.powsimp((1 - b) ** alpha + t_of_rho * b**alpha - G_u, force=True)
+    )
+
+    G_opt_closed = (1 + rho) ** (1 - alpha)
+    optimum_residual = sp.simplify(
+        sp.powsimp(G_u.subs(u, rho) - G_opt_closed, force=True)
+    )
+
+    training_z = t_of_rho * u**alpha / ((1 + u) ** alpha * G_opt_closed)
+    inference_z = 1 / ((1 + u) ** alpha * G_opt_closed)
+    phi_form_training_residual = _log_residual(a ** (1 - alpha) * b**alpha, training_z)
+    phi_form_inference_residual = _log_residual(
+        (1 - a) ** (1 - alpha) * (1 - b) ** alpha, inference_z
+    )
+
+    dG_dz = sp.diff(G_tz, z_sym)
+    derivative_residual = sp.simplify(
+        sp.powsimp(
+            (dG_dz - (t_sym - z_sym) * w_z).subs({t_sym: t_of_rho, z_sym: z_of_u}),
+            force=True,
+        )
+    )
+
+    w_elast_raw = z_sym * sp.diff(w_z, z_sym) / w_z
+    weight_elasticity = sp.simplify(
+        sp.powsimp(w_elast_raw.subs(z_sym, z_of_u), force=True)
+    )
+    weight_elasticity_residual = sp.simplify(
+        (1 + u) * weight_elasticity - (p - 2 - (p + 1) * u)
+    )
+
+    G_inv = G_tz.subs({t_sym: 1 / t_of_rho, z_sym: 1 / z_of_u})
+    inversion_residual = sp.simplify(sp.powsimp(G_u - t_of_rho * G_inv, force=True))
+
+    z_plus = (rho * x) ** (1 - alpha)
+    z_minus = (rho / x) ** (1 - alpha)
+    m_plus = z_plus * (z_plus - t_of_rho) * w_z.subs(z_sym, z_plus)
+    m_minus = z_minus * (t_of_rho - z_minus) * w_z.subs(z_sym, z_minus)
+    ratio_expr = sp.simplify(sp.powsimp(m_plus / m_minus, force=True))
+    ratio_target = ((x + rho) / (1 + rho * x)) ** (1 + alpha)
+    log_ratio_residual = _log_residual(ratio_expr, ratio_target)
+    log_base_residual = sp.simplify((x + rho) - (1 + rho * x) - (x - 1) * (1 - rho))
+
+    L_of_s = (
+        1 - G_tz.subs({t_sym: t_of_rho, z_sym: t_of_rho * sp.exp(s)}) / G_opt_closed
+    )
+    d2L = sp.diff(L_of_s, s, 2).subs(s, 0)
+    quadratic_residual = sp.simplify(
+        sp.powsimp(d2L, force=True) - alpha / (1 - alpha) * a * (1 - a)
+    )
+
+    u_thresh = (2 * alpha - 1) / (2 - alpha)
+    local_threshold_residual = sp.simplify(weight_elasticity.subs(u, u_thresh))
+
+    return {
+        "t": t_sym,
+        "z": z_sym,
+        "rho": rho,
+        "u": u,
+        "G": G_tz,
+        "loss": loss_tz,
+        "weight": w_z,
+        "weight_elasticity": weight_elasticity,
+        "reduced_residual": reduced_residual,
+        "optimum_residual": optimum_residual,
+        "phi_form_training_residual": phi_form_training_residual,
+        "phi_form_inference_residual": phi_form_inference_residual,
+        "derivative_residual": derivative_residual,
+        "weight_elasticity_residual": weight_elasticity_residual,
+        "inversion_residual": inversion_residual,
+        "log_ratio_residual": log_ratio_residual,
+        "log_base_residual": log_base_residual,
+        "quadratic_residual": quadratic_residual,
+        "local_threshold_residual": local_threshold_residual,
     }
 
 
@@ -1109,7 +1239,7 @@ def exact_faith_threshold(syms):
 
 
 # =====================================================================
-# 8. Recovery rule (eq-recovery)
+# 8. Recovery rule (`recovery_value`, no longer displayed in the paper since #242)
 # =====================================================================
 
 
@@ -1128,8 +1258,9 @@ def recovery_split(syms):
        so Lambda(X_D) < 0 iff C_D < delta K (1 - M)/M.
 
     Returns residuals for 1 and 3 (zero) and the coupon bound of 3. The caps
-    of eq-recovery (at U(X_D) and at C_D/r) are definitions, not identities,
-    and are not checked here.
+    of the recovery rule (`recovery_value`, no longer displayed in the paper
+    since #242; capped at U(X_D) and at C_D/r) are definitions, not
+    identities, and are not checked here.
     """
     r, mu_L, mu_H = syms["r"], syms["mu_L"], syms["mu_H"]
     lam, alpha, phi, K, X = (
@@ -1166,7 +1297,7 @@ def recovery_split(syms):
 
 
 # =====================================================================
-# 9. Proposition 3: Tullock contest and the follower after the switch
+# 9. Proposition 4: Tullock contest and the follower after the switch
 # =====================================================================
 
 
@@ -1182,7 +1313,7 @@ def tullock_factorization(syms):
                                                        + w_H phi^{alpha-1}],
 
     the single firm's condition times a positive multiplier: phi is a
-    critical point iff phi = phi* (Proposition 3(ii), first statement). It
+    critical point iff phi = phi* (Proposition 4(ii), first statement). It
     says nothing about the leader's allocation in the solved game, where
     the rival is not at the leader's allocation.
     """

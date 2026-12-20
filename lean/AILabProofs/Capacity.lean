@@ -4,12 +4,12 @@ import AILabProofs.Proposition1
 set_option linter.style.header false
 
 /-!
-# Post-switch capacity `K_H*`: positivity and global optimality (Proposition 1(ii))
+# Post-switch capacity `K_H*`: positivity and global optimality (Lemma 1(i))
 
 `Proposition1.lean` shows that the capacity first-order condition (`eq-foc-K`) is
 equivalent to the closed form for `K^{γ-1}` (`K_foc`).  This file adds what that
-equivalence leaves open (`paper/_appendix.qmd`, Proof of Proposition 1, Step 4, and
-`paper/_model.qmd`, eq-K-H):
+equivalence leaves open (`paper/_appendix.qmd`, Step 4, and
+`paper/_entry.qmd`, eq-K-H):
 
 * `capRoot_pos` : under the two bounds of (A2), `β-1 < αβ < γ(β-1)`, the right-hand
   side of the closed form is strictly positive, so `K_H* = capRoot^{1/(γ-1)}` is a
@@ -26,8 +26,8 @@ equivalence leaves open (`paper/_appendix.qmd`, Proof of Proposition 1, Step 4, 
 The objective `h` is taken as given (it is Steps 1--3, which rest on value
 matching and smooth pasting for a payoff linear in demand); the file says nothing
 about the optimality of the stopping rule itself.  Here `β` plays the role of
-`β_H > 1` and `a > 0` that of `A_H` (Proposition 1(ii)) or `g(φ)` (the pure-power
-approximation).
+`β_H > 1` and `a > 0` that of `A_H` (Lemma 1(i)) or `g(φ)` (the pure-power
+approximation of Internet Appendix A).
 -/
 
 namespace AILab
@@ -226,7 +226,7 @@ lemma capObj_eq_exp {K : ℝ} (ha : 0 < a) (hK : 0 < K) (hc : 0 < c) (hδ : 0 < 
   congr 2 <;> ring_nf
 
 /-- **`K_H*` is the unique global maximiser of the reduced capacity objective**
-(Proposition 1(ii), Step 4).  Under (A1)--(A2) (`c, δ, r > 0`, `γ > 1`,
+(Lemma 1(i), Step 4).  Under (A1)--(A2) (`c, δ, r > 0`, `γ > 1`,
 `β-1 < αβ < γ(β-1)`), every other positive capacity gives a strictly smaller
 value of `h(K) = (aK^α)^β/Θ(K)^{β-1}`. -/
 theorem capObj_lt_capObj_KHstar {K : ℝ} (ha : 0 < a) (hK : 0 < K) (hc : 0 < c)

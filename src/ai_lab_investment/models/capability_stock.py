@@ -1028,7 +1028,7 @@ def follower_allocation_slope(
     derivative uses f'(u) = alpha u^(alpha - 1) s (2 - s) for
     f(u) = u^(2 alpha) / (u^alpha + c). At a common allocation the two
     shares coincide, the factor s (2 - s) cancels, and the condition is the
-    single-firm one: role invariance (Proposition 3(ii)) at phi*. Not defined
+    single-firm one: role invariance (Proposition 4(ii)) at phi*. Not defined
     for the accumulating stock, whose H shares depend on ages at the switch.
     """
     if spec.accumulating:

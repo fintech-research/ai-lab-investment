@@ -1,19 +1,21 @@
-"""Tests for calibration and revealed beliefs."""
+"""Tests for calibration, implied-belief map, and revealed beliefs."""
 
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from ai_lab_investment.calibration.archetypes import (
-    BAND_POINTS,
+from ai_lab_investment.calibration.belief_map import (
+    BELIEF_MAP_HORIZON,
+    BELIEF_MAP_SHARES,
     STATED_BELIEFS,
-    archetype_duopoly_cells,
-    archetype_outputs,
-    format_archetype_table,
+    format_implied_belief_map,
     format_stated_table,
+    implied_belief_map,
+    lambda_from_phi,
     lambda_from_probability,
     normalization_example,
+    phi_star_closed_form,
     stated_beliefs,
 )
 from ai_lab_investment.calibration.data import (
@@ -21,8 +23,10 @@ from ai_lab_investment.calibration.data import (
     get_stylized_firms,
 )
 from ai_lab_investment.calibration.revealed_beliefs import RevealedBeliefs
+from ai_lab_investment.models.parameters import ModelParameters
 
 PAPER_DIR = Path(__file__).resolve().parents[1] / "paper"
+CALIBRATION_QMD = PAPER_DIR / "_calibration.qmd"
 
 # ------------------------------------------------------------------
 # Calibration data
@@ -38,7 +42,7 @@ class TestCalibrationData:
         assert params.beta_H > 1.0
 
     def test_has_firms(self):
-        """Baseline calibration should include firm data."""
+        """Baseline calibration should include exploratory firm fixtures."""
         calib = get_baseline_calibration()
         assert len(calib.firms) >= 3
 
@@ -56,7 +60,7 @@ class TestCalibrationData:
         assert p2.lam == 0.5
 
     def test_stylized_firms_count(self):
-        """Should have 4 stylized firms."""
+        """Exploratory pipeline fixture should have 4 stylized firms."""
         firms = get_stylized_firms()
         assert len(firms) == 4
 
@@ -70,8 +74,7 @@ class TestCalibrationData:
 
 # ------------------------------------------------------------------
 # Revealed beliefs: the closed-form phi inversion and the exploratory
-# capex-intensity moments (merged from TestRevealedBeliefs,
-# TestPhiAwareBeliefs and TestPhiInversion, issue #183)
+# capex-intensity moments
 # ------------------------------------------------------------------
 
 
@@ -92,8 +95,7 @@ class TestRevealedBeliefs:
             assert lam_recovered == pytest.approx(lam_true, rel=1e-6)
 
     def test_phi_is_the_same_in_the_approximation(self, rb):
-        """The allocation rule, hence the bands, does not depend on the
-        solution method: phi* is exact in the pure-power approximation."""
+        """phi* is identical in the exact model and historical pure-power helper."""
         from ai_lab_investment.models.base_model import SingleFirmModel
 
         model = SingleFirmModel(rb.calibration.to_model_params())
@@ -102,8 +104,8 @@ class TestRevealedBeliefs:
         assert exact == pytest.approx(model.closed_form_phi_star(), rel=1e-9)
         assert approx == pytest.approx(exact, abs=1e-3)
 
-    def test_band_matches_paper_ranges(self, rb):
-        """@tbl-firms: [0.05, 0.09], [0.06, 0.10], [0.03, 0.05], [0.09, 0.17]."""
+    def test_band_matches_expected_ranges(self, rb):
+        """phi_inversion_band at baseline r = 0.12 for exploratory firm fixtures."""
         expected = {
             "Anthropic": (0.0532, 0.0870),
             "OpenAI": (0.0600, 0.0998),
@@ -117,8 +119,7 @@ class TestRevealedBeliefs:
             assert band["lambda_hi"] == pytest.approx(expected[key][1], abs=1e-4)
 
     def test_band_at_own_wacc(self, rb):
-        """Internet Appendix C: xAI-like [0.17, 0.34] at r = 0.18, Google-like
-        [0.02, 0.04] at r = 0.10."""
+        """phi_inversion_band scales with firm WACC when use_firm_wacc=True."""
         firms = {f.name: f for f in rb.calibration.firms}
         xai = next(f for n, f in firms.items() if "xAI" in n)
         google = next(f for n, f in firms.items() if "Google" in n)
@@ -213,121 +214,81 @@ class TestRevealedBeliefs:
 
 
 # ------------------------------------------------------------------
-# Archetype outputs under the model of record (issue #183)
+# Implied-belief sensitivity map (@eq-belief-map, @tbl-belief-map, #243)
 # ------------------------------------------------------------------
 
 
-@pytest.fixture(scope="module")
-def archetypes():
-    return {a["archetype"]: a for a in archetype_outputs()}
+class TestImpliedBeliefMap:
+    def test_round_trip_and_domain_guards(self):
+        p = ModelParameters()
+        for phi in BELIEF_MAP_SHARES:
+            lam = lambda_from_phi(phi, p.r, p.mu_H, p.alpha)
+            assert phi_star_closed_form(lam, p.r, p.mu_H, p.alpha) == pytest.approx(
+                phi, abs=1e-12
+            )
+        with pytest.raises(ValueError, match="phi"):
+            lambda_from_phi(0.0, p.r, p.mu_H, p.alpha)
+        with pytest.raises(ValueError, match="phi"):
+            lambda_from_phi(1.0, p.r, p.mu_H, p.alpha)
+        with pytest.raises(ValueError, match="mu_H"):
+            lambda_from_phi(0.5, 0.06, 0.06, p.alpha)
+        with pytest.raises(ValueError, match="alpha"):
+            lambda_from_phi(0.5, p.r, p.mu_H, 1.0)
+        with pytest.raises(ValueError, match="horizon"):
+            implied_belief_map(horizon=0.0)
 
+    def test_agrees_with_revealed_beliefs(self, rb):
+        p = ModelParameters()
+        for phi in BELIEF_MAP_SHARES:
+            assert lambda_from_phi(phi, p.r, p.mu_H, p.alpha) == pytest.approx(
+                rb.infer_lambda_from_phi(phi), rel=1e-12
+            )
 
-class TestArchetypeOutputs:
-    def test_bands_and_round_trip(self, archetypes):
-        """phi*(lambda) at each band point returns phi_hat -/+ 0.10."""
-        for arch in archetypes.values():
-            for key, shift in zip(BAND_POINTS, (-0.10, 0.0, 0.10), strict=True):
-                assert arch["points"][key]["phi_star"] == pytest.approx(
-                    arch["phi_hat"] + shift, abs=1e-9
-                )
-                assert arch["points"][key]["lam"] == arch["band"][key]
+    def test_even_split_equals_r_minus_mu_H(self):
+        """At phi = 0.50, lambda = r - mu_H independently of alpha."""
+        for alpha in (0.20, 0.40, 0.70):
+            assert lambda_from_phi(0.50, 0.12, 0.06, alpha) == pytest.approx(
+                0.06, abs=1e-15
+            )
 
-    def test_wacc_window(self, archetypes):
-        """(A2) admits r in (0.097, 0.135): only the Google-like WACC is in."""
-        inside = {name for name, a in archetypes.items() if a["wacc_in_window"]}
-        assert inside == {"Google-like"}
-        lo, hi = archetypes["Google-like"]["r_window"]
-        assert (lo, hi) == pytest.approx((0.0970, 0.1352), abs=5e-4)
+    def test_grid_and_phi_tilde_pins(self):
+        rows = {round(r["phi"], 2): r for r in implied_belief_map()}
+        assert tuple(rows) == BELIEF_MAP_SHARES
+        assert rows[0.20]["lam"] == pytest.approx(0.0261, abs=1e-4)
+        assert rows[0.50]["lam"] == pytest.approx(0.0600, abs=1e-9)
+        assert rows[0.90]["lam"] == pytest.approx(0.2242, abs=1e-4)
+        assert rows[0.95]["lam"] == pytest.approx(0.3511, abs=1e-4)
+        assert rows[0.20]["phi_tilde"] == pytest.approx(0.2753, abs=1e-4)
+        assert rows[0.50]["phi_tilde"] == pytest.approx(0.2968, abs=1e-4)
+        assert rows[0.90]["phi_tilde"] == pytest.approx(0.4002, abs=1e-4)
+        for row in rows.values():
+            assert row["expected_years"] == pytest.approx(1.0 / row["lam"], rel=1e-12)
+            assert row["p_horizon"] == pytest.approx(
+                1.0 - np.exp(-BELIEF_MAP_HORIZON * row["lam"]), rel=1e-12
+            )
 
-    @pytest.mark.parametrize(
-        ("name", "key", "X", "K"),
-        [
-            ("Anthropic-like", "mid", 0.007710, 0.011416),
-            ("OpenAI-like", "mid", 0.008358, 0.012983),
-            ("Google-like", "lo", 0.000540, 0.000236),
-            ("Google-like", "mid", 0.003431, 0.003650),
-            ("xAI-like", "mid", 0.009464, 0.016908),
-            ("xAI-like", "hi", 0.009230, 0.018359),
-        ],
-    )
-    def test_precommitted_policy(self, archetypes, name, key, X, K):
-        pt = archetypes[name]["points"][key]
-        assert pt["X_star"] == pytest.approx(X, rel=2e-3)
-        assert pt["K_star"] == pytest.approx(K, rel=2e-3)
+    def test_faith_threshold_crossing_between_20_and_30(self):
+        rows = {round(r["phi"], 2): r for r in implied_belief_map()}
+        assert rows[0.20]["phi"] < rows[0.20]["phi_tilde"]
+        for phi in BELIEF_MAP_SHARES:
+            if phi >= 0.30:
+                assert rows[phi]["phi"] > rows[phi]["phi_tilde"]
 
-    def test_unrestricted_waits_above_the_threshold(self, archetypes):
-        """Scale chosen at the switch: beliefs at or above 0.073 wait; below,
-        the trigger lies far above the precommitted one, except at the
-        Google-like beliefs."""
-        for arch in archetypes.values():
-            for pt in arch["points"].values():
-                assert pt["invests_before_switch"] == (pt["lam"] < 0.0729)
-        anth = archetypes["Anthropic-like"]["points"]
-        assert anth["mid"]["X_unrestricted"] == pytest.approx(1.171, rel=5e-3)
-        assert anth["lo"]["X_unrestricted"] == pytest.approx(0.0302, rel=5e-3)
-        goog = archetypes["Google-like"]["points"]
-        assert goog["mid"]["X_unrestricted"] == pytest.approx(0.00361, rel=5e-3)
+    def test_discount_rate_rescaling(self):
+        """Varying r from 0.12 to 0.10 rescales every implied lambda by 2/3."""
+        base = implied_belief_map(ModelParameters(r=0.12))
+        low_r = implied_belief_map(ModelParameters(r=0.10))
+        for b, lo in zip(base, low_r, strict=True):
+            assert lo["lam"] / b["lam"] == pytest.approx(2.0 / 3.0, rel=1e-12)
 
-    def test_credit_at_own_leverage(self, archetypes):
-        """Distance X*/X_D under par debt and five-year default probability
-        (par / fair) at the archetype's leverage."""
-        anth = archetypes["Anthropic-like"]["points"]["mid"]
-        assert anth["distance_par"] == pytest.approx(6.14, abs=0.01)
-        assert anth["pd5_par"] == pytest.approx(0.00214, abs=2e-5)
-        assert anth["pd5_fair"] == pytest.approx(0.00231, abs=2e-5)
-        goog = archetypes["Google-like"]["points"]
-        assert goog["lo"]["distance_par"] == pytest.approx(4.29, abs=0.01)
-        assert goog["lo"]["pd5_par"] == pytest.approx(0.0148, abs=1e-4)
-        assert goog["mid"]["pd5_par"] == pytest.approx(0.00531, abs=5e-5)
-        xai = archetypes["xAI-like"]["points"]["mid"]
-        assert xai["distance_par"] == pytest.approx(6.30, abs=0.01)
-        assert xai["pd5_fair"] == pytest.approx(0.00238, abs=2e-5)
-
-    def test_dilemma_loss_against_the_baseline(self, archetypes):
-        """Loss if the implied belief is wrong and lambda = 0.10 is true."""
-        pts = {
-            (n, k): a["points"][k] for n, a in archetypes.items() for k in BAND_POINTS
-        }
-        assert pts["Google-like", "lo"]["loss_precommitted"] == pytest.approx(
-            0.2285, abs=5e-4
-        )
-        assert pts["Google-like", "mid"]["loss_precommitted"] == pytest.approx(
-            0.1715, abs=5e-4
-        )
-        assert pts["Google-like", "mid"]["loss_unrestricted"] == pytest.approx(
-            0.2711, abs=5e-4
-        )
-        assert pts["Anthropic-like", "mid"]["loss_precommitted"] == pytest.approx(
-            0.0121, abs=2e-4
-        )
-        assert pts["OpenAI-like", "hi"]["loss_precommitted"] < 1e-4
-        assert pts["xAI-like", "hi"]["loss_precommitted"] == pytest.approx(
-            0.0107, abs=2e-4
-        )
-        for (_, _), pt in pts.items():
-            if pt["lam"] >= 0.0729:
-                assert pt["loss_unrestricted"] == pytest.approx(0.0, abs=1e-9)
-
-    def test_duopoly_cells_inside_the_bands(self, archetypes):
-        cells = archetype_duopoly_cells(list(archetypes.values()))
-        assert [c["lam"] for c in cells["Google-like"]] == [0.05]
-        assert [c["lam"] for c in cells["Anthropic-like"]] == [0.075]
-        assert [c["lam"] for c in cells["OpenAI-like"]] == [0.075]
-        assert [c["lam"] for c in cells["xAI-like"]] == [0.10, 0.15]
-        assert cells["Google-like"][0]["X_L"] == pytest.approx(0.000841, rel=1e-3)
-        assert cells["Anthropic-like"][0]["X_L"] == pytest.approx(0.002253, rel=1e-3)
-        assert cells["xAI-like"][1]["X_L"] == pytest.approx(0.003826, rel=1e-3)
-
-    def test_paper_table_is_generated(self, archetypes):
-        """The body of @tbl-archetypes in Internet Appendix C is the output
-        of `format_archetype_table`."""
-        table = format_archetype_table(list(archetypes.values()))
-        appendix = (PAPER_DIR / "_appendix.qmd").read_text()
-        assert table in appendix
+    def test_paper_table_is_generated(self):
+        """The body of @tbl-belief-map in calibration is `format_implied_belief_map`."""
+        table = format_implied_belief_map(implied_belief_map())
+        assert table in CALIBRATION_QMD.read_text()
 
 
 # ------------------------------------------------------------------
-# Stated beliefs (issue #183, review comments C9 and C19d)
+# Stated beliefs (issue #183, streamlined in #243)
 # ------------------------------------------------------------------
 
 
@@ -344,8 +305,7 @@ class TestStatedBeliefs:
 
     def test_amodei_statements(self):
         """amodei2026dwarkesh: lambda 0.23 to 0.46 and phi* 0.90 to 0.97,
-        against phi_hat = 0.55 (lambda 0.068) and the reported 50/50
-        (lambda 0.060)."""
+        against the stylized equal split (lambda = 0.060, 3.84x to 7.68x)."""
         rows = {r["statement"]: r for r in stated_beliefs()}
         assert set(rows) == {
             'Ten-year timeline: "I\'m at 90%"',
@@ -365,12 +325,18 @@ class TestStatedBeliefs:
         for statement, (lam, phi) in expected.items():
             assert rows[statement]["lam"] == pytest.approx(lam, abs=1e-4)
             assert rows[statement]["phi_star"] == pytest.approx(phi, abs=1e-4)
+            for removed in (
+                "archetype",
+                "phi_hat",
+                "lambda_phi_hat",
+                "phi_star_own_wacc",
+            ):
+                assert removed not in rows[statement]
         row = rows['Ten-year timeline: "I\'m at 90%"']
-        assert row["lambda_phi_hat"] == pytest.approx(0.0677, abs=1e-4)
         assert row["lambda_reported_share"] == pytest.approx(0.0600, abs=1e-9)
         lams = [r["lam"] for r in rows.values()]
-        assert min(lams) / row["lambda_phi_hat"] == pytest.approx(3.40, abs=0.01)
-        assert max(lams) / row["lambda_phi_hat"] == pytest.approx(6.80, abs=0.01)
+        assert min(lams) / row["lambda_reported_share"] == pytest.approx(3.84, abs=0.01)
+        assert max(lams) / row["lambda_reported_share"] == pytest.approx(7.68, abs=0.01)
 
     def test_unsourced_statements_stay_out(self):
         """The Hassabis statements have no cite key yet (TO_VERIFY.md)."""
@@ -389,8 +355,11 @@ class TestStatedBeliefs:
 
 class TestStatedTable:
     def test_paper_table_is_generated(self):
-        """The body of @tbl-stated-beliefs is `format_stated_table`."""
+        """The 6-column body of @tbl-stated-beliefs is `format_stated_table`."""
         table = format_stated_table(stated_beliefs())
+        header = table.splitlines()[0]
+        assert header.count("|") == 7
+        assert "0.15" not in table
         appendix = (PAPER_DIR / "_appendix.qmd").read_text()
         assert table in appendix
 
@@ -405,7 +374,6 @@ class TestUnits:
         """Re-solving at cost c moves K by 1/kappa and X by
         1/kappa^(1 - alpha), kappa = c^(1/(gamma - 1)); values scale by
         1/kappa (not kappa), in the model of record."""
-        from ai_lab_investment.models.parameters import ModelParameters
         from ai_lab_investment.models.piecewise_option import solve_single_firm
 
         base = solve_single_firm(ModelParameters())
@@ -428,7 +396,6 @@ class TestUnits:
     def test_credit_is_invariant_to_the_cost_scale(self):
         """Distance to the boundary, default probability and spread at the
         model's own policy do not depend on c."""
-        from ai_lab_investment.models.parameters import ModelParameters
         from ai_lab_investment.models.valuation import ValuationAnalysis
 
         rows = [
@@ -454,7 +421,6 @@ class TestUnits:
         """Internet Appendix C: at delta = 0.10 the levels move (X* 0.0093 to
         0.131, K* 0.0158 to 0.175), phi* and the dilemma losses do not."""
         from ai_lab_investment.models.belief_mismatch import SingleFirmMismatch
-        from ai_lab_investment.models.parameters import ModelParameters
         from ai_lab_investment.models.piecewise_option import solve_single_firm
 
         sol = solve_single_firm(ModelParameters(delta=0.10))

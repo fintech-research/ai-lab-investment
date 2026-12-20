@@ -72,9 +72,9 @@ COVER_LETTER = PAPER.parent / "submission" / "cover-letter.md"
 
 
 def test_abstract_within_informs_limit() -> None:
-    """Management Science caps the abstract at 250 words."""
+    """Management Science caps the abstract at 250 words; house target is <= 150."""
     words = front_matter(IDENTIFIED)["abstract"].split()
-    assert len(words) <= 250, len(words)
+    assert 120 <= len(words) <= 150, len(words)
 
 
 def test_cover_letter_quotes_the_abstract() -> None:

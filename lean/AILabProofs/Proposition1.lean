@@ -3,9 +3,10 @@ import AILabProofs.Basic
 set_option linter.style.header false
 
 /-!
-# Proposition 1(ii) — trigger and capacity for a payoff linear in demand
+# Lemma 1(i) — trigger and capacity for a payoff linear in demand
 
-This file verifies Steps 1--4 of the Proof of Proposition 1 (`paper/_appendix.qmd`),
+This file verifies Steps 1--4 of Internet Appendix A (`paper/_appendix.qmd`,
+"Proofs of Proposition 1, Lemma 1(i), and Proposition IA.1"),
 the stopping problem with exercise payoff `a K^α X - Θ(K)` and continuation value
 `B X^β`:
 
@@ -19,9 +20,9 @@ the stopping problem with exercise payoff `a K^α X - Θ(K)` and continuation va
   side under (A2) and global optimality are in `Capacity.lean`.
 
 With `a = A_H` (all capacity in training) this is the post-switch policy of
-Proposition 1(ii): `X_H*` and `K_H*`.  With `a = g(φ*)` it is the pure-power
-approximation (eq-trigger-phi), whose capacity is therefore `K_H*`.  It is *not* the
-pre-switch policy `(X*, K*)` of Proposition 1(iii), whose continuation value is not a
+Lemma 1(i): `X_H*` and `K_H*`.  With `a = g(φ*)` the same algebra yields the
+pure-power approximation of Internet Appendix A (`eq-trigger-phi`).  It is *not* the
+pre-switch policy `(X*, K*)` of Proposition IA.1, whose continuation value is not a
 single power and whose capacity depends on `λ` (see `PreSwitch.lean`).  Here `A`
 plays the role of the revenue coefficient, `b` of total cost `δK/r + cK^γ`, and `β`
 of `β_H > 1`; the results are identities for abstract reals with the stated signs.
@@ -61,7 +62,7 @@ theorem trigger_from_boundary_conditions
   linear_combination vm'
 
 /-- **NPV at the trigger.**  Given the closed-form trigger, the net present value
-of investing, `A·X - b`, equals `b/(β-1)` (Proposition 1, Step 2). -/
+of investing, `A·X - b`, equals `b/(β-1)` (Lemma 1(i), Step 2). -/
 theorem npv_at_trigger
     {β A b X : ℝ} (hβ : 1 < β) (hA : A ≠ 0)
     (hX : X = β / (β - 1) * b / A) :
@@ -71,18 +72,19 @@ theorem npv_at_trigger
   field_simp
   ring
 
-/-! ## Capacity `K_H*` (Proposition 1(ii), Step 4)
+/-! ## Capacity `K_H*` (Lemma 1(i), Step 4)
 
 With revenue coefficient `a·K^α`, the capacity first-order condition `∂ln h/∂K = 0`
 is `β·(∂ln(aK^α)/∂K) = (β-1)·(∂ln Θ/∂K)`.  Because the revenue-side log-derivative
 is `α/K` whatever `a` is, the solution does not depend on `a`: the post-switch
-capacity `K_H*` and the capacity of the pure-power approximation coincide and do not
-depend on the training fraction.  (The pre-switch capacity `K*` of Proposition 1(iii)
-solves a different condition, eq-scale-foc, and does depend on beliefs.) -/
+capacity `K_H*` does not depend on the training fraction (and the same algebra
+applies to the pure-power capacity of Internet Appendix A).  (The pre-switch capacity
+`K*` of Proposition IA.1 solves a different condition, eq-scale-foc, and does
+depend on beliefs.) -/
 
 /-- **The revenue-side log-derivative is `α/K`, independent of the coefficient.**
 `d/dK [g·K^α] = (α/K)·(g·K^α)`, so the elasticity in `K` is `α` whatever `g` is,
-which is why `K_H*` (and the pure-power capacity) does not depend on `φ`. -/
+which is why `K_H*` does not depend on `φ`. -/
 theorem hasDerivAt_A_eff_K {g α K : ℝ} (hK : 0 < K) :
     HasDerivAt (fun x => g * x ^ α) (α / K * (g * K ^ α)) K := by
   have h : HasDerivAt (fun x => g * x ^ α) (g * (1 * α * K ^ (α - 1))) K :=

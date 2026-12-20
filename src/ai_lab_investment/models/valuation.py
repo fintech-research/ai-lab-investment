@@ -18,6 +18,8 @@ from .base_model import SingleFirmModel
 from .belief_mismatch import (
     DuopolyMismatch,
     SingleFirmMismatch,
+    allocation_only_dilemma,
+    allocation_only_matched,
     cached_dilemma_cell,
     matched_pairs,
 )
@@ -30,7 +32,7 @@ from .parameters import ModelParameters
 # `dario_dilemma_duopoly`, exact values in `belief_mismatch`), since issue
 # #182 `two_period_dynamic_phi` (capacity of the precommitted-scale policy)
 # and the exact-primitives half of `fixed_pie_robustness`, and since issue
-# #184 the decompositions behind Internet Appendix G
+# #184 the exploratory scale-gap decompositions (retained in code only)
 # (`capacity_gap_decomposition`, `growth_option_decomposition_with_phi`, at
 # the precommitted-scale policy; `pure_power=True` gives the earlier
 # draft's). At the pure-power approximation (`pure_power_*`), labelled as
@@ -42,11 +44,70 @@ from .parameters import ModelParameters
 ON_POLICY_LEVERAGES: tuple[float, ...] = (0.0, 0.01, 0.05, 0.10, 0.15, 0.20, 0.40, 0.70)
 """Leverage grid of the on-policy credit table (issue #179)."""
 
+FINANCING_LEVERAGE: float = 0.40
+"""Leverage level of the compact financing sensitivity table (issue #242)."""
+
 CREDIT_COUPON_RATE = 0.05
 """Coupon rate on debt used throughout the credit-risk analysis."""
 
 CREDIT_BANKRUPTCY_COST = 0.30
 """Fraction of firm value lost in default (alpha_bc) in the analysis."""
+
+
+def _fmt_prob_pct(prob: float | None) -> str:
+    """Format a probability in percent (.2f at >= 0.095%, else .3f)."""
+    if prob is None:
+        return "n.a."
+    pct = 100.0 * prob
+    return f"{pct:.2f}" if pct >= 0.095 else f"{pct:.3f}"
+
+
+def format_financing_table(
+    rows: list[dict[str, Any]],
+    params: ModelParameters | None = None,
+) -> str:
+    """Markdown body (header and rows) of `tbl-financing` (Internet Appendix F).
+
+    Filters ``rows`` (from `ValuationAnalysis.on_policy_credit`) to fairly
+    priced debt at leverage 0 and `FINANCING_LEVERAGE` for the three entry
+    roles (single firm, leader, follower), and reports the coupon-to-operating-
+    cost ratio, distance to the boundary at entry, and five-year first-passage
+    probabilities with the switch omitted and before the switch.
+    """
+    p = params or ModelParameters()
+    roles = (
+        ("single_firm", "Single firm $(X^*, K^*, \\phi^*)$"),
+        ("leader", "Leader at $X_L$ (policy held)"),
+        ("follower", "Follower (re-optimized)"),
+    )
+    by_key = {
+        (r["role"], float(r["leverage"])): r
+        for r in rows
+        if r["debt"] == "fair"
+        and r["role"] in {"single_firm", "leader", "follower"}
+        and float(r["leverage"]) in (0.0, FINANCING_LEVERAGE)
+    }
+    lines = [
+        "| Entry | $\\ell$ | $C_D/(\\delta K)$ | $X/X_D$ "
+        "| 5-yr prob., omit (\\%) | 5-yr prob., before (\\%) |",
+        "|:--|--:|--:|--:|--:|--:|",
+    ]
+    for role, label in roles:
+        for idx, lev in enumerate((0.0, FINANCING_LEVERAGE)):
+            r = by_key[role, lev]
+            K = float(r["K"])
+            ratio = (
+                float(r["coupon_rate"]) * lev * p.c * K**p.gamma / (p.delta * K)
+                if lev > 0.0
+                else 0.0
+            )
+            entry_col = label if idx == 0 else ""
+            lines.append(
+                f"| {entry_col} | {lev:.2f} | {ratio:.3f} | {r['distance']:.2f} "
+                f"| {_fmt_prob_pct(r['default_probability'])} "
+                f"| {_fmt_prob_pct(r['pre_switch_probability'])} |"
+            )
+    return "\n".join(lines)
 
 
 def _two_period_state_prices(
@@ -773,7 +834,8 @@ class ValuationAnalysis:
 
         Args:
             version: ``"precommitted"`` (post-switch scale precommitted, the
-                problem of Proposition 1(iii) and the main-text version) or
+                problem of Proposition IA.1, the auxiliary single-firm version
+                of Internet Appendix B) or
                 ``"unrestricted"`` (scale chosen at the switch, in which a
                 firm may wait for the switch).
         """
@@ -871,6 +933,26 @@ class ValuationAnalysis:
         more on the pessimistic side."""
         model = self._single_firm_mismatch(lambda_true, version, X_0)
         return model.third_derivative(step)
+
+    def allocation_only_dilemma(
+        self, lambda_true: float, lambda_invest: float
+    ) -> dict[str, Any]:
+        """Closed-form allocation-only belief mismatch (Proposition 3).
+
+        Delegates to `belief_mismatch.allocation_only_dilemma` using
+        ``self.params`` (ignoring ``self.params.lam``).
+        """
+        return allocation_only_dilemma(self.params, lambda_true, lambda_invest)
+
+    def allocation_only_matched(
+        self, lambda_true: float = 0.10, additive: float = 0.08
+    ) -> dict[str, dict[str, Any]]:
+        """Allocation-only losses across matched error pairs (Proposition 3).
+
+        Delegates to `belief_mismatch.allocation_only_matched` using
+        ``self.params`` (ignoring ``self.params.lam``).
+        """
+        return allocation_only_matched(self.params, lambda_true, additive=additive)
 
     def dario_dilemma_duopoly(
         self,
@@ -1080,10 +1162,10 @@ class ValuationAnalysis:
         so deadweight bankruptcy costs (b * V(X_D)) are captured. In the
         total-claim metric the shareholders' default option is worth
         *more* to the overinvesting firm (it enters closer to its default
-        boundary), so the levered percentage loss from overinvestment is
-        slightly *smaller* than the unlevered one at baseline (Internet
-        Appendix A); what leverage raises is default risk, not the
-        expected-value loss.
+        boundary), so in this legacy pure-power calculation the levered
+        percentage loss from overinvestment is slightly *smaller* than the
+        unlevered one at baseline; what leverage raises is default risk, not
+        the expected-value loss.
 
         Important: both the benchmark and the mismatched operating
         policies (X*, K*, phi*) come from the *unleveraged*
@@ -1100,9 +1182,9 @@ class ValuationAnalysis:
         is not re-optimized against the levered objective. Numerically
         the gap is negligible -- at baseline with leverage 0.40 the
         levered objective peaks at lambda_invest ~ 0.101 and the value
-        shortfall at lambda_true is ~1.3e-5 in relative terms -- so the
-        second-order expansion in Internet Appendix A is stated exactly
-        for the unleveraged case and used as an approximation here.
+        shortfall at lambda_true is ~1.3e-5 in relative terms -- so a
+        second-order expansion around lambda_true is exact only for the
+        unleveraged case and an approximation here.
         """
         # Optimal policy under true lambda
         p_true = self.params.with_param(lam=lambda_true)
@@ -1329,7 +1411,7 @@ class ValuationAnalysis:
         firm value.
 
         The policy (X*, K*, phi*) is the precommitted-scale policy of the
-        model of record (Proposition 1(iii), `optimal_trigger_capacity_phi`);
+        model of record (Proposition IA.1, `optimal_trigger_capacity_phi`);
         ``pure_power=True`` uses the pure-power approximation instead, the
         earlier draft's version of the diagnostic. The installed values are
         the same closed form (eq-installed-value-L) in both.

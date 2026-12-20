@@ -1,5 +1,7 @@
 # Analytical reductions for Propositions 1 and 3
 
+> *Note on numbering:* Result labels in this historical working note follow the pre-#244 manuscript numbering (Prop 1(i) -> Prop 1, Prop 1(ii) -> Lemma 1(i), Prop 1(iii) -> Prop IA.1, Lemma 1 -> Lemma 1(ii), Prop A.1 -> Prop 3, Prop 3(i)--(ii) -> Prop 4(i)--(ii), Prop 3(iii)--(v) -> Numerical Finding 1, Numerical Finding 1 -> Numerical Finding 2 / Internet Appendix B).
+
 This note uses the appendix's model of record. The main gains are a proof of the stopping regions, a closed form in incomplete beta functions for the single firm's switching value, and an explicit parameterization of the follower's response including shutdown and par debt. Inverting the parameterizations generally still takes a scalar root. The proofs concern continuous demand and scale.
 
 ## 1. A single crossing for both versions of Proposition 1(iii)

@@ -67,6 +67,10 @@ Before submission, four AI models each wrote an independent referee report on th
 
 The revision was tracked in umbrella issue #171, with one sub-issue per task in dependency order. AI agents (Claude Opus 5.5 and Claude Fable 5.2, through Claude Code) implemented the sub-issues on branches merged into the umbrella branch, including diagnostics, the change of the model of record to the investment problem solved in its primitives, the recomputation of every exhibit, the Lean and SymPy updates, the framing rewrite, the length cut and a final prose pass. Pull requests were also reviewed by AI agents, under the author's review. The author took the decisions at the gates of the plan, among them the model of record (by accepting the recommendation the agents prepared from the diagnostics), the target length and the target journals, and the points that call for the author's own verification are listed in `TO_VERIFY.md`.
 
+## Review Round of November 30, 2026, and December 2026 Simplification
+
+A follow-up independent review pass (`reports/review_20261130/`, using Claude Fable 5.2 and GPT-6.2 Astra, plus analytical checks involving GPT-6.2 Astra and GPT-6.3 Astra) led to a simplification and restructuring tracked in umbrella issue #240 (sub-issues #241–#245). Under the author's direction, AI agents added the closed-form allocation-only belief-mismatch proposition and its Lean proofs (`AllocationDilemma.lean`), pruned the levered entry game and recovery rule from the paper to an unlevered shutdown boundary with a compact fair-debt financing sensitivity, retired the pure-power ghost benchmark and assigned lab archetypes in favor of an implied-belief sensitivity map, restructured the manuscript installed-firm-first with exit-rights parity and continuation-value sensitivity, and synced figures, tests, docs, and submission materials. Exact final model attribution for the December 2026 implementation pass is flagged for author confirmation in `TO_VERIFY.md`.
+
 ## Role of the Author
 
 The author provided research direction, economic judgment, and quality
