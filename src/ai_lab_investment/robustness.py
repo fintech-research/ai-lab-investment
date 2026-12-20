@@ -120,8 +120,8 @@ MISMATCH_SIZE = 0.8
 (0.02 and 0.18 around 0.10, the pair of `tbl-dilemma-pairs`)."""
 
 GAP_K_FRACS: tuple[float, float] = (0.1, 0.3)
-"""Installed-capacity fractions at which the scale-gap index of Internet
-Appendix G is evaluated, as fractions of the precommitted-scale K* (issue
+"""Installed-capacity fractions at which the exploratory scale-gap index
+is evaluated, as fractions of the precommitted-scale K* (issue
 #184; the earlier draft used the pure-power K^pp)."""
 
 ALPHA_GAME_BOUND = 0.5
@@ -419,7 +419,7 @@ def single_firm_objects(params: ModelParameters) -> dict[str, float]:
         "pure_power_trigger_pct": float(error["trigger_pct"]),
         "pure_power_capacity_pct": float(error["capacity_pct"]),
     }
-    # Scale-gap index of Internet Appendix G at the precommitted-scale policy
+    # Exploratory scale-gap index at the precommitted-scale policy
     # (in percent, at K / K* = GAP_K_FRACS).
     pre = solution.precommitted
     gap = ValuationAnalysis(params).capacity_gap_decomposition(
@@ -1449,7 +1449,6 @@ JOINT_TABLE_ROWS: tuple[tuple[str, str, str, int], ...] = (
         "pct",
         1,
     ),
-    ("Scale-gap index at $K/K^* = 0.1$ (\\%)", "gap_fraction_low", "level", 0),
 )
 """Rows of `tbl-joint-sweep`: label, field, transformation, decimals."""
 

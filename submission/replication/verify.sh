@@ -37,7 +37,7 @@ THEOREMS=(
   AILab.waiting_cost                  # WaitingMargin.lean (Lemma 1(ii))
   AILab.staticAllocation_existsUnique  # StaticAllocation.lean (Lemma 2)
   AILab.AllocationDilemma.log_errors   # AllocationDilemma.lean (Proposition 3)
-  AILab.Reductions.fair_root          # Reductions.lean (Internet Appendix H, fair H follower)
+  AILab.Reductions.fair_root          # Reductions.lean (Internet Appendix F, fair H follower)
 )
 {
   echo "import AILabProofs"

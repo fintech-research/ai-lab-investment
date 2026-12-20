@@ -32,7 +32,7 @@ from .parameters import ModelParameters
 # `dario_dilemma_duopoly`, exact values in `belief_mismatch`), since issue
 # #182 `two_period_dynamic_phi` (capacity of the precommitted-scale policy)
 # and the exact-primitives half of `fixed_pie_robustness`, and since issue
-# #184 the decompositions behind Internet Appendix G
+# #184 the exploratory scale-gap decompositions (retained in code only)
 # (`capacity_gap_decomposition`, `growth_option_decomposition_with_phi`, at
 # the precommitted-scale policy; `pure_power=True` gives the earlier
 # draft's). At the pure-power approximation (`pure_power_*`), labelled as
@@ -66,7 +66,7 @@ def format_financing_table(
     rows: list[dict[str, Any]],
     params: ModelParameters | None = None,
 ) -> str:
-    """Markdown body (header and rows) of `tbl-financing` (Internet Appendix H).
+    """Markdown body (header and rows) of `tbl-financing` (Internet Appendix F).
 
     Filters ``rows`` (from `ValuationAnalysis.on_policy_credit`) to fairly
     priced debt at leverage 0 and `FINANCING_LEVERAGE` for the three entry

@@ -940,7 +940,7 @@ with the follower best-responding to the chosen $(K, \phi)$, and the trigger sol
 
 
 
-\textbf{Coupled shutdown boundary.} The single-boundary shutdown formula (\texttt{eq-default-boundary}), which Proposition 2 uses, is compared with the fully coupled regime-switching system, which the entry game of Numerical Finding 1 and the shutdown-risk exhibits of Internet Appendix H use: the H-regime continuation value has the closed Leland form $E_H(X) = A_H(\phi K)^\alpha s^H X - (\delta K + C_D)/r + D_H X^{\beta_H^-}$, whose shutdown-option term forces an additional particular solution in the L-regime ODE; value matching and smooth pasting at the boundary then determine $X_D$ jointly with the homogeneous coefficient $A_-$. Away from resonance the additional term is $C_2 X^{\beta_H^-}$, with $C_2=-\lambda D_H/Q_L(\beta_H^-)$ and $Q_L(b)=(\sigma^2/2)(b-\beta_L^-)(b-\beta_L^+)$. Hence the boundary coefficient $G\equiv C_2(\beta_L^- - \beta_H^-)=2\lambda D_H/[\sigma^2(\beta_H^- - \beta_L^+)]$ extends continuously through resonance, where $\beta_H^-=\beta_L^-=\beta$ and the particular term is $-G X^\beta\ln X$. Because $A_-$ enters both boundary conditions linearly, the combination $\beta_L^- E(X_D) - X_D E'(X_D) = 0$ eliminates it exactly, reducing the coupled system to a single equation,
+\textbf{Coupled shutdown boundary.} The single-boundary shutdown formula (\texttt{eq-default-boundary}), which Proposition 2 uses, is compared with the fully coupled regime-switching system, which the entry game of Numerical Finding 1 and the shutdown-risk exhibits of Internet Appendix F use: the H-regime continuation value has the closed Leland form $E_H(X) = A_H(\phi K)^\alpha s^H X - (\delta K + C_D)/r + D_H X^{\beta_H^-}$, whose shutdown-option term forces an additional particular solution in the L-regime ODE; value matching and smooth pasting at the boundary then determine $X_D$ jointly with the homogeneous coefficient $A_-$. Away from resonance the additional term is $C_2 X^{\beta_H^-}$, with $C_2=-\lambda D_H/Q_L(\beta_H^-)$ and $Q_L(b)=(\sigma^2/2)(b-\beta_L^-)(b-\beta_L^+)$. Hence the boundary coefficient $G\equiv C_2(\beta_L^- - \beta_H^-)=2\lambda D_H/[\sigma^2(\beta_H^- - \beta_L^+)]$ extends continuously through resonance, where $\beta_H^-=\beta_L^-=\beta$ and the particular term is $-G X^\beta\ln X$. Because $A_-$ enters both boundary conditions linearly, the combination $\beta_L^- E(X_D) - X_D E'(X_D) = 0$ eliminates it exactly, reducing the coupled system to a single equation,
 
 \begin{equation*}
 A_{\text{eff}}\,(\beta_L^- - 1)\,X_D - \beta_L^- N + G\,X_D^{\beta_H^-} = 0, \qquad N = \frac{\delta K + C_D}{r},
@@ -1018,37 +1018,7 @@ and reduces to the $\phi^*$ of Proposition 1 at $\kappa = 0$. The pre-switch tra
 
 
 
-\subsection*{F. Single-Firm Illustrations in Regime $H$}
-
-\subsection*{G. A Normalized Scale-Gap Diagnostic}
-
-1. \textbf{Assets-in-place}: the value of existing installed capacity at current demand, incorporating both L-regime inference revenue and H-regime continuation value through $A_{\text{eff}}$.
-
-\begin{equation*}
-V_{\text{AIP}} = A_{\text{eff}}(\phi, K_{\text{installed}}) \cdot X - \frac{\delta K_{\text{installed}}}{r}.
-\end{equation*}
-
-
-
-2. \textbf{Capacity gap value}: the shortfall of the current installed base relative to the optimally sized project,
-
-\begin{equation*}
-V_{\text{gap}} = \max\{\text{NPV}(K^*, \phi^*) - V_{\text{AIP}},\; 0\},
-\end{equation*}
-
-where $\text{NPV}(K^*, \phi^*)$ is the net (of the full investment cost $I(K^*)$) present value of the optimally sized greenfield project. This is a comparative-statics measure of distance to optimal scale, namely how far the firm's gross installed-asset value falls short of the net value of a full-scale deployment. It is not the NPV of incremental expansion from the installed base (which would credit the firm for capacity already sunk), and it is not a forward-looking option value. Because the benchmark nets out the entire investment cost while assets-in-place are gross of sunk costs, the gap reaches zero before $K_{\text{installed}}$ reaches $K^*$.
-
-
-
-The value of the possibility of transitioning from $L$ to $H$ does not appear as a third additive term: it is embedded in \emph{both} quantities through the effective revenue coefficient $A_{\text{eff}}(\phi, \cdot)$, which already weights the H-regime continuation value by the arrival rate $\lambda$ and the training allocation $\phi$. The scale-gap index is then
-
-\begin{equation*}
-g(K_{\text{installed}}) = \frac{V_{\text{gap}}}{V_{\text{AIP}} + V_{\text{gap}}} \in [0, 1].
-\end{equation*}
-
-
-
-\subsection*{H. Shutdown Risk and Financing Sensitivity}
+\subsection*{F. Shutdown Risk and Financing Sensitivity}
 
 \textbf{First passage from entry.} Hold the boundary $D$ and the entry-regime drift $\mu_s$ fixed. From $x>D$, log distance follows $z+\nu t+\sigma W_t$, with $z=\log(x/D)>0$, $\nu=\mu_s-\sigma^2/2$ of either sign, and $\sigma>0$. Write $\tau$ for its first hit of zero, $s_T=\sigma\sqrt T$ for $T>0$, and $\Phi$ for the standard normal CDF. The Brownian first-passage formula gives
 

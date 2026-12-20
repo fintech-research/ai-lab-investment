@@ -8,7 +8,7 @@ set_option linter.style.header false
 This file verifies two clusters of identities:
 
 1. **Fixed-boundary first passage before an independent exponential switch**
-   (`paper/_appendix.qmd`, Internet Appendix H, `eq-passage-switch`):
+   (`paper/_appendix.qmd`, Internet Appendix F, `eq-passage-switch`):
    * `killed_passage_exponent` : completing the square tilts the hitting density to drift `w`.
    * `passage_zero_rate` and `passage_zero_rate_cdf` : zero-intensity reduction to ordinary
      first passage.

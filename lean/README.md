@@ -62,7 +62,7 @@ The accompanying Lemma 1(ii) uses `WaitingMargin.lean`. Theorems `waiting_cost`,
 | | `pure_power_hazard_cutoff` | Prop 2(ii): power inequality for the revenue-channel cutoff at `φ*` | current |
 | `CharacteristicRoots.lean` | `markup_mem_Ioo`, `betaMinus_strictAnti_rho`, `markup_strictAnti`, `markup_betaMinus_increasing_lam` | Prop 2(ii) markup channel: `β_L⁻/(β_L⁻-1) ∈ (0,1)` and increasing in `λ` | current |
 | | `markup_semiElasticity`, `markup_semiElasticity_pos` | Prop 2(ii), eq-phi-tilde: given the paper’s expression for dM/dλ, division by M yields 1/[β(β−1)R] > 0 for β < 0 and R > 0 | current |
-| `Credit.lean` | `killed_passage_exponent`, `passage_zero_rate`, `passage_zero_rate_cdf`, `passage_limit_exponent_nonpos` | Internet Appendix H (`eq-passage-switch`): completing the square, the zero-rate square root and CDF reduction, and sign of the infinite-horizon exponent. The hitting density, independent killing argument and CDF limits are outside Lean. | current |
+| `Credit.lean` | `killed_passage_exponent`, `passage_zero_rate`, `passage_zero_rate_cdf`, `passage_limit_exponent_nonpos` | Internet Appendix F (`eq-passage-switch`): completing the square, the zero-rate square root and CDF reduction, and sign of the infinite-horizon exponent. The hitting density, independent killing argument and CDF limits are outside Lean. | current |
 | `Credit.lean` | `inference_share_iff_foc` | historical recovery identity: the inference business earns the firm's revenue per unit of capacity iff the allocation first-order condition holds (`φ = φ*`) | no current use (recovery rule no longer displayed, #242) |
 | | `inference_boundary_eq_shutdown`, `inference_value_eq_frac` | historical recovery identity: at `φ*`, `X_I` equals the firm's shutdown boundary and `Λ = (1-φ*)U` | no current use (recovery rule no longer displayed, #242) |
 | | `gross_inference_at_boundary_pos_iff` | historical recovery identity: at `φ*`, without the shutdown option the inference business has positive net value at `X_D` iff `C_D > (1-M)/M·δK` | no current use (recovery rule no longer displayed, #242) |
@@ -112,7 +112,7 @@ Results are stated for abstract reals with the relevant sign hypotheses, so each
 - The stochastic stopping-time comparison, tail limit, threshold optimality and rational root isolation in Lemma 1(ii).
 - Proposition 2: the single-boundary reduction itself and the sign and size of its bias, that eq-equity solves the continuation ODE, the reduced stopping verification, the commitment-training substitution remark, the large-hazard asymptotics, the baseline root isolation, the derivative dM/dλ itself, the limit as m → 0, and the calibrated magnitudes of `m` and `φ̃`. The comparative statics of `φ̲` and the smooth-pasting algebra of the boundary are formalized.
 - Financing sensitivity and first-passage probabilities: the fair-coupon solver, all first-passage hitting probabilities, and the hitting-density / independent-killing derivation behind `eq-passage-switch`.
-- Proposition 4(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the global optimization with the option to stop. The conditional algebra for the latter (including fair debt in Internet Appendix H) is listed under additional reductions.
+- Proposition 4(i): existence of a root of eq-follower-foc (the signs of the log-derivative at the two ends of `(0, ∞)`), and the global optimization with the option to stop. The conditional algebra for the latter (including fair debt in Internet Appendix F) is listed under additional reductions.
 - Lemma 2: the endpoint marginal limits and numerical static best responses. The equilibrium leader's allocation in Numerical Finding 1(ii) is numerical.
 - Numerical Finding 1: `X_L`, `X_P`, the no-deviation conditions, the mutual-waiting value `W`, existence and uniqueness of equilibrium, and every number. The lemmas on eq-values-before-entry take the values and the maximization as given.
 - Corollary 1 with the option to stop: unlevered value with the shutdown option, equity with a coupon, and the duopoly leader, all numerical in the paper.
@@ -135,7 +135,7 @@ printf 'import AILabProofs\n#print axioms AILab.capObj_lt_capObj_KHstar\n' | lak
 # 'AILab.capObj_lt_capObj_KHstar' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-### Additional reductions in Internet Appendices A and H
+### Additional reductions in Internet Appendices A and F
 
 `Reductions.lean` (namespace `AILab.Reductions`) uses local scalar notation.
 The following map gives the precise scope of the additional checks.
@@ -143,8 +143,8 @@ The following map gives the precise scope of the additional checks.
 | Theorems | Checked step and inputs |
 |---|---|
 | `residual_crossing`, `integrated_unique`, `green_cancel` | Proposition IA.1 and Lemma 1(ii). Sign persistence given increasing R and P/F, uniqueness given positivity then strict decrease of the integrated residual, and upper-moment cancellation given the Green value and derivative. |
-| `scale_inversion`, `par_target`, `fair_scale`, `fair_quadratic`, `fair_support`, `fair_cutoff`, `fair_root` | Proposition 4(i) (with exit) and Internet Appendix H (fair-debt follower). Scale inversion, fair scale condition, monotone target comparison at par, fair timing FOC equivalence, negative support weight, sign at the cutoff, and discriminant and smaller-root formula. |
-| `support_unique`, `scale_limit`, `contact_order` | Uniqueness under a strict upper support, contradiction at the limiting elasticity given the scale condition and bounds, and ordering of contact demands given the two maximizing inequalities in log coordinates (Internet Appendix H). |
+| `scale_inversion`, `par_target`, `fair_scale`, `fair_quadratic`, `fair_support`, `fair_cutoff`, `fair_root` | Proposition 4(i) (with exit) and Internet Appendix F (fair-debt follower). Scale inversion, fair scale condition, monotone target comparison at par, fair timing FOC equivalence, negative support weight, sign at the cutoff, and discriminant and smaller-root formula. |
+| `support_unique`, `scale_limit`, `contact_order` | Uniqueness under a strict upper support, contradiction at the limiting elasticity given the scale condition and bounds, and ordering of contact demands given the two maximizing inequalities in log coordinates (Internet Appendix F). |
 | `deviation_bound`, `leader_timing`, `leader_share`, `fair_marginal`, `hazard` | Numerical Finding 1 (Internet Appendix A). Bound after optional sampling, timing identity given integrated equations and smooth fit, inversion of the inference condition for the training share, elimination of the fair coupon derivative, local intensity given indifference. |
 | `level_ranking`, `log_error`, `loss_ratio`, `role_loss` | Analytical comparisons for Dario's dilemma (Internet Appendix A). Equal-level ranking from a specified derivative and decreasing weight, comparison of the base of the log-error ratio with one, cancellation of the common loss denominator, and role-switch loss identity for a common realized value. |
 

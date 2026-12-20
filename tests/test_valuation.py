@@ -253,7 +253,7 @@ class TestPublishedCreditLevels:
     post-switch entry; exact claims; default recovery rule
     ("net_with_shutdown"); leverage grid ON_POLICY_LEVERAGES; both debt
     conventions. `_entry.qmd` (Section 3.4) and Internet
-    Appendix H (`tbl-financing`) quote the unlevered and fair-debt
+    Appendix F (`tbl-financing`) quote the unlevered and fair-debt
     sensitivity numbers, while the full grid and slide figure
     `fig_credit_risk` stay pinned below.
     """
@@ -362,7 +362,7 @@ class TestPublishedCreditLevels:
         assert par["X_L"] > 1.3 * fair[0.40]["X"]
 
     def test_financing_table_is_generated(self, on_policy_rows):
-        """The body of @tbl-financing in Internet Appendix H is the output
+        """The body of @tbl-financing in Internet Appendix F is the output
         of `format_financing_table`."""
         from ai_lab_investment.models.valuation import format_financing_table
 
@@ -2116,9 +2116,9 @@ class TestPhiAwareValuation:
 
 
 class TestCapacityGapDecomposition:
-    """Internet Appendix G at the precommitted-scale policy of the model of
-    record (issue #184); `TestCapacityGapPurePower` keeps the earlier
-    draft's version."""
+    """Exploratory scale-gap diagnostic at the precommitted-scale policy of the
+    model of record (retired from the Internet Appendix; `TestCapacityGapPurePower`
+    keeps the earlier pure-power version)."""
 
     def test_uses_the_precommitted_scale_policy(self, va):
         d = va.capacity_gap_decomposition(np.array([0.5]))
@@ -2141,7 +2141,7 @@ class TestCapacityGapDecomposition:
         assert np.any(gf[below_one] == 0.0)
 
     def test_paper_values(self, va):
-        """Internet Appendix G: about 80% at K/K* = 0.01, 50% at 0.1 and 26%
+        """Scale-gap index: about 80% at K/K* = 0.01, 50% at 0.1 and 26%
         at 0.3, so roughly 25-50% over [0.1, 0.3]."""
         d = va.capacity_gap_decomposition(np.array([0.01, 0.1, 0.3]))
         assert d["gap_fraction"][0] == pytest.approx(79.7, abs=0.5)
@@ -2150,7 +2150,7 @@ class TestCapacityGapDecomposition:
         assert 25.0 <= d["gap_fraction"][2] < d["gap_fraction"][1] <= 51.0
 
     def test_zero_crossover_near_073(self, va):
-        """Internet Appendix G: the index reaches zero at K/K* ~ 0.73."""
+        """Scale-gap index reaches zero at K/K* ~ 0.73."""
         K_fracs = np.linspace(0.5, 1.0, 501)
         gf = va.capacity_gap_decomposition(K_fracs)["gap_fraction"]
         crossover = K_fracs[np.argmax(gf <= 0.0)]
@@ -2166,7 +2166,7 @@ class TestCapacityGapDecomposition:
 
 
 class TestCapacityGapPurePower:
-    """Historical pure-power diagnostic (retired from Internet Appendix G in #243)."""
+    """Historical pure-power scale-gap diagnostic (retired from the paper)."""
 
     def test_earlier_draft_values(self, va):
         d = va.capacity_gap_decomposition(np.array([0.1, 0.3]), pure_power=True)

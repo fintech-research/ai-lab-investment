@@ -1006,7 +1006,7 @@ class TestOptionValueInLambda:
 
 
 class TestGammaComparativeStatic:
-    """Section 3 and Internet Appendix F: K_H* is U-shaped in gamma at fixed c."""
+    """Section 3.1 (Lemma 1(i)): K_H* is U-shaped in gamma at fixed c."""
 
     def test_capacity_non_monotone_in_gamma(self):
         K = {}
