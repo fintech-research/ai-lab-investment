@@ -186,30 +186,26 @@ Grégoire: HEC Montréal (vincent.gregoire@hec.ca).}}
 \begin{document}
 \maketitle
 \begin{abstract}
-Frontier AI laboratories must decide how to split irreversible compute
-capacity between inference, which earns revenue now, and training, which
-pays off only if Artificial General Intelligence (AGI) arrives. I
-develop a real-options model with regime-switching demand and perpetual
-operating costs. For an installed firm, four closed forms hold without
+Frontier AI laboratories must split irreversible compute between
+inference, which earns revenue now, and training, which pays off only if
+Artificial General Intelligence (AGI) arrives. I study this choice in a
+real-options model with regime-switching demand and perpetual operating
+costs. For an installed firm, four closed forms hold without
 interior-capacity restrictions: the optimal training share rises with
-the switch's arrival rate and is independent of scale; operating costs
-create a shutdown boundary even without debt, and above an exact
-training threshold optimism lowers it (``faith-based survival'');
-installed going-concern value is concave in the arrival rate when the
-firm trains enough, so bad timeline news cuts value more than good news
-raises it; and holding demand and capacity fixed, allocation-only
+the arrival rate independently of scale; operating costs create a
+shutdown boundary without debt that optimism lowers above an explicit
+training threshold (``faith-based survival''); installed value is
+concave in the arrival rate when training is high enough, amplifying bad
+timeline news; and at fixed demand and capacity, allocation-only
 belief-mismatch losses obey global rankings across level, proportional,
 and horizon metrics. Extending the model numerically to timing, scale,
-and duopoly entry shows that at baseline a single firm choosing scale at
-the switch waits for it (even with the same shutdown option), whereas in
-a numerically verified duopoly equilibrium with rent dissipation after
-the switch one firm invests beforehand, with a second-mover advantage.
-For that leader at half entry demand, a belief five times too low costs
-48\% of value and five times too high costs 32\%, while the optimistic
-leader is eleven times as likely to reach its shutdown boundary within
-five years of entry and before the switch under the risk-adjusted drift.
-A stylized calibration inverts the allocation rule into an
-implied-belief map.
+and duopoly entry, a single firm waits at baseline (even with the same
+shutdown option), whereas in a numerically verified duopoly equilibrium
+with post-switch rent dissipation one firm invests beforehand with a
+second-mover advantage. At half entry demand, believing the arrival rate
+is five times too low costs that leader 48\% of value versus 32\% when
+five times too high, while optimism raises five-year pre-switch shutdown
+probability elevenfold under the risk-adjusted drift.
 \end{abstract}
 
 % Keywords and JEL classification, displayed on the title page below the abstract.
@@ -547,9 +543,10 @@ I read as a proxy for model capability. Firm \(i\)'s flow revenues are
 \pi_i^H(X) = X \cdot (\phi_i K_i)^\alpha,
 }\end{equation} where \(\alpha\) is the revenue elasticity of capacity.
 The knife-edge form is a modelling device that gives the idle side of
-the split no revenue at all (Section~\ref{sec-conventions}). The
-training fraction is fixed at installation, and
-Section~\ref{sec-discussion} discusses the resulting bias.
+the split no revenue at all (Internet Appendix B,
+Table~\ref{tbl-domains}). The training fraction is fixed at
+installation, and Section~\ref{sec-discussion} discusses the resulting
+bias.
 
 Installed capacity incurs a continuous operating cost at rate
 \(\delta > 0\) per unit: power, cooling, maintenance, and
@@ -696,9 +693,9 @@ into the single boundary Equation~\ref{eq-default-boundary} overstates
 \(X_D\) by about \(3.1\%\) (\(3.2\%\) of the coupled boundary) at the
 baseline single-firm policy, identically at any fixed coupon by
 homogeneity in demand and fixed commitments, and so errs against
-faith-based survival (Section~\ref{sec-conventions} and Internet
-Appendix B). The entry equilibrium and shutdown-risk numbers in
-Section~\ref{sec-entry} carry the coupled boundary instead.
+faith-based survival (Internet Appendix B, Table~\ref{tbl-domains}). The
+entry equilibrium and shutdown-risk numbers in Section~\ref{sec-entry}
+carry the coupled boundary instead.
 
 In Equation~\ref{eq-default-boundary}, \(A_{\text{eff}}(\phi, K)\)
 includes the H-regime continuation value through the \(\lambda\) term.
@@ -1400,12 +1397,11 @@ then form an equilibrium if two conditions hold: the leader must prefer
 first, and the follower must prefer waiting to investing first at every
 demand level below \(X_L\), which follows from the first condition
 whenever \(X_L \leq X_P\) (Internet Appendix A). Each installed firm may
-stop operating at its coupled shutdown boundary
-(Section~\ref{sec-conventions}); what happens once a firm stops lies
-outside the equilibrium characterized here, as each firm values its
-claim as if the rival's capacity stayed in the contest, and all
-quantities below are computed on the path along which both firms keep
-operating.
+stop operating at its coupled shutdown boundary (Internet Appendix B,
+Table~\ref{tbl-domains}); what happens once a firm stops lies outside
+the equilibrium characterized here, as each firm values its claim as if
+the rival's capacity stayed in the contest, and all quantities below are
+computed on the path along which both firms keep operating.
 
 \textbf{Proposition 4} (Analytical properties of the duopoly game; exact
 primitives, no debt). \emph{Under (A1), and under (A2) for part (i):}
@@ -1703,93 +1699,11 @@ under fairly priced debt at \(\ell = 0.40\) moves every entry policy
 unlevered policies fixed moves the leader's Dario's dilemma losses by
 less than \(0.1\) percentage point (Table~\ref{tbl-dilemma-tail};
 Internet Appendix H reports the corresponding check for the precommitted
-single firm).
-
-\subsection{Approximations and Operating
-Assumptions}\label{sec-conventions}
-
-The installed-firm results of Section~\ref{sec-model} are exact closed
-forms under (A1), with one approximation (the single-boundary reduction
-of Proposition 2). Every numerical exhibit in Section~\ref{sec-entry} is
-solved in the model's exact primitives with the coupled regime-switching
-shutdown boundary. Table~\ref{tbl-conventions} summarizes the operating
-assumptions, domains, and measured approximation sizes that bear most on
-the headline results; Table~\ref{tbl-domains} in Internet Appendix B
-gives the full list, and Table~\ref{tbl-result-taxonomy} in Internet
-Appendix A records the analytical status of each result.
-
-\begingroup\setstretch{1.0}
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1700}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2300}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6000}}@{}}
-\caption{Main operating assumptions, result domains, and measured
-approximation sizes at the baseline calibration. Table~\ref{tbl-domains}
-in Internet Appendix B gives the full list and points to the underlying
-experiments.}\label{tbl-conventions}\tabularnewline
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Group
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Item
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Statement or measured size
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Group
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Item
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Statement or measured size
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Assumption & Technology & Training earns no L-regime revenue and
-post-switch revenue needs no inference capacity; training is a flow,
-with no accumulated stock; capacity is one irreversible lump, with
-\(\phi\) fixed at installation \\
-Domain & Interior capacity, (A2) & Required for triggers and capacities
-in Section~\ref{sec-entry}; Propositions 1 to 3 and Corollary 1 do not
-use it. At baseline it admits \(r \in (0.097, 0.135)\) and
-\(\alpha \in (0.356, 0.534)\) \\
-Domain & Numerical Finding 1 & Numerical: no-deviation checks hold on a
-demand scan at ten arrival rates in \([0.03, 0.50]\); leader LCP uses a
-spline, follower LCP checked at baseline; uniqueness, symmetric mixed
-equilibrium, subgames above \(X_P\), and role assignment not
-established \\
-Assumption & Post-switch continuation \(W\) & Symmetric rent-dissipating
-race (\(p = 0\) in \(W_p = W + p(W_{\text{lead}} - W)\)); leader
-indifferent at \(X_L\) at \(p = 0.214\), reoptimized trigger crosses
-\(X_P\) near \(p = 0.295\), no pre-switch trigger above \(p = 0.586\) \\
-Approximation & Single-boundary shutdown (Proposition 2) & Overstates
-\(X_D\) by about \(3.1\%\) for an installed firm with fixed exposures,
-identically at any coupon (zero included) by homogeneity \\
-Parity & Exit rights across benchmarks & Single firm of Lemma 1(ii)
-still waits at baseline when granted the same coupled shutdown option as
-the duopolists (\(\sup = 0.928 < 1\); Internet Appendix B) \\
-\end{longtable}
-
-\endgroup
-
-The single-boundary shutdown formula Equation~\ref{eq-default-boundary}
-of Proposition 2 collapses the coupled pair \((X_D^L, X_D^H)\) into one
-boundary by omitting the post-switch shutdown option, which overstates
-\(X_D\) by about \(3.1\%\) (\(3.2\%\) of the coupled boundary) at the
-baseline single-firm policy and so errs against faith-based survival.
-That gap does not come from debt and is identical at any fixed coupon,
-zero included, by homogeneity in demand and fixed commitments; the
-duopoly entry equilibrium and the shutdown-risk numbers of
-Section~\ref{sec-valuation} carry the coupled boundary instead, which
-for the leader also incorporates future follower entry. Throughout this
-section, \(X_L\), \(X_P\), \(K_L\), \(\phi_L\), \(X_F^*\), and \(K_F\)
-denote objects of the exact entry game evaluated for a leader entering
-at \(X_L\) unless stated otherwise.
+single firm). Internet Appendix B (Table~\ref{tbl-domains}) collects the
+model's full operating assumptions, result domains, and measured
+approximation sizes, and Internet Appendix A
+(Table~\ref{tbl-result-taxonomy}) records the analytical status of each
+result.
 
 \section{Discussion}\label{sec-discussion}
 
@@ -1906,11 +1820,11 @@ as long as capability built late is worth less than \(57\%\) of
 capability in place, and the pessimistic error remains the costlier one
 for equal errors in \(\lambda\) but not for equal proportional errors.
 
-The training technology is stylized in further respects
-(Table~\ref{tbl-conventions}). Training earns no revenue in regime \(L\)
-and post-switch revenue requires no inference capacity, a knife-edge
-that sharpens the allocation trade-off; in practice inference demand
-likely remains large after the switch and training raises pre-AGI
+The training technology is stylized in further respects (Internet
+Appendix B, Table~\ref{tbl-domains}). Training earns no revenue in
+regime \(L\) and post-switch revenue requires no inference capacity, a
+knife-edge that sharpens the allocation trade-off; in practice inference
+demand likely remains large after the switch and training raises pre-AGI
 revenue, which would attenuate it. Training is a flow allocation rather
 than an accumulated stock of capability, capacity is installed once, and
 inference-time scaling blurs the training-inference boundary. The
@@ -4138,8 +4052,8 @@ does not show. Propositions 1 to 3 and Corollary 1 require only (A1);
 Lemma 1, Proposition IA.1, Proposition 4, and Numerical Findings 1 and 2
 require (A2) where capacity is chosen. Proposition 2 and Proposition
 4(iii) use the single-boundary shutdown reduction of
-Section~\ref{sec-conventions}; Numerical Findings 1 and 2 are computed
-in the exact game with coupled
+Section~\ref{sec-default} and Internet Appendix B; Numerical Findings 1
+and 2 are computed in the exact game with coupled
 boundaries.}\label{tbl-result-taxonomy}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -4269,8 +4183,8 @@ discussion of revenue expansion needs. It does not repeat the pure-power
 L-regime option discussion, which the remark on the pure-power form in
 Internet Appendix A already covers in full (the range of validity of the
 forcing term and the sign of the homogeneous coefficient \(A_1\)), nor
-the solution conventions of Section~\ref{sec-conventions}, which the
-next block states in full, with Table~\ref{tbl-domains}.
+the operating assumptions and solution conventions, which the next block
+states in full with Table~\ref{tbl-domains}.
 
 \emph{Installed value by discounted expectation.} Both
 Equation~\ref{eq-installed-value-H} and
@@ -4460,14 +4374,12 @@ Proposition 4 and Numerical Finding 1 address to the extent stated in
 Internet Appendix A (existence on a demand scan, no uniqueness claim).
 
 \textbf{Approximations and operating assumptions in full.}
-Table~\ref{tbl-domains} is the full version of
-Table~\ref{tbl-conventions} in Section~\ref{sec-conventions}: it
-collects the model's operating assumptions, the domain over which each
-result is stated, and the measured size of each approximation, so that a
-reader can see which objects are exact and how large each departure is.
-The blocks of this appendix report the underlying experiments. The three
-paragraphs after the table state the approximations and conventions that
-Section~\ref{sec-conventions} summarizes.
+Table~\ref{tbl-domains} collects the model's operating assumptions, the
+domain over which each result is stated, and the measured size of each
+approximation, so that a reader can see which objects are exact and how
+large each departure is. The blocks of this appendix report the
+underlying experiments, and the three paragraphs after the table state
+the approximations and conventions in detail.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1707}}
@@ -4600,12 +4512,15 @@ Equation~\ref{eq-default-boundary} replaces the H-regime continuation
 value by its perpetuity component, collapsing the coupled pair
 \((X_D^L, X_D^H)\) into one boundary. This is an approximation whose
 bias is signed and quantified in Table~\ref{tbl-domains}: it overstates
-\(X_D\) by about \(3.1\%\) (at any fixed coupon, zero included, by
-homogeneity) and so errs against faith-based survival. Proposition 2
-uses it. The entry equilibrium and the shutdown-risk exhibits of
+\(X_D\) by about \(3.1\%\) (\(3.2\%\) of the coupled boundary) at the
+baseline single-firm policy, identically at any fixed coupon (zero
+included) by homogeneity in demand and fixed commitments, and so errs
+against faith-based survival. Proposition 2 uses it. The entry
+equilibrium and the shutdown-risk exhibits of
 Section~\ref{sec-valuation} and Internet Appendix H do not: each claim
 there carries the boundary of the coupled problem (\emph{Coupled
-shutdown boundary}, below).
+shutdown boundary}, below), which for the leader also incorporates
+future follower entry.
 
 \textbf{Risk-adjusted discounting convention.} All valuation in the
 paper is conducted under a single \emph{risk-adjusted}

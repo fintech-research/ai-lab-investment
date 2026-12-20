@@ -25,12 +25,11 @@ format:
     linestretch: 1.5
     latex-clean: false
 abstract: |
-  Frontier AI laboratories must decide how to split irreversible compute capacity between inference, which earns revenue now, and training, which pays off only if Artificial General Intelligence (AGI) arrives.
-  I develop a real-options model with regime-switching demand and perpetual operating costs.
-  For an installed firm, four closed forms hold without interior-capacity restrictions: the optimal training share rises with the switch's arrival rate and is independent of scale; operating costs create a shutdown boundary even without debt, and above an exact training threshold optimism lowers it ("faith-based survival"); installed going-concern value is concave in the arrival rate when the firm trains enough, so bad timeline news cuts value more than good news raises it; and holding demand and capacity fixed, allocation-only belief-mismatch losses obey global rankings across level, proportional, and horizon metrics.
-  Extending the model numerically to timing, scale, and duopoly entry shows that at baseline a single firm choosing scale at the switch waits for it (even with the same shutdown option), whereas in a numerically verified duopoly equilibrium with rent dissipation after the switch one firm invests beforehand, with a second-mover advantage.
-  For that leader at half entry demand, a belief five times too low costs 48% of value and five times too high costs 32%, while the optimistic leader is eleven times as likely to reach its shutdown boundary within five years of entry and before the switch under the risk-adjusted drift.
-  A stylized calibration inverts the allocation rule into an implied-belief map.
+  Frontier AI laboratories must split irreversible compute between inference, which earns revenue now, and training, which pays off only if Artificial General Intelligence (AGI) arrives.
+  I study this choice in a real-options model with regime-switching demand and perpetual operating costs.
+  For an installed firm, four closed forms hold without interior-capacity restrictions: the optimal training share rises with the arrival rate independently of scale; operating costs create a shutdown boundary without debt that optimism lowers above an explicit training threshold ("faith-based survival"); installed value is concave in the arrival rate when training is high enough, amplifying bad timeline news; and at fixed demand and capacity, allocation-only belief-mismatch losses obey global rankings across level, proportional, and horizon metrics.
+  Extending the model numerically to timing, scale, and duopoly entry, a single firm waits at baseline (even with the same shutdown option), whereas in a numerically verified duopoly equilibrium with post-switch rent dissipation one firm invests beforehand with a second-mover advantage.
+  At half entry demand, believing the arrival rate is five times too low costs that leader 48% of value versus 32% when five times too high, while optimism raises five-year pre-switch shutdown probability elevenfold under the risk-adjusted drift.
 keywords:
   - real options
   - irreversible capacity investment

@@ -33,7 +33,7 @@ losslessly with `pdfjam`). Every cross-reference therefore resolves in both arti
 
 Verified against the Management Science author guidelines (fetched 2026-07-25):
 double-anonymous with no title page, ≥ 1.5 line spacing, 11pt, 1-inch-plus margins,
-3–5 keywords, abstract ≤ 250 words (245 as of 2026-12-19, guarded by `tests/test_paper_metadata.py`), alphabetical author–year
+3–5 keywords, abstract 150–200 words (195 as of 2026-12-19, well below the 250-word INFORMS cap and guarded by `tests/test_paper_metadata.py`), alphabetical author–year
 references, supplementary material as a separate e-companion.
 
 **Length.** The guidelines set no hard page limit for an initial submission but
@@ -42,7 +42,7 @@ allow rejection for excessive length, and cap *invited revisions* at 32 pages at
 was 67 pages (plus a 49-page e-companion) in the 2026-08-08 build and 47 pages
 (plus a 70-page e-companion) after the #149 consolidation and the #150 prose pass
 of 2026-09-10, then 45 pages (plus a 66-page e-companion) once Internet Appendix I
-and the references only it cited were removed on 2026-10-04. The model-of-record revision of November 2026 (#171) and the #187 framing rewrite brought it back to 60 pages (plus a 111-page e-companion), measured on 2026-11-18. The author then set the target for the initial submission at about 40 pages (38 to 42), and the #188 cut of 2026-11-18 brought the manuscript to 42 pages (38 of text and 4 of references) with a 120-page e-companion; what moved to the Internet Appendix is listed in `../TO_VERIFY.md`. The final prose pass (#189, 2026-11-18) left both counts unchanged (42 and 120 pages), with about three lines of slack on the last page of text, and regenerated `replication/equations.tex` for the equation placement after #188. Re-measured for the submission materials (#190, 2026-11-19): blind manuscript 42 pages, e-companion 120 pages, identified single PDF 142 pages, with no unresolved reference or citation in any of them. Audited after the December 2026 simplification and installed-firm-first restructure (#240 / #245, 2026-12-19): blind manuscript 40 pages (36 of text and 4 of references) and 125-page e-companion, with no unresolved reference or citation. Management Science's 32-page cap applies only to an invited revision; the ~30–34 pages hoped for in #245 were not reached without cutting analytical qualifiers or rewriting the conclusion (an optional conclusion trim is noted in `../TO_VERIFY.md`). Re-measure
+and the references only it cited were removed on 2026-10-04. The model-of-record revision of November 2026 (#171) and the #187 framing rewrite brought it back to 60 pages (plus a 111-page e-companion), measured on 2026-11-18. The author then set the target for the initial submission at about 40 pages (38 to 42), and the #188 cut of 2026-11-18 brought the manuscript to 42 pages (38 of text and 4 of references) with a 120-page e-companion; what moved to the Internet Appendix is listed in `../TO_VERIFY.md`. The final prose pass (#189, 2026-11-18) left both counts unchanged (42 and 120 pages), with about three lines of slack on the last page of text, and regenerated `replication/equations.tex` for the equation placement after #188. Re-measured for the submission materials (#190, 2026-11-19): blind manuscript 42 pages, e-companion 120 pages, identified single PDF 142 pages, with no unresolved reference or citation in any of them. Audited after the December 2026 simplification, installed-firm-first restructure (#240 / #245, 2026-12-19), moving §3.5 conventions to Internet Appendix B, and tightening the abstract to 195 words: blind manuscript 39 pages (35 of text and 4 of references) and 125-page e-companion, with no unresolved reference or citation. Management Science's 32-page cap applies only to an invited revision; the ~30–34 pages hoped for in #245 were not reached without cutting analytical qualifiers or rewriting the conclusion (an optional conclusion trim is noted in `../TO_VERIFY.md`). Re-measure
 with `just render-blind` after every content change.
 
 ### Reference style decision (2026-07-25)
@@ -66,8 +66,8 @@ drop `informs2014.bst` (from the INFORMS LaTeX author package) into `paper/` and
       web summary said six — confirm the count on the portal)
 - [ ] Three associate editor nominations
 - [ ] Submitting author's ORCID
-- [x] Abstract pasted into the cover letter (`cover-letter.md`; current as of 2026-12-19, 245 words, kept in sync by `tests/test_paper_metadata.py`)
-- [ ] Paste the abstract into the portal's abstract field (same text, 245 words)
+- [x] Abstract pasted into the cover letter (`cover-letter.md`; current as of 2026-12-19, 195 words, kept in sync by `tests/test_paper_metadata.py`)
+- [ ] Paste the abstract into the portal's abstract field (same text, 195 words)
 - [ ] Attach the referee-facing proof package `replication/replication-package.zip`
       (`just build-replication-package`) as supplementary material, since the cover
       letter says the submission includes it; check the portal's accepted file types
@@ -105,7 +105,7 @@ One or two shots at the top of the list before moving down:
 ## Remaining before submission (see issue #95)
 
 - [ ] Final human review and open items in `../TO_VERIFY.md`
-- [ ] Close or resolve the eight still-open #220 sub-issues: #225 (continuation $W$, addressed in #244), #226 (exit-rights parity, addressed in #244), #231 (framing rewrite, addressed in #244) — ready to close once #240 merges to `main`; #228 (closed-form review, partially realized via #241); #227 (single-firm dilemma, now auxiliary in Internet Appendix B); #229 (narrowed to introduction capex sourcing, URLs, and notation); #230 (including C5 at `paper/_appendix.qmd:77` on replication-code wording vs. shipping an anonymized code snapshot); and #232 (remaining editorial/verification checks)
+- [ ] Close or resolve the eight still-open #220 sub-issues: #225 (continuation $W$, addressed in #244), #226 (exit-rights parity, addressed in #244), #231 (framing rewrite, addressed in #244) — ready to close once #240 merges to `main`; #228 (closed-form review, partially realized via #233 and #241); #227 (single-firm dilemma, now auxiliary in Internet Appendix B); #229 (narrowed to introduction capex sourcing, URLs, and notation); #230 (including C5 at `paper/_appendix.qmd:77` on replication-code wording vs. shipping an anonymized code snapshot); and #232 (remaining editorial/verification checks)
 - [ ] Insert AI disclosure into the manuscript per target journal's format
 - [ ] Check the guide for authors of the target journal
 - [ ] Adapt the cover letter to the target journal

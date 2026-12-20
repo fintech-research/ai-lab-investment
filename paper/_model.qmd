@@ -24,7 +24,7 @@ and
 $$
 \pi_i^H(X) = X \cdot (\phi_i K_i)^\alpha,
 $$ {#eq-revenue-H}
-where $\alpha$ is the revenue elasticity of capacity. The knife-edge form is a modelling device that gives the idle side of the split no revenue at all (@sec-conventions). The training fraction is fixed at installation, and @sec-discussion discusses the resulting bias.
+where $\alpha$ is the revenue elasticity of capacity. The knife-edge form is a modelling device that gives the idle side of the split no revenue at all (Internet Appendix B, @tbl-domains). The training fraction is fixed at installation, and @sec-discussion discusses the resulting bias.
 
 Installed capacity incurs a continuous operating cost at rate $\delta > 0$ per unit: power, cooling, maintenance, and personnel.^[This is distinct from *economic depreciation*: $K$ is constant once installed, and $\delta K$ is a perpetual flow cost, not a decay rate (Internet Appendix C).]
 
@@ -84,7 +84,7 @@ X_D = \frac{\beta_L^-}{\beta_L^- - 1} \cdot \frac{\delta K / r}{A_{\text{eff}}(\
 $$ {#eq-default-boundary}
 where $\beta_L^- < 0$ is the negative root of $Q_L(\beta) = 0$, which incorporates the regime switch through the effective discount rate $r + \lambda$, and $M \equiv \beta_L^-/(\beta_L^- - 1) \in (0,1)$ is the factor by which the option to delay stopping lowers the boundary. Above $X_D$, the firm's unlevered asset value $U(X)$ is its installed value plus the option to shut down at $X_D$ (@eq-equity in Internet Appendix A), and smooth pasting on $U$ pins down @eq-default-boundary.
 
-Collapsing the coupled regime-switching boundaries $(X_D^L, X_D^H)$ into the single boundary @eq-default-boundary overstates $X_D$ by about $3.1\%$ ($3.2\%$ of the coupled boundary) at the baseline single-firm policy, identically at any fixed coupon by homogeneity in demand and fixed commitments, and so errs against faith-based survival (@sec-conventions and Internet Appendix B). The entry equilibrium and shutdown-risk numbers in @sec-entry carry the coupled boundary instead.
+Collapsing the coupled regime-switching boundaries $(X_D^L, X_D^H)$ into the single boundary @eq-default-boundary overstates $X_D$ by about $3.1\%$ ($3.2\%$ of the coupled boundary) at the baseline single-firm policy, identically at any fixed coupon by homogeneity in demand and fixed commitments, and so errs against faith-based survival (Internet Appendix B, @tbl-domains). The entry equilibrium and shutdown-risk numbers in @sec-entry carry the coupled boundary instead.
 
 In @eq-default-boundary, $A_{\text{eff}}(\phi, K)$ includes the H-regime continuation value through the $\lambda$ term. This is the route by which the allocation feeds back into survival. Because $A_{\text{eff}}$ is strictly concave and single-peaked at $\phi^*$, the boundary $X_D$ is U-shaped in $\phi$ at a fixed belief, falling up to $\phi^*$ and rising beyond it. I call the shutdown-boundary implication of optimism *faith-based survival*: a higher $\lambda$ raises the weight on the H-regime continuation value and, when the firm trains enough for that term to matter, lowers the boundary. The thresholds below govern the effect of *beliefs* at a given $\phi$, not the effect of $\phi$ itself at a given belief, which is the U-shape just described.
 
