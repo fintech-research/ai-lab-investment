@@ -25,11 +25,17 @@ format:
     linestretch: 1.5
     latex-clean: false
 abstract: |
-  Frontier AI laboratories must split irreversible compute between inference, which earns revenue now, and training, which pays off only if Artificial General Intelligence (AGI) arrives.
-  I study this choice in a real-options model with regime-switching demand and perpetual operating costs.
-  For an installed firm, four closed forms hold without interior-capacity restrictions: the optimal training share rises with the arrival rate independently of scale; operating costs create a shutdown boundary without debt that optimism lowers above an explicit training threshold ("faith-based survival"); installed value is concave in the arrival rate when training is high enough, amplifying bad timeline news; and at fixed demand and capacity, allocation-only belief-mismatch losses obey global rankings across level, proportional, and horizon metrics.
-  Extending the model numerically to timing, scale, and duopoly entry, a single firm waits at baseline (even with the same shutdown option), whereas in a numerically verified duopoly equilibrium with post-switch rent dissipation one firm invests beforehand with a second-mover advantage.
-  At half entry demand, believing the arrival rate is five times too low costs that leader 48% of value versus 32% when five times too high, while optimism raises five-year pre-switch shutdown probability elevenfold under the risk-adjusted drift.
+  Frontier AI laboratories split irreversible compute between inference, which earns revenue today, and training, which pays off only if Artificial General Intelligence arrives.
+  I model this trade-off with regime-switching demand and perpetual operating costs.
+  Four closed forms hold for an installed firm.
+  The optimal training share rises with the arrival rate independently of scale.
+  Operating costs create a shutdown boundary without debt; above a training threshold, optimism lowers it ("faith-based survival").
+  At high training shares, installed value is concave in the arrival rate, amplifying bad timeline news.
+  Allocation-only belief errors obey exact rankings across error metrics.
+  When entry timing is endogenous, a single firm waits at baseline.
+  In a numerically verified duopoly equilibrium, one firm invests early with a second-mover advantage.
+  At half entry demand, fivefold pessimism costs that leader 48% of value versus 32% for fivefold optimism.
+  Under the risk-adjusted drift, that optimism raises five-year pre-switch shutdown risk elevenfold.
 keywords:
   - real options
   - irreversible capacity investment

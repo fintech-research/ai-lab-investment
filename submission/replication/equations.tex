@@ -518,14 +518,12 @@ S(x)=\frac{\lambda}{v(b-n)}
 
 
 
-\emph{The approximation.} Imposing $A_1 = 0$ and pricing the pre-investment option with the pure power form $F_L(X) \propto X^{\beta_H}$ on the whole continuation region gives the pure-power approximation (the unconditional-$A_{\text{eff}}$ convention applied to the single firm: option-like L-regime payoffs are discounted with the H-regime exponent $\beta_H$ in place of a regime-switching first-passage factor mixing $X^{\beta_L^+}$ and $X^{\beta_H}$, and the exercise payoff is the unconditional L-regime installed value). With a single power in the continuation region, dividing value-matching by smooth pasting at the trigger eliminates the coefficient and yields (Steps 1--4 with $a = g(\phi^*)$):
+\emph{Remark on the pure-power approximation.} A simpler decision rule imposes $A_1 = 0$ in \texttt{eq-option-L-general} and prices the pre-investment option with the single power $F_L(X) \propto X^{\beta_H}$ on the whole continuation region against the unconditional payoff $A_{\text{eff}}(\phi^*, K) X - \Theta(K)$. Dividing smooth pasting by value matching eliminates the power coefficient and reproduces Steps 1--4 with $a = g(\phi^*)$:
 
 \begin{equation*}
 \tag*{[\texttt{eq-trigger-phi}]}
 X^{\text{pp}} = \frac{\beta_H}{\beta_H - 1} \cdot \frac{\delta K_H^*/r + I(K_H^*)}{A_{\text{eff}}(\phi^*, K_H^*)}, \qquad K^{\text{pp}} = K_H^*.
 \end{equation*}
-
-The trigger depends only on the value-matching/smooth-pasting ratio, not on the level of the coefficient, which value-matching then determines; the two boundary conditions pin down the trigger and the level jointly. The price is that this smooth-fit level differs from the forced-ODE value $\Gamma$ of \texttt{eq-particular-C}: at the baseline calibration the smooth-fit coefficient is $[V(X^{\text{pp}}, K_H^*, \phi^*) - I(K_H^*)]/(X^{\text{pp}})^{\beta_H} \approx 16.5$ against $\Gamma \approx 21.1$, so the candidate does not solve \texttt{eq-hjb-L} on any interval and is a decision rule, not a value function. The direction of the resulting error is not implied by that comparison; Internet Appendix B measures it against the exact solution. At the baseline calibration and at the approximate policy, the precommitted-scale continuation value exceeds the smooth-fit value at every demand level while remaining below $\Gamma X^{\beta_H}$, so the approximation understates the pre-investment option value, by 15\\% at $X_0 = X^{\text{pp}}/2$. The ordering is not general: it reverses for $\lambda \leq 0.02$. The comparison shows what the approximation preserves and what it does not. Its levels $X^{\text{pp}}$ and $K^{\text{pp}}$ are not estimates of the exact policy, whose trigger and capacity are about twice as large. The training fraction $\phi^*$ is identical in the two. And the value delivered by the approximate policy is within about 3\\% of the value of the exact policy of Proposition IA.1 and within about 7\\% of the unrestricted optimum, which at baseline is to wait for the switch (Internet Appendix B).
 
 
 
@@ -882,17 +880,19 @@ p=\frac{[F(X_L)-L^*(X_L)](x_0/X_L)^b}{V_F}.
 
 \subsection*{B. Numerical Verification Methods}
 
-\emph{Installed value by discounted expectation.} Both \texttt{eq-installed-value-H} and \texttt{eq-installed-value-L} are special cases of the same construction: the value of installed capacity is the expected discounted flow of revenue net of the operating cost, $V = \mathbb{E}\bigl[\int_0^\infty e^{-rt} \bigl(\pi_t - \delta K\bigr)\, dt\bigr]$, under the risk-adjusted discounting convention documented later in this appendix. In the absorbing H-regime, flow revenue is $\pi_t = X_t (\phi K)^\alpha$ with $X_t$ a GBM of drift $\mu_H$, so $\mathbb{E}[X_t] = X_0 e^{\mu_H t}$ and
+\subsubsection*{Supporting Derivations and Operating Assumptions}
+
+\emph{Installed value by discounted expectation.} Both \texttt{eq-installed-value-H} and \texttt{eq-installed-value-L} compute $V = \mathbb{E}\bigl[\int_0^\infty e^{-rt} (\pi_t - \delta K)\, dt\bigr]$ under the risk-adjusted discounting convention below. In the absorbing H-regime, $\pi_t = X_t (\phi K)^\alpha$ with $\mathbb{E}[X_t] = X_0 e^{\mu_H t}$ gives
 
 \begin{equation*}
 \mathbb{E}\left[\int_0^\infty e^{-rt} X_t\, dt\right] (\phi K)^\alpha = (\phi K)^\alpha \int_0^\infty e^{-(r-\mu_H)t} X_0\, dt = \frac{X_0 (\phi K)^\alpha}{r - \mu_H},
 \end{equation*}
 
-which is finite because (A1) requires $r > \mu_H$; the operating-cost flow contributes $-\delta K \int_0^\infty e^{-rt}\, dt = -\delta K/r$, and summing the two terms gives \texttt{eq-installed-value-H.} In the L-regime the regime switch arrives at rate $\lambda$ and is absorbing, so before the switch $X_t$ has drift $\mu_L$ and the switch time $\tau$ is exponential with parameter $\lambda$, independent of the driving Brownian motion. Splitting the integral at $\tau$ and using the expectation over the exponential switch time $\tau$ to integrate out the random switch time gives the effective discount rate $r - \mu_L + \lambda$ on the pre-switch inference flow, and the term $\lambda/(r - \mu_L + \lambda)$ multiplying the post-switch training value $A_H X (\phi K)^\alpha$: this is exactly the two terms of \texttt{eq-a-eff}, with the second term the Laplace transform of the exponential switching time evaluated at the L-regime net discount rate. When the model is extended to the duopoly, the same construction applies with flow revenue replaced by the contest-weighted flows $\pi_i^L(X, \mathbf{K}, \boldsymbol\phi)$ and $\pi_i^H(X, \mathbf{K}, \boldsymbol\phi)$ of \texttt{eq-contest-L} and \texttt{eq-contest-H}, holding rival capacity and allocation fixed: because the contest shares $s_i^L$ and $s_i^H$ do not depend on $X$, they factor out of the expectation exactly as $(\phi K)^\alpha$ does in the single-firm case, giving \texttt{eq-a-eff-duopoly} and $V_i^H(X) = A_H X (\phi_i K_i)^\alpha s_i^H - \delta K_i/r$ with no change to the discounting argument.
+finite by (A1) ($r > \mu_H$); subtracting $\delta K/r$ yields \texttt{eq-installed-value-H.} In the L-regime, splitting the integral at the independent exponential switch time $\tau \sim \mathrm{Exp}(\lambda)$ yields effective discount rate $r - \mu_L + \lambda$ on pre-switch inference flow and Laplace weight $\lambda/(r - \mu_L + \lambda)$ on post-switch training value $A_H X (\phi K)^\alpha$, producing \texttt{eq-a-eff.} In duopoly, contest shares $s_i^L$ and $s_i^H$ do not depend on $X$ and factor out identically, yielding \texttt{eq-a-eff-duopoly} and $V_i^H(X) = A_H X (\phi_i K_i)^\alpha s_i^H - \delta K_i/r$.
 
 
 
-\emph{Smooth pasting for the H-regime trigger.} Written in full, the option value in the absorbing regime is
+\emph{Smooth pasting for the H-regime trigger.} Below $X_H^*$, the H-regime option value is
 
 \begin{equation*}
 \tag*{[\texttt{eq-option-H}]}
@@ -901,15 +901,17 @@ F_H(X) = \left(V_H(X_H^*, K_H^*, \phi_H^*) - I(K_H^*)\right) \left(\frac{X}{X_H^
 
 
 
-that is, $F_H(X) = B_H X^{\beta_H}$. \texttt{eq-trigger-H} follows from the two standard boundary conditions on the option value $F_H(X) = B_H X^{\beta_H}$ at the unknown trigger $X_H^*$: value matching, $B_H (X_H^*)^{\beta_H} = V_H(X_H^*, K, \phi) - I(K)$, equates the option value to the net payoff from exercising, and smooth pasting, $\beta_H B_H (X_H^*)^{\beta_H - 1} = \partial V_H/\partial X = A_H(\phi K)^\alpha$, equates the slopes so that the free boundary is chosen optimally rather than arbitrarily. Dividing smooth pasting by value matching eliminates the unknown coefficient $B_H$ and leaves one equation in $X_H^*$,
+or $F_H(X) = B_H X^{\beta_H}$. Dividing smooth pasting ($\beta_H B_H (X_H^*)^{\beta_H - 1} = A_H (\phi K)^\alpha$) by value matching ($B_H (X_H^*)^{\beta_H} = A_H(\phi K)^\alpha X_H^* - \delta K/r - c K^\gamma$) eliminates $B_H$,
 
 \begin{equation*}
 \frac{\beta_H}{X_H^*} = \frac{A_H (\phi K)^\alpha}{A_H (\phi K)^\alpha X_H^* - \delta K/r - cK^\gamma},
 \end{equation*}
 
-which rearranges to \texttt{eq-trigger-H} once $A_H (\phi K)^\alpha X_H^*$ is isolated on one side; back-substituting into value matching then gives $B_H$. The same two conditions, applied to $F_L(X) \propto X^{\beta_H}$ and to $A_{\text{eff}}(\phi^*, K^*)$ in place of $A_H(\phi K)^\alpha$, give the pure-power trigger \texttt{eq-trigger-phi} by the identical algebra, which is why the two triggers share the option-premium factor $\beta_H/(\beta_H-1)$.
+which rearranges to \texttt{eq-trigger-H.} Replacing $A_H (\phi K)^\alpha$ by $A_{\text{eff}}(\phi^*, K^*)$ gives \texttt{eq-trigger-phi} by identical algebra.
 
 
+
+\subsubsection*{Entry Game in the Exact Primitives}
 
 \emph{Claims before the switch.} Fix the leader's policy $(K_L, \phi_L)$ and write $T_L = \phi_L K_L$ and $N_L = (1-\phi_L)K_L$ for its training and inference capacity. Every claim $V$ held in regime $L$ solves
 
@@ -930,15 +932,7 @@ to which multiples of $X^{\beta_L^-}$ and $X^{\beta_L^+}$ are added as boundary 
 
 
 
-\textbf{The nested pure-power game: leader scale.} The nested game holds the leader's $(K_L, \phi_L)$ at the single-firm pure-power policy \texttt{eq-trigger-phi.} Because $X_P$ equalizes rents against an $L(\cdot)$ evaluated at that fixed scale, the preemption discount inherits the convention, and this block reports how much inside the nested game. The alternative solved here lets the leader choose scale and allocation \emph{for entry at the entry point itself}: the leader's value of entering at $X$ is the upper envelope
-
-\begin{equation*}
-L^{\text{re}}(X) = \max_{K, \phi}\, L(X; K, \phi),
-\end{equation*}
-
-with the follower best-responding to the chosen $(K, \phi)$, and the trigger solves the fixed point $L^{\text{re}}(X_P) = F\bigl(X_P; K_L^{\text{re}}(X_P), \phi_L^{\text{re}}(X_P)\bigr)$. Everything else is held fixed (the unconditional-$A_{\text{eff}}$ discounting, the single default boundary, the par-debt convention), so the comparison isolates the leader-scale convention alone. Computationally, the envelope gap is evaluated on a 40-point log grid over $(10^{-3} X_L^{\text{mono}},\, X_L^{\text{mono}})$ with the leader's two-dimensional Nelder--Mead optimizer warm-started along the grid (a 6-point deterministic multistart at the first node), the first up-crossing is refined with Brent's method, and the resulting policy is re-checked against the 16-start follower solver. Exactly one up-crossing is found in each case reported.
-
-
+\subsubsection*{Single-Firm Exact Solver, Coupled Shutdown, and Exit-Rights Parity}
 
 \textbf{Coupled shutdown boundary.} The single-boundary shutdown formula (\texttt{eq-default-boundary}), which Proposition 2 uses, is compared with the fully coupled regime-switching system, which the entry game of Numerical Finding 1 and the shutdown-risk exhibits of Internet Appendix F use: the H-regime continuation value has the closed Leland form $E_H(X) = A_H(\phi K)^\alpha s^H X - (\delta K + C_D)/r + D_H X^{\beta_H^-}$, whose shutdown-option term forces an additional particular solution in the L-regime ODE; value matching and smooth pasting at the boundary then determine $X_D$ jointly with the homogeneous coefficient $A_-$. Away from resonance the additional term is $C_2 X^{\beta_H^-}$, with $C_2=-\lambda D_H/Q_L(\beta_H^-)$ and $Q_L(b)=(\sigma^2/2)(b-\beta_L^-)(b-\beta_L^+)$. Hence the boundary coefficient $G\equiv C_2(\beta_L^- - \beta_H^-)=2\lambda D_H/[\sigma^2(\beta_H^- - \beta_L^+)]$ extends continuously through resonance, where $\beta_H^-=\beta_L^-=\beta$ and the particular term is $-G X^\beta\ln X$. Because $A_-$ enters both boundary conditions linearly, the combination $\beta_L^- E(X_D) - X_D E'(X_D) = 0$ eliminates it exactly, reducing the coupled system to a single equation,
 
@@ -972,32 +966,26 @@ where $S$ is the value of never investing before the switch (with the post-switc
 
 
 
-\textbf{The nested pure-power game: separable reduction of the follower problem.} Proposition 4(i) is the exact counterpart of this reduction, with all capacity in training and $A_H$ in place of $g(\phi)$. In the nested game the follower enters before the switch and chooses $\phi_F$. At a common training fraction $\phi_F = \phi_L = \phi$, the Tullock denominators factor, since $[(1-\phi)K_F]^\alpha + [(1-\phi)K_L]^\alpha = (1-\phi)^\alpha (K_F^\alpha + K_L^\alpha)$ and likewise for the training measure, so the follower's effective revenue coefficient separates exactly as in Proposition 1:
+\subsubsection*{Baseline Summary, Admissibility, and Nested Pure-Power Approximation}
 
-\begin{equation*}
-A_{\text{eff},F} = g(\phi) \cdot \frac{K_F^{2\alpha}}{K_F^\alpha + K_L^\alpha},
-\end{equation*}
-
-
-
-with $g(\phi) = w_L (1-\phi)^\alpha + w_H \phi^\alpha$. The allocation FOC is then exactly the single-firm condition (the nested-game counterpart of the critical-point statement of Proposition 4(ii)), and the capacity FOC reduces to a single equation with \emph{effective revenue elasticity} $\alpha(2 - s_F)$, where $s_F = K_F^\alpha/(K_F^\alpha + K_L^\alpha)$:
-
-\begin{equation*}
-\alpha \beta_H\,\bigl(2 - s_F(K_F)\bigr)\, \Theta_\ell(K_F) = (\beta_H - 1)\, K_F\, \Theta_\ell'(K_F),
-\end{equation*}
-
-where $\Theta_\ell(K) = \delta K / r + c[1 - \ell(1 - r_c/r)]K^\gamma$ is the leverage-adjusted total cost (with exogenous par coupon rate $r_c$). The left-hand bracket $\alpha\beta_H(2 - s_F) - (\beta_H - 1)K\Theta_\ell'/\Theta_\ell$ is strictly decreasing in $K$ ($s_F$ is increasing and $K\Theta_\ell'/\Theta_\ell$ rises from 1 to $\gamma$), so the interior optimum is \emph{unique} whenever $(\beta_H - 1)/(2\alpha\beta_H) < 1$ and $(\beta_H - 1)/(\alpha\beta_H) > 1/\gamma$. The first condition is weaker than (A2)'s upper bound because the follower's small-$K$ elasticity is $2\alpha$ (share gains compound the standalone revenue gain), so the follower's problem remains well-posed in part of the region where the single-firm problem degenerates. The scalar solution agrees with the two-dimensional Nelder--Mead optimizer to a relative tolerance of $10^{-6}$ at baseline (with and without leverage), which the test suite of the replication package enforces as an automated check; the elasticity wedge $\alpha(2 - s_F) > \alpha$ is the analytical source of the large follower scale ($K_F \gg K_L$) in the nested game, and the same wedge appears in the exact follower's condition of Proposition 4(i).
-
-
-
-\textbf{L-regime insufficiency condition.} The L-regime insufficiency condition of \texttt{sec-single-firm} is
+\textbf{L-regime insufficiency condition.} The descriptive condition of \texttt{sec-single-firm} is
 
 \begin{equation*}
 \tag*{[\texttt{eq-l-insufficiency}]}
 \frac{1 - 1/\beta_L^+}{\alpha} \geq 1,
 \end{equation*}
 
-and the ratio is $1.67$ at the baseline. At the baseline ($\beta_L^+ \approx 3.01$), this is $\alpha \leq 1 - 1/\beta_L^+ \approx 0.67$. The baseline $\alpha = 0.40$ satisfies it, and it holds throughout the admissible sensitivity range $\alpha \in [0.37, 0.53]$, because the upper end of the (A2) window for $\alpha$ at baseline is $0.534$. The condition is descriptive: no result depends on it, and the exact problem of Lemma 1 and Proposition IA.1 is solved without reference to it.
+equal to $1.67$ at baseline ($\beta_L^+ \approx 3.01$, i.e. $\alpha \leq 0.67$), and satisfied throughout the (A2)-admissible $\alpha$ window. No solution in the model of record depends on it.
+
+
+
+At a common training fraction $\phi_F = \phi_L$, Tullock shares factor out of $A_{\text{eff},F} = g(\phi) K_F^{2\alpha}/(K_F^\alpha + K_L^\alpha)$, so $\phi_F^* = \phi^*$ and the follower's capacity condition reduces to the unique scalar root
+
+\begin{equation*}
+\alpha \beta_H\,\bigl(2 - s_F(K_F)\bigr)\, \Theta_\ell(K_F) = (\beta_H - 1)\, K_F\, \Theta_\ell'(K_F),
+\end{equation*}
+
+with leverage-adjusted cost $\Theta_\ell(K) = \delta K/r + c[1 - \ell(1 - r_c/r)]K^\gamma$ (exogenous par coupon rate $r_c$). At baseline ($\ell = 0$), the share $s_F = 0.8115$ lifts the follower's effective elasticity from $\alpha = 0.40$ to $\alpha(2 - s_F) = 0.4754$; substituting that elasticity into \texttt{eq-K-H} reproduces $K_F = 0.25882$ and $K_F/K_L = 38.48$ directly, showing that large follower scale arises jointly from the Tullock elasticity wedge and proximity to (A2)'s upper bound ($\mathrm{d}\ln K^*/\mathrm{d}\ln\alpha \approx 24$).
 
 
 
